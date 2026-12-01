@@ -59,7 +59,7 @@ namespace SDG.Unturned
 
 			if (!Dedicator.IsDedicatedServer)
 			{
-				player.playSound(((ItemRefillAsset) player.equipment.asset).use);
+				player.playSound(((ItemRefillAsset) player.equipment.itemAsset).use);
 			}
 
 			if (Provider.isServer)
@@ -580,7 +580,7 @@ namespace SDG.Unturned
 
 				if (refillMode == ERefillMode.USE)
 				{
-					ItemRefillAsset refillAsset = player.equipment.asset as ItemRefillAsset;
+					ItemRefillAsset refillAsset = player.equipment.itemAsset as ItemRefillAsset;
 
 					// Owner and Server
 					{

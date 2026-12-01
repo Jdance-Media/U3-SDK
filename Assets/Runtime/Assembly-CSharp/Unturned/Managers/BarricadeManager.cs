@@ -8,6 +8,7 @@
 using SDG.NetPak;
 using SDG.NetTransport;
 using Steamworks;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Profiling;
@@ -218,7 +219,7 @@ namespace SDG.Unturned
 			}
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void tellBarricadeOwnerAndGroup(CSteamID steamID, byte x, byte y, ushort plant, ushort index, ulong newOwner, ulong newGroup)
 		{
 			throw new System.NotSupportedException("Moved into instance method as part of barricade NetId rewrite");
@@ -257,7 +258,7 @@ namespace SDG.Unturned
 			BarricadeDrop.SendTransformRequest.Invoke(barricade.GetNetId(), ENetReliability.Reliable, point, rotation);
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void tellTransformBarricade(CSteamID steamID, byte x, byte y, ushort plant, uint instanceID, Vector3 point, byte angle_x, byte angle_y, byte angle_z)
 		{
 			throw new System.NotSupportedException("Moved into instance method as part of barricade NetId rewrite");
@@ -289,7 +290,7 @@ namespace SDG.Unturned
 			BarricadeDrop.SendTransform.InvokeAndLoopback(barricade.GetNetId(), ENetReliability.Reliable, GatherRemoteClientConnections(x, y, plant), x, y, plant, point, rotation);
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void askTransformBarricade(CSteamID steamID, byte x, byte y, ushort plant, uint instanceID, Vector3 point, byte angle_x, byte angle_y, byte angle_z)
 		{
 			throw new System.NotSupportedException("Moved into instance method as part of barricade NetId rewrite");
@@ -305,7 +306,7 @@ namespace SDG.Unturned
 			}
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void tellPoseMannequin(CSteamID steamID, byte x, byte y, ushort plant, ushort index, byte poseComp)
 		{
 			throw new System.NotSupportedException("Moved into instance method as part of barricade NetId rewrite");
@@ -331,13 +332,13 @@ namespace SDG.Unturned
 			mannequin.rebuildState();
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void askPoseMannequin(CSteamID steamID, byte x, byte y, ushort plant, ushort index, byte poseComp)
 		{
 			throw new System.NotSupportedException("Moved into instance method as part of barricade NetId rewrite");
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void tellUpdateMannequin(CSteamID steamID, byte x, byte y, ushort plant, ushort index, byte[] state)
 		{
 			throw new System.NotSupportedException("Moved into instance method as part of barricade NetId rewrite");
@@ -353,7 +354,7 @@ namespace SDG.Unturned
 			}
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void askUpdateMannequin(CSteamID steamID, byte x, byte y, ushort plant, ushort index, byte mode)
 		{
 			throw new System.NotSupportedException("Moved into instance method as part of barricade NetId rewrite");
@@ -369,19 +370,19 @@ namespace SDG.Unturned
 			}
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void tellRotDisplay(CSteamID steamID, byte x, byte y, ushort plant, ushort index, byte rotComp)
 		{
 			throw new System.NotSupportedException("Moved into instance method as part of barricade NetId rewrite");
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void askRotDisplay(CSteamID steamID, byte x, byte y, ushort plant, ushort index, byte rotComp)
 		{
 			throw new System.NotSupportedException("Moved into instance method as part of barricade NetId rewrite");
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void tellBarricadeHealth(CSteamID steamID, byte x, byte y, ushort plant, ushort index, byte hp)
 		{
 			throw new System.NotSupportedException("Moved into instance method as part of barricade NetId rewrite");
@@ -396,13 +397,13 @@ namespace SDG.Unturned
 			}
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void askSalvageBarricade(CSteamID steamID, byte x, byte y, ushort plant, ushort index)
 		{
 			throw new System.NotSupportedException("Moved into instance method as part of barricade NetId rewrite");
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void tellTank(CSteamID steamID, byte x, byte y, ushort plant, ushort index, ushort amount)
 		{
 			throw new System.NotSupportedException("Moved into instance method as part of barricade NetId rewrite");
@@ -428,7 +429,7 @@ namespace SDG.Unturned
 			}
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void tellUpdateSign(CSteamID steamID, byte x, byte y, ushort plant, ushort index, string newText)
 		{
 			throw new System.NotSupportedException("Moved into instance method as part of barricade NetId rewrite");
@@ -480,7 +481,7 @@ namespace SDG.Unturned
 			barricade.serversideData.barricade.state = newState;
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void askUpdateSign(CSteamID steamID, byte x, byte y, ushort plant, ushort index, string newText)
 		{
 			throw new System.NotSupportedException("Moved into instance method as part of barricade NetId rewrite");
@@ -522,13 +523,13 @@ namespace SDG.Unturned
 			buffer.Write(state, 0);
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void tellUpdateStereoTrack(CSteamID steamID, byte x, byte y, ushort plant, ushort index, System.Guid newTrack)
 		{
 			throw new System.NotSupportedException("Moved into instance method as part of barricade NetId rewrite");
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void askUpdateStereoTrack(CSteamID steamID, byte x, byte y, ushort plant, ushort index, System.Guid newTrack)
 		{
 			throw new System.NotSupportedException("Moved into instance method as part of barricade NetId rewrite");
@@ -544,19 +545,19 @@ namespace SDG.Unturned
 			}
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void tellUpdateStereoVolume(CSteamID steamID, byte x, byte y, ushort plant, ushort index, byte newVolume)
 		{
 			throw new System.NotSupportedException("Moved into instance method as part of barricade NetId rewrite");
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void askUpdateStereoVolume(CSteamID steamID, byte x, byte y, ushort plant, ushort index, byte newVolume)
 		{
 			throw new System.NotSupportedException("Moved into instance method as part of barricade NetId rewrite");
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public static void transferLibrary(Transform transform, byte transaction, uint delta)
 		{
 			InteractableLibrary library = transform.GetComponent<InteractableLibrary>();
@@ -566,13 +567,13 @@ namespace SDG.Unturned
 			}
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void tellTransferLibrary(CSteamID steamID, byte x, byte y, ushort plant, ushort index, uint newAmount)
 		{
 			throw new System.NotSupportedException("Moved into instance method as part of barricade NetId rewrite");
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void askTransferLibrary(CSteamID steamID, byte x, byte y, ushort plant, ushort index, byte transaction, uint delta)
 		{
 			throw new System.NotSupportedException("Moved into instance method as part of barricade NetId rewrite");
@@ -611,13 +612,13 @@ namespace SDG.Unturned
 			barricade.serversideData.barricade.state[0] = (byte) (safezone.isPowered ? 1 : 0);
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void tellToggleSafezone(CSteamID steamID, byte x, byte y, ushort plant, ushort index, bool isPowered)
 		{
 			throw new System.NotSupportedException("Moved into instance method as part of barricade NetId rewrite");
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void askToggleSafezone(CSteamID steamID, byte x, byte y, ushort plant, ushort index)
 		{
 			throw new System.NotSupportedException("Moved into instance method as part of barricade NetId rewrite");
@@ -656,13 +657,13 @@ namespace SDG.Unturned
 			barricade.serversideData.barricade.state[0] = (byte) (oxygenator.isPowered ? 1 : 0);
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void tellToggleOxygenator(CSteamID steamID, byte x, byte y, ushort plant, ushort index, bool isPowered)
 		{
 			throw new System.NotSupportedException("Moved into instance method as part of barricade NetId rewrite");
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void askToggleOxygenator(CSteamID steamID, byte x, byte y, ushort plant, ushort index)
 		{
 			throw new System.NotSupportedException("Moved into instance method as part of barricade NetId rewrite");
@@ -701,13 +702,13 @@ namespace SDG.Unturned
 			barricade.serversideData.barricade.state[0] = (byte) (spot.isPowered ? 1 : 0);
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void tellToggleSpot(CSteamID steamID, byte x, byte y, ushort plant, ushort index, bool isPowered)
 		{
 			throw new System.NotSupportedException("Moved into instance method as part of barricade NetId rewrite");
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void askToggleSpot(CSteamID steamID, byte x, byte y, ushort plant, ushort index)
 		{
 			throw new System.NotSupportedException("Moved into instance method as part of barricade NetId rewrite");
@@ -729,7 +730,7 @@ namespace SDG.Unturned
 			}
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void tellFuel(CSteamID steamID, byte x, byte y, ushort plant, ushort index, ushort fuel)
 		{
 			throw new System.NotSupportedException("Moved into instance method as part of barricade NetId rewrite");
@@ -768,13 +769,13 @@ namespace SDG.Unturned
 			barricade.serversideData.barricade.state[0] = (byte) (generator.isPowered ? 1 : 0);
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void tellToggleGenerator(CSteamID steamID, byte x, byte y, ushort plant, ushort index, bool isPowered)
 		{
 			throw new System.NotSupportedException("Moved into instance method as part of barricade NetId rewrite");
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void askToggleGenerator(CSteamID steamID, byte x, byte y, ushort plant, ushort index)
 		{
 			throw new System.NotSupportedException("Moved into instance method as part of barricade NetId rewrite");
@@ -813,13 +814,13 @@ namespace SDG.Unturned
 			barricade.serversideData.barricade.state[0] = (byte) (fire.isLit ? 1 : 0);
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void tellToggleFire(CSteamID steamID, byte x, byte y, ushort plant, ushort index, bool isLit)
 		{
 			throw new System.NotSupportedException("Moved into instance method as part of barricade NetId rewrite");
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void askToggleFire(CSteamID steamID, byte x, byte y, ushort plant, ushort index)
 		{
 			throw new System.NotSupportedException("Moved into instance method as part of barricade NetId rewrite");
@@ -858,13 +859,13 @@ namespace SDG.Unturned
 			barricade.serversideData.barricade.state[0] = (byte) (oven.isLit ? 1 : 0);
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void tellToggleOven(CSteamID steamID, byte x, byte y, ushort plant, ushort index, bool isLit)
 		{
 			throw new System.NotSupportedException("Moved into instance method as part of barricade NetId rewrite");
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void askToggleOven(CSteamID steamID, byte x, byte y, ushort plant, ushort index)
 		{
 			throw new System.NotSupportedException("Moved into instance method as part of barricade NetId rewrite");
@@ -880,13 +881,14 @@ namespace SDG.Unturned
 			}
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void tellFarm(CSteamID steamID, byte x, byte y, ushort plant, ushort index, uint planted)
 		{
 			throw new System.NotSupportedException("Moved into instance method as part of barricade NetId rewrite");
 		}
 
-		[System.Obsolete]
+
+		[System.Obsolete("Marked for removal.")]
 		public void askFarm(CSteamID steamID, byte x, byte y, ushort plant, ushort index)
 		{
 			throw new System.NotSupportedException("Moved into instance method as part of barricade NetId rewrite");
@@ -915,7 +917,7 @@ namespace SDG.Unturned
 			}
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void tellOil(CSteamID steamID, byte x, byte y, ushort plant, ushort index, ushort fuel)
 		{
 			throw new System.NotSupportedException("Moved into instance method as part of barricade NetId rewrite");
@@ -937,7 +939,7 @@ namespace SDG.Unturned
 			}
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void tellRainBarrel(CSteamID steamID, byte x, byte y, ushort plant, ushort index, bool isFull)
 		{
 			throw new System.NotSupportedException("Moved into instance method as part of barricade NetId rewrite");
@@ -965,7 +967,13 @@ namespace SDG.Unturned
 			}
 		}
 
+		[Obsolete("Marked for removal. Use version that takes SkinAsset and MythicAsset instead.")]
 		public static void sendStorageDisplay(Transform transform, Item item, ushort skin, ushort mythic, string tags, string dynamicProps)
+		{
+			SendStorageDisplay(transform, item, Assets.find(EAssetType.SKIN, skin) as SkinAsset, Assets.find(EAssetType.MYTHIC, mythic) as MythicAsset, tags, dynamicProps);
+		}
+
+		public static void SendStorageDisplay(Transform transform, Item item, SkinAsset skin, MythicAsset mythic, string tags, string dynamicProps)
 		{
 			InteractableStorage storage = transform.GetComponent<InteractableStorage>();
 			if (storage != null)
@@ -974,6 +982,7 @@ namespace SDG.Unturned
 				byte y;
 				ushort plant;
 				BarricadeRegion region;
+				ItemAsset itemAsset;
 				if (tryGetRegion(transform, out x, out y, out plant, out region))
 				{
 					ushort id;
@@ -982,28 +991,29 @@ namespace SDG.Unturned
 					if (item != null)
 					{
 						id = item.id;
+						itemAsset = item.GetAsset();
 						quality = item.quality;
 						state = item.state;
 					}
 					else
 					{
 						id = 0;
+						itemAsset = null;
 						quality = 0;
 						state = new byte[0];
 					}
-
-					InteractableStorage.SendDisplay.Invoke(storage.GetNetId(), ENetReliability.Reliable, GatherClientConnections(x, y, plant), id, quality, state, skin, mythic, tags, dynamicProps);
+					InteractableStorage.SendDisplay_Guid.Invoke(storage.GetNetId(), ENetReliability.Reliable, GatherClientConnections(x, y, plant), itemAsset.GUID, quality, state, skin.GUID, mythic.GUID, tags, dynamicProps);
 				}
 			}
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void tellStorageDisplay(CSteamID steamID, byte x, byte y, ushort plant, ushort index, ushort id, byte quality, byte[] state, ushort skin, ushort mythic, string tags, string dynamicProps)
 		{
 			throw new System.NotSupportedException("Moved into instance method as part of barricade NetId rewrite");
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public static void storeStorage(Transform transform, bool quickGrab)
 		{
 			InteractableStorage storage = transform.GetComponent<InteractableStorage>();
@@ -1013,7 +1023,7 @@ namespace SDG.Unturned
 			}
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void askStoreStorage(CSteamID steamID, byte x, byte y, ushort plant, ushort index, bool quickGrab)
 		{
 			throw new System.NotSupportedException("Moved into instance method as part of barricade NetId rewrite");
@@ -1029,7 +1039,7 @@ namespace SDG.Unturned
 			}
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void tellToggleDoor(CSteamID steamID, byte x, byte y, ushort plant, ushort index, bool isOpen)
 		{
 			throw new System.NotSupportedException("Moved into instance method as part of barricade NetId rewrite");
@@ -1058,7 +1068,7 @@ namespace SDG.Unturned
 			barricade.serversideData.barricade.state[16] = (byte) (isOpen ? 1 : 0);
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void askToggleDoor(CSteamID steamID, byte x, byte y, ushort plant, ushort index)
 		{
 			throw new System.NotSupportedException("Moved into instance method as part of barricade NetId rewrite");
@@ -1179,13 +1189,13 @@ namespace SDG.Unturned
 			}
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void tellClaimBed(CSteamID steamID, byte x, byte y, ushort plant, ushort index, CSteamID owner)
 		{
 			throw new System.NotSupportedException("Moved into instance method as part of barricade NetId rewrite");
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void askClaimBed(CSteamID steamID, byte x, byte y, ushort plant, ushort index)
 		{
 			throw new System.NotSupportedException("Moved into instance method as part of barricade NetId rewrite");
@@ -1234,7 +1244,7 @@ namespace SDG.Unturned
 			System.BitConverter.GetBytes(bed.owner.m_SteamID).CopyTo(barricade.serversideData.barricade.state, 0);
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void tellShootSentry(CSteamID steamID, byte x, byte y, ushort plant, ushort index)
 		{
 			throw new System.NotSupportedException("Moved into instance method as part of barricade NetId rewrite");
@@ -1256,7 +1266,7 @@ namespace SDG.Unturned
 			}
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void tellAlertSentry(CSteamID steamID, byte x, byte y, ushort plant, ushort index, byte yaw, byte pitch)
 		{
 			throw new System.NotSupportedException("Moved into instance method as part of barricade NetId rewrite");
@@ -1580,7 +1590,7 @@ namespace SDG.Unturned
 			return result;
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void tellTakeBarricade(CSteamID steamID, byte x, byte y, ushort plant, ushort index)
 		{
 			throw new System.NotSupportedException("Removed during barricade NetId rewrite");
@@ -2103,7 +2113,7 @@ namespace SDG.Unturned
 			return barricade;
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void tellBarricade(CSteamID steamID, byte x, byte y, ushort plant, ushort id, byte[] state, Vector3 point, byte angle_x, byte angle_y, byte angle_z, ulong owner, ulong group, uint instanceID)
 		{
 			throw new System.NotSupportedException("Barricades no longer function without a unique NetId");
@@ -2165,7 +2175,7 @@ namespace SDG.Unturned
 			PlaceableInstantiationManager.AddInstantiation(ref instantiation);
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void tellBarricades(CSteamID steamID)
 		{ }
 
@@ -2266,7 +2276,7 @@ namespace SDG.Unturned
 			Level.isLoadingBarricades = false;
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void askBarricades(CSteamID steamID, byte x, byte y, ushort plant)
 		{ }
 
@@ -2501,7 +2511,7 @@ namespace SDG.Unturned
 			}
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public static void askPlants(CSteamID steamID)
 		{ }
 
@@ -2736,7 +2746,7 @@ namespace SDG.Unturned
 			}
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void tellBarricadeUpdateState(CSteamID steamID, byte x, byte y, ushort plant, ushort index, byte[] newState)
 		{
 			throw new System.NotSupportedException("Moved into instance method as part of barricade NetId rewrite");

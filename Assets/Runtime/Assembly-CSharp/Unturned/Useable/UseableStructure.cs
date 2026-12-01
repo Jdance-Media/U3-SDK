@@ -10,7 +10,7 @@ namespace SDG.Unturned
 {
 	public class UseableStructure : Useable
 	{
-		public ItemStructureAsset equippedStructureAsset => player.equipment.asset as ItemStructureAsset;
+		public ItemStructureAsset equippedStructureAsset => player.equipment.itemAsset as ItemStructureAsset;
 
 		[System.Obsolete]
 		public void askStructure(CSteamID steamID, Vector3 newPoint, float newAngle)

@@ -6,8 +6,8 @@ namespace SDG.Unturned
 {
 	public class Useable : PlayerCaller
 	{
-		public ItemAsset GetEquippedAsset() => player.equipment.asset;
-		public T GetEquippedAsset<T>() where T: ItemAsset => player.equipment.asset as T;
+		public ItemAsset GetEquippedAsset() => player.equipment.itemAsset;
+		public T GetEquippedAsset<T>() where T: ItemAsset => player.equipment.itemAsset as T;
 
 		/// <returns>True if primary action was started and stopPrimary should be called in the future.
 		/// Useful to allow input to be held until action executes.</returns>

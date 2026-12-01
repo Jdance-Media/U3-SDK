@@ -24,7 +24,7 @@ namespace SDG.Unturned
 				return;
 			}
 
-			player.movement.itemGravityMultiplier = ((ItemCloudAsset) player.equipment.asset).gravity;
+			player.movement.itemGravityMultiplier = ((ItemCloudAsset) player.equipment.itemAsset).gravity;
 		}
 	}
 }

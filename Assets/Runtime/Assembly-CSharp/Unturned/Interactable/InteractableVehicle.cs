@@ -2264,7 +2264,7 @@ namespace SDG.Unturned
 
 						if (Provider.isServer)
 						{
-							player.player.equipment.TurretEquipServer(passengers[seatIndex].turret.guid, passengers[seatIndex].state);
+							player.player.equipment.TurretEquipServer(passengers[seatIndex].turret.GetGunAsset(), passengers[seatIndex].state);
 						}
 					}
 				}
@@ -2466,7 +2466,7 @@ namespace SDG.Unturned
 
 						if (Provider.isServer)
 						{
-							swappedClient.player.equipment.TurretEquipServer(toSeat.turret.guid, toSeat.state);
+							swappedClient.player.equipment.TurretEquipServer(toSeat.turret.GetGunAsset(), toSeat.state);
 						}
 					}
 				}

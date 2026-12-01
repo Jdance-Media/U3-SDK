@@ -604,7 +604,7 @@ namespace SDG.Unturned
 						clearClothes();
 						break;
 					case EMannequinUpdateMode.ADD:
-						if (!player.equipment.HasValidUseable || !player.equipment.IsEquipAnimationFinished || player.equipment.isBusy || player.equipment.asset == null || !(player.equipment.useable is UseableClothing))
+						if (!player.equipment.HasValidUseable || !player.equipment.IsEquipAnimationFinished || player.equipment.isBusy || player.equipment.itemAsset == null || !(player.equipment.useable is UseableClothing))
 						{
 							return;
 						}
@@ -617,7 +617,7 @@ namespace SDG.Unturned
 
 						clearVisuals();
 
-						switch (player.equipment.asset.type)
+						switch (player.equipment.itemAsset.type)
 						{
 							case EItemType.SHIRT:
 								if (shirtAsset != null)

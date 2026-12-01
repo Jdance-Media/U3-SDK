@@ -3,6 +3,7 @@
 // Please refer to the included LICENSE.txt for copyright notice and license details. //
 ////////////////////////////////////////////////////////////////////////////////////////
 using SDG.Framework.IO.FormattedFiles;
+using SDG.NetPak;
 using System;
 
 namespace SDG.Unturned
@@ -165,6 +166,29 @@ namespace SDG.Unturned
 		public AssetReference(IAssetReference assetReference)
 		{
 			_guid = assetReference.GUID;
+		}
+	}
+
+	public static class AssetReferencePakEx
+	{
+		public static bool ReadAssetReference<T>(this NetPakReader reader, out AssetReference<T> value) where T : Asset
+		{
+			var x = reader.ReadGuid(out Guid guid);
+			value = new AssetReference<T>(guid);
+			return x;
+		}
+
+		public static bool WriteAssetReference<T>(this NetPakWriter writer, AssetReference<T> value) where T : Asset
+		{
+			return writer.WriteGuid(value.GUID);
+		}
+	}
+
+	public static class AssetReferenceEx
+	{
+		public static AssetReference<T> ToReference<T>(this T asset) where T : Asset
+		{
+			return asset != null ? new AssetReference<T>(asset.GUID) : AssetReference<T>.invalid;
 		}
 	}
 

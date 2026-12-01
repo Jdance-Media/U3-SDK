@@ -1488,7 +1488,7 @@ namespace SDG.Unturned
 
 				viewmodelItemInertiaRotation.Update(Time.deltaTime);
 
-				if (player.look.perspective == EPlayerPerspective.FIRST && player.equipment.firstModel != null && (player.equipment.asset?.shouldProcedurallyAnimateInertia ?? false))
+				if (player.look.perspective == EPlayerPerspective.FIRST && player.equipment.firstModel != null && (player.equipment.itemAsset?.shouldProcedurallyAnimateInertia ?? false))
 				{
 					// Relative to the fixed-position skeleton root NOT the camera (because camera is affected by this delta)
 					Vector3 itemRelativePosition = viewmodelParentTransform.transform.InverseTransformPoint(player.equipment.firstModel.position);

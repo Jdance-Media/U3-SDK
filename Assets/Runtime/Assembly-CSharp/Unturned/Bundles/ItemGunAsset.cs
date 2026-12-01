@@ -441,7 +441,7 @@ namespace SDG.Unturned
 
 		public ItemTacticalAsset SelectDefaultTactical()
 		{
-			return Assets.FindByGuidOrLegacyId(defaultGripGuid, EAssetType.ITEM, defaultGripLegacyId) as ItemTacticalAsset;
+			return Assets.FindByGuidOrLegacyId(defaultTacticalGuid, EAssetType.ITEM, defaultTacticalLegacyId) as ItemTacticalAsset;
 		}
 
 		private void WriteTacticalState(Span<byte> state) => BinaryPrimitives.WriteUInt16LittleEndian(state, NetItemIdRegistry.GetId(defaultTacticalGuid).DynamicId);

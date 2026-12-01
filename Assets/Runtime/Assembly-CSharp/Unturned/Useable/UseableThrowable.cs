@@ -24,7 +24,7 @@ namespace SDG.Unturned
 		private bool hasUsed;
 		private ESwingMode swingMode;
 
-		public ItemThrowableAsset equippedThrowableAsset => player.equipment.asset as ItemThrowableAsset;
+		public ItemThrowableAsset equippedThrowableAsset => player.equipment.itemAsset as ItemThrowableAsset;
 
 		private bool isUseable => Time.realtimeSinceStartup - startedUse > useTime;
 
@@ -130,7 +130,7 @@ namespace SDG.Unturned
 
 			if (!Dedicator.IsDedicatedServer)
 			{
-				player.playSound(((ItemThrowableAsset) player.equipment.asset).use);
+				player.playSound(((ItemThrowableAsset) player.equipment.itemAsset).use);
 			}
 
 			if (Provider.isServer)

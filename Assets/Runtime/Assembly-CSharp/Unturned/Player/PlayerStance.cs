@@ -696,7 +696,7 @@ namespace SDG.Unturned
 				}
 
 				bool doesEquipmentAllowSprinting = true;
-				if (player.equipment.useable is UseableGun gun && player.equipment.asset is ItemGunAsset gunAsset)
+				if (player.equipment.useable is UseableGun gun && player.equipment.itemAsset is ItemGunAsset gunAsset)
 				{
 					doesEquipmentAllowSprinting = gunAsset.canAimDuringSprint || !gun.isAiming;
 				}

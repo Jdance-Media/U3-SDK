@@ -98,7 +98,7 @@ namespace SDG.Unturned
 
 			if (!Dedicator.IsDedicatedServer)
 			{
-				ItemConsumeableAsset asset = (ItemConsumeableAsset) player.equipment.asset;
+				ItemConsumeableAsset asset = (ItemConsumeableAsset) player.equipment.itemAsset;
 				float defaultPitchDeviation = 0.1f;
 				if (!asset.ShouldRandomizeUseAudioPitch)
 				{
@@ -225,7 +225,7 @@ namespace SDG.Unturned
 		{
 			player.animator.play("Equip", true);
 
-			hasAid = ((ItemConsumeableAsset) player.equipment.asset).hasAid;
+			hasAid = ((ItemConsumeableAsset) player.equipment.itemAsset).hasAid;
 
 			useTime = player.animator.GetAnimationLength("Use");
 
@@ -499,7 +499,7 @@ namespace SDG.Unturned
 				player.equipment.isBusy = false;
 				isUsing = false;
 
-				ItemConsumeableAsset asset = (ItemConsumeableAsset) player.equipment.asset;
+				ItemConsumeableAsset asset = (ItemConsumeableAsset) player.equipment.itemAsset;
 				if (asset == null)
 				{
 					player.equipment.dequip();

@@ -25,7 +25,7 @@ namespace SDG.Unturned
 
 			if (!Dedicator.IsDedicatedServer)
 			{
-				player.playSound(((ItemArrestStartAsset) player.equipment.asset).use);
+				player.playSound(((ItemArrestStartAsset) player.equipment.itemAsset).use);
 			}
 		}
 
@@ -125,7 +125,7 @@ namespace SDG.Unturned
 					{
 						enemy.animator.captorID = channel.owner.playerID.steamID;
 						enemy.animator.captorItem = player.equipment.itemID;
-						enemy.animator.captorStrength = ((ItemArrestStartAsset) player.equipment.asset).strength;
+						enemy.animator.captorStrength = ((ItemArrestStartAsset) player.equipment.itemAsset).strength;
 						enemy.animator.sendGesture(EPlayerGesture.ARREST_START, true);
 
 						player.equipment.use();

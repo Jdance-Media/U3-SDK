@@ -37,7 +37,7 @@ namespace SDG.Unturned
 
 			if (!Dedicator.IsDedicatedServer)
 			{
-				player.playSound(((ItemDetonatorAsset) player.equipment.asset).use);
+				player.playSound(((ItemDetonatorAsset) player.equipment.itemAsset).use);
 			}
 
 			if (Provider.isServer)

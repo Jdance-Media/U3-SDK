@@ -3,7 +3,6 @@
 // Please refer to the included LICENSE.txt for copyright notice and license details. //
 ////////////////////////////////////////////////////////////////////////////////////////
 using System;
-using UnityEditor.VersionControl;
 
 namespace SDG.Unturned
 {
@@ -95,16 +94,17 @@ namespace SDG.Unturned
 		/// <summary>
 		/// Ideally in a future rewrite asset overload will become the default rather than the overload taking legacy ID.
 		/// </summary>
-		public Item(ItemAsset asset, EItemOrigin origin) : this(asset?.id ?? 0, origin)
+		public Item(ItemAsset asset, EItemOrigin origin)
 		{
-			_id = asset.id;
-			_guid = asset.GUID;
 
 			if (asset == null)
 			{
 				state = new byte[0]; // All code assumes state is not null.
 				return;
 			}
+
+			_id = asset.id;
+			_guid = asset.GUID;
 
 			if (origin != EItemOrigin.WORLD)
 			{
@@ -133,7 +133,7 @@ namespace SDG.Unturned
 			_id = newID;
 
 			ItemAsset asset = Assets.find(EAssetType.ITEM, id) as ItemAsset;
-			_guid = asset.GUID;
+			_guid = asset?.GUID ?? Guid.Empty;
 
 			if (asset == null)
 			{
@@ -200,7 +200,7 @@ namespace SDG.Unturned
 			quality = newQuality;
 
 			ItemAsset asset = Assets.find(EAssetType.ITEM, id) as ItemAsset;
-			_guid = asset.GUID;
+			_guid = asset?.GUID ?? Guid.Empty;
 
 			if (asset == null)
 			{
@@ -228,7 +228,7 @@ namespace SDG.Unturned
 			quality = newQuality;
 
 			ItemAsset asset = Assets.find(EAssetType.ITEM, id) as ItemAsset;
-			_guid = asset.GUID;
+			_guid = asset?.GUID ?? Guid.Empty;
 
 			if (asset == null)
 			{
@@ -250,6 +250,7 @@ namespace SDG.Unturned
 			_id = asset.id;
 			_guid = asset.GUID;
 			quality = newQuality;
+			amount = newAmount;
 
 			state = asset.getState();
 		}

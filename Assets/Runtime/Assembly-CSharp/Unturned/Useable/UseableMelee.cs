@@ -35,7 +35,7 @@ namespace SDG.Unturned
 
 		private bool interact;
 
-		public ItemMeleeAsset equippedMeleeAsset => player.equipment.asset as ItemMeleeAsset;
+		public ItemMeleeAsset equippedMeleeAsset => player.equipment.itemAsset as ItemMeleeAsset;
 
 		private bool isUseable
 		{
@@ -167,7 +167,7 @@ namespace SDG.Unturned
 				return;
 			}
 
-			if (player.equipment.asset == null)
+			if (player.equipment.itemAsset == null)
 			{
 				return;
 			}
@@ -253,7 +253,7 @@ namespace SDG.Unturned
 				}
 
 				Ray ray = new Ray(player.look.aim.position, player.look.aim.forward);
-				RaycastInfo info = DamageTool.raycast(ray, ((ItemWeaponAsset) player.equipment.asset).range, RayMasks.DAMAGE_CLIENT, ignorePlayer: player);
+				RaycastInfo info = DamageTool.raycast(ray, ((ItemWeaponAsset) player.equipment.itemAsset).range, RayMasks.DAMAGE_CLIENT, ignorePlayer: player);
 
 				if (info.player != null && equippedMeleeAsset.playerDamageMultiplier.damage > 1 && (DamageTool.isPlayerAllowedToDamagePlayer(player, info.player) || equippedMeleeAsset.bypassAllowedToDamagePlayer))
 				{
@@ -307,7 +307,7 @@ namespace SDG.Unturned
 					{
 						if (!info.vehicle.isDead)
 						{
-							if (info.vehicle.asset != null && info.vehicle.canBeDamaged && (info.vehicle.asset.isVulnerable || ((ItemWeaponAsset) player.equipment.asset).isInvulnerable))
+							if (info.vehicle.asset != null && info.vehicle.canBeDamaged && (info.vehicle.asset.isVulnerable || ((ItemWeaponAsset) player.equipment.itemAsset).isInvulnerable))
 							{
 								if (Provider.provider.statisticsService.userStatisticsService.getStatistic("Accuracy_Hit", out data))
 								{
@@ -346,7 +346,7 @@ namespace SDG.Unturned
 							}
 							else
 							{
-								if (asset.canBeDamaged && (asset.isVulnerable || ((ItemWeaponAsset) player.equipment.asset).isInvulnerable))
+								if (asset.canBeDamaged && (asset.isVulnerable || ((ItemWeaponAsset) player.equipment.itemAsset).isInvulnerable))
 								{
 									if (Provider.provider.statisticsService.userStatisticsService.getStatistic("Accuracy_Hit", out data))
 									{
@@ -386,7 +386,7 @@ namespace SDG.Unturned
 							}
 							else
 							{
-								if (asset.canBeDamaged && (asset.isVulnerable || ((ItemWeaponAsset) player.equipment.asset).isInvulnerable))
+								if (asset.canBeDamaged && (asset.isVulnerable || ((ItemWeaponAsset) player.equipment.itemAsset).isInvulnerable))
 								{
 									if (Provider.provider.statisticsService.userStatisticsService.getStatistic("Accuracy_Hit", out data))
 									{
@@ -429,7 +429,7 @@ namespace SDG.Unturned
 						info.section = rubble.getSection(info.collider.transform);
 						if (rubble.IsSectionIndexValid(info.section) && !rubble.isSectionDead(info.section) && equippedMeleeAsset.hasBladeID(rubble.asset.rubbleBladeID))
 						{
-							if (rubble.asset.rubbleIsVulnerable || ((ItemWeaponAsset) player.equipment.asset).isInvulnerable)
+							if (rubble.asset.rubbleIsVulnerable || ((ItemWeaponAsset) player.equipment.itemAsset).isInvulnerable)
 							{
 								if (Provider.provider.statisticsService.userStatisticsService.getStatistic("Accuracy_Hit", out data))
 								{
@@ -507,11 +507,11 @@ namespace SDG.Unturned
 
 				if (info.type != ERaycastInfoType.NONE && info.type != ERaycastInfoType.SKIP)
 				{
-					if (Provider.modeConfigData.Items.ShouldWeaponTakeDamage && player.equipment.quality > 0 && Random.value < ((ItemWeaponAsset) player.equipment.asset).durability)
+					if (Provider.modeConfigData.Items.ShouldWeaponTakeDamage && player.equipment.quality > 0 && Random.value < ((ItemWeaponAsset) player.equipment.itemAsset).durability)
 					{
-						if (player.equipment.quality > ((ItemWeaponAsset) player.equipment.asset).wear)
+						if (player.equipment.quality > ((ItemWeaponAsset) player.equipment.itemAsset).wear)
 						{
-							player.equipment.quality -= ((ItemWeaponAsset) player.equipment.asset).wear;
+							player.equipment.quality -= ((ItemWeaponAsset) player.equipment.itemAsset).wear;
 						}
 						else
 						{
@@ -631,7 +631,7 @@ namespace SDG.Unturned
 								}
 								else
 								{
-									if (asset.canBeDamaged && (asset.isVulnerable || ((ItemWeaponAsset) player.equipment.asset).isInvulnerable))
+									if (asset.canBeDamaged && (asset.isVulnerable || ((ItemWeaponAsset) player.equipment.itemAsset).isInvulnerable))
 									{
 										if (barricade.interactable is InteractableSentry sentry)
 										{
@@ -665,7 +665,7 @@ namespace SDG.Unturned
 								}
 								else
 								{
-									if (asset.canBeDamaged && (asset.isVulnerable || ((ItemWeaponAsset) player.equipment.asset).isInvulnerable))
+									if (asset.canBeDamaged && (asset.isVulnerable || ((ItemWeaponAsset) player.equipment.itemAsset).isInvulnerable))
 									{
 										DamageTool.damage(info.transform, false, info.direction, equippedMeleeAsset.structureDamage, times * Provider.modeConfigData.Structures.Melee_Damage_Multiplier, out kill, instigatorSteamID: channel.owner.playerID.steamID, damageOrigin: EDamageOrigin.Useable_Melee);
 									}
@@ -702,7 +702,7 @@ namespace SDG.Unturned
 						InteractableObjectRubble rubble = info.transform.GetComponentInParent<InteractableObjectRubble>();
 						if (rubble != null && rubble.IsSectionIndexValid(info.section) && !rubble.isSectionDead(info.section) && equippedMeleeAsset.hasBladeID(rubble.asset.rubbleBladeID))
 						{
-							if (rubble.asset.rubbleIsVulnerable || ((ItemWeaponAsset) player.equipment.asset).isInvulnerable)
+							if (rubble.asset.rubbleIsVulnerable || ((ItemWeaponAsset) player.equipment.itemAsset).isInvulnerable)
 							{
 								DamageTool.damage(rubble.transform, info.direction, info.section, equippedMeleeAsset.objectDamage, times, out kill, out xp, instigatorSteamID: channel.owner.playerID.steamID, damageOrigin: EDamageOrigin.Useable_Melee);
 							}
@@ -1023,11 +1023,11 @@ namespace SDG.Unturned
 
 							if (equippedMeleeAsset.isRepair)
 							{
-								player.playSound(((ItemMeleeAsset) player.equipment.asset).use, 0.1f);
+								player.playSound(((ItemMeleeAsset) player.equipment.itemAsset).use, 0.1f);
 							}
 							else
 							{
-								player.playSound(((ItemMeleeAsset) player.equipment.asset).use, 0.5f);
+								player.playSound(((ItemMeleeAsset) player.equipment.itemAsset).use, 0.5f);
 							}
 						}
 					}
@@ -1040,11 +1040,11 @@ namespace SDG.Unturned
 						{
 							if (swingMode == ESwingMode.WEAK)
 							{
-								player.playSound(((ItemMeleeAsset) player.equipment.asset).use, 0.5f);
+								player.playSound(((ItemMeleeAsset) player.equipment.itemAsset).use, 0.5f);
 							}
 							else if (swingMode == ESwingMode.STRONG)
 							{
-								player.playSound(((ItemMeleeAsset) player.equipment.asset).use, 0.5f, 0.7f, 0.1f);
+								player.playSound(((ItemMeleeAsset) player.equipment.itemAsset).use, 0.5f, 0.7f, 0.1f);
 							}
 						}
 

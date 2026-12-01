@@ -125,7 +125,7 @@ namespace SDG.Unturned
 		public float totalGravityMultiplier => itemGravityMultiplier * pluginGravityMultiplier;
 
 		public float totalSpeedMultiplier => pluginSpeedMultiplier * player.clothing.movementSpeedMultiplier
-					* (player.equipment.asset?.equipableMovementSpeedMultiplier ?? 1.0f)
+					* (player.equipment.itemAsset?.equipableMovementSpeedMultiplier ?? 1.0f)
 					* (player.equipment.useable?.movementSpeedMultiplier ?? 1.0f);
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD

@@ -10,7 +10,7 @@ namespace SDG.Unturned
 
 		public bool isRepaired => health == asset.health;
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public ushort id => asset.id;
 
 		public ushort health;
@@ -56,7 +56,7 @@ namespace SDG.Unturned
 			}
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public Barricade(ushort newID)
 		{
 			asset = Assets.find(EAssetType.ITEM, newID) as ItemBarricadeAsset;
@@ -72,7 +72,7 @@ namespace SDG.Unturned
 			state = asset.getState();
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public Barricade(ushort newID, ushort newHealth, byte[] newState, ItemBarricadeAsset newAsset)
 		{
 			health = newHealth;

@@ -12,6 +12,16 @@ namespace SDG.Unturned
 {
 	public class NetInvokableGenerator
 	{
+		private static string GetTypeName(Type type)
+		{
+			if (!type.IsGenericType)
+				return type.ToString();
+
+			string name = type.GetGenericTypeDefinition().FullName;
+			name = name.Substring(0, name.IndexOf('`'));
+			return name + "<" + string.Join(", ", Array.ConvertAll(type.GetGenericArguments(), GetTypeName)) + ">";
+		}
+
 		private void GenerateReadParameter(NetGenWriter generator, ParameterInfo parameter)
 		{
 			Type parameterType = parameter.ParameterType;
@@ -164,6 +174,10 @@ namespace SDG.Unturned
 			else if (parameterType == typeof(Transform))
 			{
 				generator.WriteLine($"reader.ReadTransform(out {parameter.Name});");
+			}
+			else if (parameterType.IsGenericType && parameterType.GetGenericTypeDefinition() == typeof(AssetReference<>))
+			{
+				generator.WriteLine($"reader.ReadAssetReference(out {parameter.Name});");
 			}
 			else if (parameter.ParameterType.IsEnum)
 			{
@@ -330,6 +344,10 @@ namespace SDG.Unturned
 			{
 				generator.WriteLine($"writer.WriteTransform({parameter.Name});");
 			}
+			else if (parameterType.IsGenericType && parameterType.GetGenericTypeDefinition() == typeof(AssetReference<>))
+			{
+				generator.WriteLine($"writer.WriteAssetReference({parameter.Name});");
+			}
 			else if (parameter.ParameterType.IsEnum)
 			{
 				generator.WriteLine($"writer.WriteEnum({parameter.Name});");
@@ -365,7 +383,7 @@ namespace SDG.Unturned
 
 				if (parameter.ParameterType.GetElementType() != typeof(ClientInvocationContext) && parameter.ParameterType.GetElementType() != typeof(ServerInvocationContext))
 				{
-					writer.WriteLine($"{parameter.ParameterType} {parameter.Name};");
+					writer.WriteLine($"{GetTypeName(parameter.ParameterType)} {parameter.Name};");
 					GenerateReadParameter(writer, parameter);
 				}
 
@@ -409,7 +427,7 @@ namespace SDG.Unturned
 
 				if (parameter.ParameterType.GetElementType() != typeof(ClientInvocationContext))
 				{
-					writer.WriteLine($"{parameter.ParameterType} {parameter.Name};");
+					writer.WriteLine($"{GetTypeName(parameter.ParameterType)} {parameter.Name};");
 					GenerateReadParameter(writer, parameter);
 				}
 
@@ -493,7 +511,7 @@ namespace SDG.Unturned
 
 				if (parameter.ParameterType.GetElementType() != typeof(ClientInvocationContext) && parameter.ParameterType.GetElementType() != typeof(ServerInvocationContext))
 				{
-					writer.WriteLine($"{parameter.ParameterType} {parameter.Name};");
+					writer.WriteLine($"{GetTypeName(parameter.ParameterType)} {parameter.Name};");
 					GenerateReadParameter(writer, parameter);
 				}
 
@@ -523,7 +541,7 @@ namespace SDG.Unturned
 					|| parameter.ParameterType.GetElementType() == typeof(ServerInvocationContext))
 					continue;
 
-				parametersLine += $", {parameter.ParameterType} {parameter.Name}";
+				parametersLine += $", {GetTypeName(parameter.ParameterType)} {parameter.Name}";
 			}
 
 			writer.WriteLine($"[NetInvokableGeneratedMethod(nameof({targetType.Name}.{method.Name}), ENetInvokableGeneratedMethodPurpose.Write)]");

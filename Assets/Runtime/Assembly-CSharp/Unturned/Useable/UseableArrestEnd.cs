@@ -25,7 +25,7 @@ namespace SDG.Unturned
 
 			if (!Dedicator.IsDedicatedServer)
 			{
-				player.playSound(((ItemArrestEndAsset) player.equipment.asset).use);
+				player.playSound(((ItemArrestEndAsset) player.equipment.itemAsset).use);
 			}
 		}
 
@@ -122,12 +122,12 @@ namespace SDG.Unturned
 
 				if (Provider.isServer)
 				{
-					if (enemy != null && enemy.animator.gesture == EPlayerGesture.ARREST_START && enemy.animator.captorID == channel.owner.playerID.steamID && enemy.animator.captorItem == ((ItemArrestEndAsset) player.equipment.asset).recover)
+					if (enemy != null && enemy.animator.gesture == EPlayerGesture.ARREST_START && enemy.animator.captorID == channel.owner.playerID.steamID && enemy.animator.captorItem == ((ItemArrestEndAsset) player.equipment.itemAsset).recover)
 					{
 						enemy.animator.captorID = CSteamID.Nil;
 						enemy.animator.captorStrength = 0;
 						enemy.animator.sendGesture(EPlayerGesture.ARREST_STOP, true);
-						ItemArrestEndAsset endAsset = (ItemArrestEndAsset) player.equipment.asset;
+						ItemArrestEndAsset endAsset = (ItemArrestEndAsset) player.equipment.itemAsset;
 						player.inventory.forceAddItem(new Item(Assets.FindByGuidOrLegacyId(endAsset.recoverGuid, EAssetType.ITEM, endAsset.recover) as ItemAsset, EItemOrigin.NATURE), false);
 					}
 

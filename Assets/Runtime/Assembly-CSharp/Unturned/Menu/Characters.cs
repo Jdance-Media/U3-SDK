@@ -4,8 +4,10 @@
 ////////////////////////////////////////////////////////////////////////////////////////
 using SDG.Provider;
 using Steamworks;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 namespace SDG.Unturned
 {
@@ -15,7 +17,9 @@ namespace SDG.Unturned
 	{
 		public const byte SAVEDATA_VERSION_INITIAL = 21;
 		public const byte SAVEDATA_VERSION_ADDED_BEARD_COLOR = 22;
-		private const byte SAVEDATA_VERSION_NEWEST = SAVEDATA_VERSION_ADDED_BEARD_COLOR;
+
+		public const byte SAVEDATA_VERSION_ADDED_GUIDS = 23;
+		private const byte SAVEDATA_VERSION_NEWEST = SAVEDATA_VERSION_ADDED_GUIDS;
 		public static readonly byte SAVEDATA_VERSION = SAVEDATA_VERSION_NEWEST;
 
 		private static bool hasLoaded;
@@ -341,11 +345,19 @@ namespace SDG.Unturned
 		private static float _characterYaw;
 		public static float characterYaw;
 
+		[Obsolete("Marked for removal. Use the overload that takes ItemAsset parameter instead.")]
 		public static bool getPackageForItemID(ushort itemID, out ulong itemInstanceId)
 		{
 			itemInstanceId = 0;
 
-			ItemAsset targetItemAsset = Assets.find(EAssetType.ITEM, itemID) as ItemAsset;
+			return GetPackageForItemAsset(Assets.find(EAssetType.ITEM, itemID) as ItemAsset, out itemInstanceId);
+		}
+
+		public static bool GetPackageForItemAsset(ItemAsset itemAsset, out ulong itemInstanceId)
+		{
+			itemInstanceId = 0;
+
+			ItemAsset targetItemAsset = itemAsset;
 			if (targetItemAsset == null)
 			{
 				return false;
@@ -405,7 +417,7 @@ namespace SDG.Unturned
 			kills = -1;
 
 			ulong package;
-			if (!getPackageForItemID(active.primaryItem, out package))
+			if (!GetPackageForItemAsset(active.primaryAsset, out package))
 			{
 				return false;
 			}
@@ -419,7 +431,7 @@ namespace SDG.Unturned
 			kills = -1;
 
 			ulong package;
-			if (!getPackageForItemID(active.secondaryItem, out package))
+			if (!GetPackageForItemAsset(active.secondaryAsset, out package))
 			{
 				return false;
 			}
@@ -441,24 +453,25 @@ namespace SDG.Unturned
 
 			ushort itemID = 0;
 			byte[] state = null;
+			ItemAsset itemAsset = null;
 
 			if (slot == 0)
 			{
+				itemAsset = active.primaryAsset;
 				itemID = active.primaryItem;
 				state = active.primaryState;
 			}
 			else if (slot == 1)
 			{
+				itemAsset = active.secondaryAsset;
 				itemID = active.secondaryItem;
 				state = active.secondaryState;
 			}
 
-			if (itemID == 0)
+			if (itemAsset == null)
 			{
 				return;
 			}
-
-			ItemAsset itemAsset = Assets.find(EAssetType.ITEM, itemID) as ItemAsset;
 
 			if (itemAsset != null)
 			{
@@ -468,6 +481,7 @@ namespace SDG.Unturned
 				System.Guid skinLookupId = itemAsset.GUID;
 				if (isSharedSkin)
 				{
+					// TODO: Remove usage of legacy ID here later. Shared skin lookup IDs need to use asset references or GUIDs.
 					Asset sharedAsset = Assets.find(EAssetType.ITEM, itemAsset.sharedSkinLookupID);
 					if (sharedAsset != null)
 					{
@@ -611,23 +625,38 @@ namespace SDG.Unturned
 
 			if (showItems)
 			{
+				// TODO: Remove assignment of ushort legacy IDs. Kept just in case some other code still relies on it. Should be safe to remove later.
 				clothes.shirt = active.shirt;
+				clothes.shirtAsset = active.shirtAsset;
 				clothes.pants = active.pants;
+				clothes.pantsAsset = active.pantsAsset;
 				clothes.hat = active.hat;
+				clothes.hatAsset = active.hatAsset;
 				clothes.backpack = active.backpack;
+				clothes.backpackAsset = active.backpackAsset;
 				clothes.vest = active.vest;
+				clothes.vestAsset = active.vestAsset;
 				clothes.mask = active.mask;
+				clothes.maskAsset = active.maskAsset;
 				clothes.glasses = active.glasses;
+				clothes.glassesAsset = active.glassesAsset;
 			}
 			else
 			{
 				clothes.shirt = 0;
+				clothes.shirtAsset = null;
 				clothes.pants = 0;
+				clothes.pantsAsset = null;
 				clothes.hat = 0;
+				clothes.hatAsset = null;
 				clothes.backpack = 0;
+				clothes.backpackAsset = null;
 				clothes.vest = 0;
+				clothes.vestAsset = null;
 				clothes.mask = 0;
+				clothes.maskAsset = null;
 				clothes.glasses = 0;
+				clothes.glassesAsset = null;
 			}
 
 			if (showCosmetics)
@@ -972,13 +1001,34 @@ namespace SDG.Unturned
 
 						for (byte index = 0; index < list.Length; index++)
 						{
-							ushort shirt = block.readUInt16();
-							ushort pants = block.readUInt16();
-							ushort hat = block.readUInt16();
-							ushort backpack = block.readUInt16();
-							ushort vest = block.readUInt16();
-							ushort mask = block.readUInt16();
-							ushort glasses = block.readUInt16();
+							ItemShirtAsset shirt;
+							ItemPantsAsset pants;
+							ItemHatAsset hat;
+							ItemBackpackAsset backpack;
+							ItemVestAsset vest;
+							ItemMaskAsset mask;
+							ItemGlassesAsset glasses;
+
+							if (version >= SAVEDATA_VERSION_ADDED_GUIDS)
+							{
+								shirt = Assets.find<ItemShirtAsset>(block.readGUID());
+								pants = Assets.find<ItemPantsAsset>(block.readGUID());
+								hat = Assets.find<ItemHatAsset>(block.readGUID());
+								backpack = Assets.find<ItemBackpackAsset>(block.readGUID());
+								vest = Assets.find<ItemVestAsset>(block.readGUID());
+								mask = Assets.find<ItemMaskAsset>(block.readGUID());
+								glasses = Assets.find<ItemGlassesAsset>(block.readGUID());
+							}
+							else
+							{
+								shirt = Assets.find(EAssetType.ITEM, block.readUInt16()) as ItemShirtAsset;
+								pants = Assets.find(EAssetType.ITEM, block.readUInt16()) as ItemPantsAsset;
+								hat = Assets.find(EAssetType.ITEM, block.readUInt16()) as ItemHatAsset;
+								backpack = Assets.find(EAssetType.ITEM, block.readUInt16()) as ItemBackpackAsset;
+								vest = Assets.find(EAssetType.ITEM, block.readUInt16()) as ItemVestAsset;
+								mask = Assets.find(EAssetType.ITEM, block.readUInt16()) as ItemMaskAsset;
+								glasses = Assets.find(EAssetType.ITEM, block.readUInt16()) as ItemGlassesAsset;
+							}
 
 							ulong packageShirt = block.readUInt64();
 							ulong packagePants = block.readUInt64();
@@ -988,10 +1038,26 @@ namespace SDG.Unturned
 							ulong packageMask = block.readUInt64();
 							ulong packageGlasses = block.readUInt64();
 
-							ushort primaryItem = block.readUInt16();
+							ItemAsset primaryItem;
+							if (version >= SAVEDATA_VERSION_ADDED_GUIDS)
+							{
+								primaryItem = Assets.find<ItemAsset>(block.readGUID());
+							}
+							else
+							{
+								primaryItem = Assets.find(EAssetType.ITEM, block.readUInt16()) as ItemAsset;
+							}
 							byte[] primaryState = block.readByteArray();
 
-							ushort secondaryItem = block.readUInt16();
+							ItemAsset secondaryItem;
+							if (version >= SAVEDATA_VERSION_ADDED_GUIDS)
+							{
+								secondaryItem = Assets.find<ItemAsset>(block.readGUID());
+							}
+							else
+							{
+								secondaryItem = Assets.find(EAssetType.ITEM, block.readUInt16()) as ItemAsset;
+							}
 							byte[] secondaryState = block.readByteArray();
 
 							byte face = block.readByte();
@@ -1159,13 +1225,14 @@ namespace SDG.Unturned
 					character = new Character();
 				}
 
-				block.writeUInt16(character.shirt);
-				block.writeUInt16(character.pants);
-				block.writeUInt16(character.hat);
-				block.writeUInt16(character.backpack);
-				block.writeUInt16(character.vest);
-				block.writeUInt16(character.mask);
-				block.writeUInt16(character.glasses);
+				// Jdance 2026-12-1: Changed savedata to store GUIDs to remove the reliance on legacy IDs.
+				block.writeGUID(character.shirtAsset?.GUID ?? Guid.Empty);
+				block.writeGUID(character.pantsAsset?.GUID ?? Guid.Empty);
+				block.writeGUID(character.hatAsset?.GUID ?? Guid.Empty);
+				block.writeGUID(character.backpackAsset?.GUID ?? Guid.Empty);
+				block.writeGUID(character.vestAsset?.GUID ?? Guid.Empty);
+				block.writeGUID(character.maskAsset?.GUID ?? Guid.Empty);
+				block.writeGUID(character.glassesAsset?.GUID ?? Guid.Empty);
 
 				block.writeUInt64(character.packageShirt);
 				block.writeUInt64(character.packagePants);
@@ -1175,10 +1242,10 @@ namespace SDG.Unturned
 				block.writeUInt64(character.packageMask);
 				block.writeUInt64(character.packageGlasses);
 
-				block.writeUInt16(character.primaryItem);
+				block.writeGUID(character.primaryAsset?.GUID ?? Guid.Empty);
 				block.writeByteArray(character.primaryState);
 
-				block.writeUInt16(character.secondaryItem);
+				block.writeGUID(character.secondaryAsset?.GUID ?? Guid.Empty);
 				block.writeByteArray(character.secondaryState);
 
 				block.writeByte(character.face);

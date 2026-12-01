@@ -29,7 +29,7 @@ namespace SDG.Unturned
 
 			if (!Dedicator.IsDedicatedServer)
 			{
-				player.playSound(((ItemFuelAsset) player.equipment.asset).use);
+				player.playSound(((ItemFuelAsset) player.equipment.itemAsset).use);
 			}
 
 			if (Provider.isServer)
@@ -80,7 +80,7 @@ namespace SDG.Unturned
 					}
 					else // take
 					{
-						if (fuel == ((ItemFuelAsset) player.equipment.asset).fuel)
+						if (fuel == ((ItemFuelAsset) player.equipment.itemAsset).fuel)
 						{
 							return false;
 						}
@@ -114,7 +114,7 @@ namespace SDG.Unturned
 						}
 						else
 						{
-							if (fuel == ((ItemFuelAsset) player.equipment.asset).fuel)
+							if (fuel == ((ItemFuelAsset) player.equipment.itemAsset).fuel)
 							{
 								return false;
 							}
@@ -163,7 +163,7 @@ namespace SDG.Unturned
 						}
 						else
 						{
-							if (fuel == ((ItemFuelAsset) player.equipment.asset).fuel)
+							if (fuel == ((ItemFuelAsset) player.equipment.itemAsset).fuel)
 							{
 								return false;
 							}
@@ -195,7 +195,7 @@ namespace SDG.Unturned
 						}
 						else
 						{
-							if (fuel == ((ItemFuelAsset) player.equipment.asset).fuel)
+							if (fuel == ((ItemFuelAsset) player.equipment.itemAsset).fuel)
 							{
 								return false;
 							}
@@ -266,7 +266,7 @@ namespace SDG.Unturned
 					}
 					else // take
 					{
-						if (fuel == ((ItemFuelAsset) player.equipment.asset).fuel)
+						if (fuel == ((ItemFuelAsset) player.equipment.itemAsset).fuel)
 						{
 							return false;
 						}
@@ -276,7 +276,7 @@ namespace SDG.Unturned
 							return false;
 						}
 
-						ushort capacity = ((ItemFuelAsset) player.equipment.asset).fuel;
+						ushort capacity = ((ItemFuelAsset) player.equipment.itemAsset).fuel;
 						ushort desiredAmount = (ushort) (capacity - fuel);
 						fuel += VehicleManager.siphonFromVehicle(info.vehicle, player, desiredAmount);
 					}
@@ -313,7 +313,7 @@ namespace SDG.Unturned
 						}
 						else
 						{
-							if (fuel == ((ItemFuelAsset) player.equipment.asset).fuel)
+							if (fuel == ((ItemFuelAsset) player.equipment.itemAsset).fuel)
 							{
 								return false;
 							}
@@ -323,7 +323,7 @@ namespace SDG.Unturned
 								return false;
 							}
 
-							ushort amount = (ushort) Mathf.Min(generator.fuel, ((ItemFuelAsset) player.equipment.asset).fuel - fuel);
+							ushort amount = (ushort) Mathf.Min(generator.fuel, ((ItemFuelAsset) player.equipment.itemAsset).fuel - fuel);
 							generator.askBurn(amount);
 							BarricadeManager.sendFuel(info.transform, generator.fuel);
 							fuel += amount;
@@ -350,7 +350,7 @@ namespace SDG.Unturned
 						}
 						else
 						{
-							if (fuel == ((ItemFuelAsset) player.equipment.asset).fuel)
+							if (fuel == ((ItemFuelAsset) player.equipment.itemAsset).fuel)
 							{
 								return false;
 							}
@@ -360,7 +360,7 @@ namespace SDG.Unturned
 								return false;
 							}
 
-							ushort amount = (ushort) Mathf.Min(oil.fuel, ((ItemFuelAsset) player.equipment.asset).fuel - fuel);
+							ushort amount = (ushort) Mathf.Min(oil.fuel, ((ItemFuelAsset) player.equipment.itemAsset).fuel - fuel);
 							oil.askBurn(amount);
 							BarricadeManager.sendOil(info.transform, oil.fuel);
 							fuel += amount;
@@ -391,7 +391,7 @@ namespace SDG.Unturned
 						}
 						else
 						{
-							if (fuel == ((ItemFuelAsset) player.equipment.asset).fuel)
+							if (fuel == ((ItemFuelAsset) player.equipment.itemAsset).fuel)
 							{
 								return false;
 							}
@@ -401,7 +401,7 @@ namespace SDG.Unturned
 								return false;
 							}
 
-							ushort amount = (ushort) Mathf.Min(tank.amount, ((ItemFuelAsset) player.equipment.asset).fuel - fuel);
+							ushort amount = (ushort) Mathf.Min(tank.amount, ((ItemFuelAsset) player.equipment.itemAsset).fuel - fuel);
 							tank.ServerSetAmount((ushort) (tank.amount - amount));
 							fuel += amount;
 						}
@@ -443,7 +443,7 @@ namespace SDG.Unturned
 					}
 					else
 					{
-						if (fuel == ((ItemFuelAsset) player.equipment.asset).fuel)
+						if (fuel == ((ItemFuelAsset) player.equipment.itemAsset).fuel)
 						{
 							return false;
 						}
@@ -453,7 +453,7 @@ namespace SDG.Unturned
 							return false;
 						}
 
-						ushort amount = (ushort) Mathf.Min(resource.amount, ((ItemFuelAsset) player.equipment.asset).fuel - fuel);
+						ushort amount = (ushort) Mathf.Min(resource.amount, ((ItemFuelAsset) player.equipment.itemAsset).fuel - fuel);
 						ObjectManager.updateObjectResource(resource.transform, (ushort) (resource.amount - amount), true);
 						fuel += amount;
 					}
@@ -492,7 +492,7 @@ namespace SDG.Unturned
 					{
 						SendPlayGlug.Invoke(GetNetId(), ENetReliability.Unreliable, channel.GatherRemoteClientConnectionsExcludingOwner());
 
-						ItemFuelAsset asset = player.equipment.asset as ItemFuelAsset;
+						ItemFuelAsset asset = player.equipment.itemAsset as ItemFuelAsset;
 						if (mode == EUseMode.Deposit && asset != null && asset.shouldDeleteAfterFillingTarget)
 						{
 							shouldDeleteAfterUse = true;
@@ -522,7 +522,7 @@ namespace SDG.Unturned
 			{
 				fuel = System.BitConverter.ToUInt16(newState, 0);
 
-				PlayerUI.message(EPlayerMessage.FUEL, ((int) (fuel / (float) ((ItemFuelAsset) player.equipment.asset).fuel * 100)).ToString());
+				PlayerUI.message(EPlayerMessage.FUEL, ((int) (fuel / (float) ((ItemFuelAsset) player.equipment.itemAsset).fuel * 100)).ToString());
 			}
 		}
 
@@ -532,7 +532,7 @@ namespace SDG.Unturned
 			{
 				if (player.equipment.state.Length < 2)
 				{
-					player.equipment.state = ((ItemFuelAsset) player.equipment.asset).getState(EItemOrigin.ADMIN);
+					player.equipment.state = ((ItemFuelAsset) player.equipment.itemAsset).getState(EItemOrigin.ADMIN);
 					player.equipment.updateState();
 				}
 
@@ -545,7 +545,7 @@ namespace SDG.Unturned
 
 			if (channel.IsLocalPlayer)
 			{
-				PlayerUI.message(EPlayerMessage.FUEL, ((int) (fuel / (float) ((ItemFuelAsset) player.equipment.asset).fuel * 100)).ToString());
+				PlayerUI.message(EPlayerMessage.FUEL, ((int) (fuel / (float) ((ItemFuelAsset) player.equipment.itemAsset).fuel * 100)).ToString());
 			}
 		}
 

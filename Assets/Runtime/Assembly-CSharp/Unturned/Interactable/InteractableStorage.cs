@@ -91,7 +91,7 @@ namespace SDG.Unturned
 
 				if (Dedicator.IsDedicatedServer)
 				{
-					BarricadeManager.sendStorageDisplay(transform, displayItem, displaySkin, displayMythic, displayTags, displayDynamicProps);
+					BarricadeManager.SendStorageDisplay(transform, displayItem, GetDisplaySkinAsset(), GetDisplayMythicAsset(), displayTags, displayDynamicProps);
 				}
 
 				refreshDisplay();
@@ -209,21 +209,7 @@ namespace SDG.Unturned
 		[Obsolete("Marked for removal. Use version that takes assets.")]
 		public void setDisplay(ushort id, byte quality, byte[] state, ushort skin, ushort mythic, string tags, string dynamicProps)
 		{
-			if (id == 0)
-			{
-				displayItem = null;
-			}
-			else
-			{
-				displayItem = new Item(id, 0, quality, state);
-			}
-
-			displaySkin = skin;
-			displayMythic = mythic;
-			displayTags = tags;
-			displayDynamicProps = dynamicProps;
-
-			refreshDisplay();
+			SetDisplay(Assets.find(EAssetType.ITEM, id) as ItemAsset, quality, state, Assets.find(EAssetType.SKIN, skin) as SkinAsset, Assets.find(EAssetType.MYTHIC, mythic) as MythicAsset, tags, dynamicProps);
 		}
 
 		public void SetDisplay(ItemAsset itemAsset, byte quality, byte[] state, SkinAsset skinAsset, MythicAsset mythicAsset, string tags, string dynamicProps)
@@ -478,7 +464,6 @@ namespace SDG.Unturned
 				{
 					object[] objects = block.read(Types.UINT16_TYPE, Types.BYTE_TYPE, Types.BYTE_ARRAY_TYPE, Types.UINT16_TYPE, Types.UINT16_TYPE, Types.STRING_TYPE, Types.STRING_TYPE, Types.BYTE_TYPE);
 					applyRotation((byte) objects[7]);
-					setDisplay((ushort) objects[0], (byte) objects[1], (byte[]) objects[2], (ushort) objects[3], (ushort) objects[4], (string) objects[5], (string) objects[6]);
 					// TODO: Skin and mythics will still need to require legacy IDs for some time, but this isn't of any concern.
 					SetDisplay(NetItemIdRegistry.GetAsset<ItemAsset>(new NetItemId((ushort) objects[0])), (byte) objects[1], (byte[]) objects[2], Assets.find(EAssetType.SKIN, (ushort) objects[3]) as SkinAsset, Assets.find(EAssetType.MYTHIC, (ushort) objects[4]) as MythicAsset, (string) objects[5], (string) objects[6]);
 				}
@@ -688,6 +673,14 @@ namespace SDG.Unturned
 		public void ReceiveDisplay(ushort id, byte quality, byte[] state, ushort skin, ushort mythic, string tags, string dynamicProps)
 		{
 			SetDisplay(NetItemIdRegistry.GetAsset<ItemAsset>(new NetItemId(id)), quality, state, Assets.find(EAssetType.SKIN, skin) as SkinAsset, Assets.find(EAssetType.MYTHIC, mythic) as MythicAsset, tags, dynamicProps);
+		}
+
+		internal static readonly ClientInstanceMethod<AssetReference<ItemAsset>, byte, byte[], AssetReference<SkinAsset>, AssetReference<MythicAsset>, string, string> SendDisplayAsset
+			= ClientInstanceMethod<AssetReference<ItemAsset>, byte, byte[], AssetReference<SkinAsset>, AssetReference<MythicAsset>, string, string>.Get(typeof(InteractableStorage), nameof(ReceiveDisplayAsset));
+		[SteamCall(ESteamCallValidation.ONLY_FROM_SERVER, deferMode = ENetInvocationDeferMode.Queue)]
+		public void ReceiveDisplayAsset(AssetReference<ItemAsset> itemRef, byte quality, byte[] state, AssetReference<SkinAsset> skinRef, AssetReference<MythicAsset> mythicRef, string tags, string dynamicProps)
+		{
+			SetDisplay(itemRef.Find(), quality, state, skinRef.Find(), mythicRef.Find(), tags, dynamicProps);
 		}
 
 		public void ClientSetDisplayRotation(byte rotComp)

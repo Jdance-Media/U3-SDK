@@ -1111,7 +1111,7 @@ namespace SDG.Unturned
 					if (sentryMode == ESentryMode.FRIENDLY)
 					{
 						bool punchedRecently = Time.realtimeSinceStartup - player.equipment.lastPunching < 2.0f;
-						if (punchedRecently == false && (player.equipment.HasValidUseable == false || player.equipment.asset == null || player.equipment.asset.shouldFriendlySentryTargetUser == false)) // friendly sentry ignores players with non-dangerous items
+						if (punchedRecently == false && (player.equipment.HasValidUseable == false || player.equipment.itemAsset == null || player.equipment.itemAsset.shouldFriendlySentryTargetUser == false)) // friendly sentry ignores players with non-dangerous items
 						{
 							continue;
 						}
