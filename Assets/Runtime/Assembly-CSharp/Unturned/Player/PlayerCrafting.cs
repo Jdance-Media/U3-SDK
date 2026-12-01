@@ -210,11 +210,11 @@ namespace SDG.Unturned
 				{
 					if (((ItemGunAsset) asset).hasSight)
 					{
-						ushort sightID = System.BitConverter.ToUInt16(jar.item.state, 0);
+						ItemAsset sightAsset = NetItemIdRegistry.GetAsset<ItemAsset>(new NetItemId(System.BitConverter.ToUInt16(jar.item.state, 0)));
 
-						if (sightID != 0 && sightID != ((ItemGunAsset) asset).sightID)
+						if (sightAsset != null && ((sightAsset.id != ((ItemGunAsset) asset).sightID) || (sightAsset.GUID != ((ItemGunAsset) asset).GetDefaultSightGuid())))
 						{
-							player.inventory.forceAddItem(new Item(sightID, false, jar.item.state[13]), true);
+							player.inventory.forceAddItem(new Item(sightAsset, false, jar.item.state[13]), true);
 
 							jar.item.state[0] = 0;
 							jar.item.state[1] = 0;
@@ -224,11 +224,11 @@ namespace SDG.Unturned
 
 					if (((ItemGunAsset) asset).hasTactical)
 					{
-						ushort tacticalID = System.BitConverter.ToUInt16(jar.item.state, 2);
+						ItemAsset tacticalAsset = NetItemIdRegistry.GetAsset<ItemAsset>(new NetItemId(System.BitConverter.ToUInt16(jar.item.state, 2)));
 
-						if (tacticalID != 0)
+						if (tacticalAsset != null)
 						{
-							player.inventory.forceAddItem(new Item(tacticalID, false, jar.item.state[14]), true);
+							player.inventory.forceAddItem(new Item(tacticalAsset, false, jar.item.state[14]), true);
 
 							jar.item.state[2] = 0;
 							jar.item.state[3] = 0;
@@ -238,11 +238,11 @@ namespace SDG.Unturned
 
 					if (((ItemGunAsset) asset).hasGrip)
 					{
-						ushort gripID = System.BitConverter.ToUInt16(jar.item.state, 4);
+						ItemAsset gripAsset = NetItemIdRegistry.GetAsset<ItemAsset>(new NetItemId(System.BitConverter.ToUInt16(jar.item.state, 4)));
 
-						if (gripID != 0)
+						if (gripAsset != null)
 						{
-							player.inventory.forceAddItem(new Item(gripID, false, jar.item.state[15]), true);
+							player.inventory.forceAddItem(new Item(gripAsset, false, jar.item.state[15]), true);
 
 							jar.item.state[4] = 0;
 							jar.item.state[5] = 0;
@@ -252,11 +252,11 @@ namespace SDG.Unturned
 
 					if (((ItemGunAsset) asset).hasBarrel)
 					{
-						ushort barrelID = System.BitConverter.ToUInt16(jar.item.state, 6);
+						ItemAsset barrelAsset = NetItemIdRegistry.GetAsset<ItemAsset>(new NetItemId(System.BitConverter.ToUInt16(jar.item.state, 6)));
 
-						if (barrelID != 0)
+						if (barrelAsset != null)
 						{
-							player.inventory.forceAddItem(new Item(barrelID, false, jar.item.state[16]), true);
+							player.inventory.forceAddItem(new Item(barrelAsset, false, jar.item.state[16]), true);
 
 							jar.item.state[6] = 0;
 							jar.item.state[7] = 0;
@@ -266,11 +266,12 @@ namespace SDG.Unturned
 
 					if (((ItemGunAsset) asset).allowMagazineChange)
 					{
-						ushort magazineID = System.BitConverter.ToUInt16(jar.item.state, 8);
 
-						if (magazineID != 0 && jar.item.state[10] > 0)
+						ItemAsset magazineAsset = NetItemIdRegistry.GetAsset<ItemAsset>(new NetItemId(System.BitConverter.ToUInt16(jar.item.state, 8)));
+
+						if (magazineAsset != null && jar.item.state[10] > 0)
 						{
-							player.inventory.forceAddItem(new Item(magazineID, jar.item.state[10], jar.item.state[17]), true);
+							player.inventory.forceAddItem(new Item(magazineAsset, jar.item.state[10], jar.item.state[17]), true);
 
 							jar.item.state[8] = 0;
 							jar.item.state[9] = 0;
@@ -932,7 +933,7 @@ namespace SDG.Unturned
 						{
 							PlayerInventorySearchResultV2 transferFrom = updateStatusParameters.status.inputItems[0].searchResults[0];
 							ItemAsset inputAsset = transferFrom.GetAsset();
-							Item item = new Item(outputAsset.id, transferFrom.Jar.item.amount, transferFrom.Jar.item.quality, transferFrom.Jar.item.state);
+							Item item = new Item(outputAsset, transferFrom.Jar.item.amount, transferFrom.Jar.item.quality, transferFrom.Jar.item.state);
 
 							if (inputAsset != null && inputAsset.type == EItemType.GUN && outputAsset != null && outputAsset.type == EItemType.GUN && item.state.Length >= 12)
 							{
@@ -955,7 +956,7 @@ namespace SDG.Unturned
 						}
 						else
 						{
-							player.inventory.forceAddItem(new Item(outputAsset.id, output.origin), true);
+							player.inventory.forceAddItem(new Item(outputAsset, output.origin), true);
 						}
 					}
 				}

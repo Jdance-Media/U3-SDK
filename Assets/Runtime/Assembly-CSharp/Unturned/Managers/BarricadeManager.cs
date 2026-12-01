@@ -2373,7 +2373,7 @@ namespace SDG.Unturned
 
 						if (storage.displayItem != null)
 						{
-							System.Array.Copy(System.BitConverter.GetBytes(storage.displayItem.id), 0, state, 16, 2);
+							System.Array.Copy(System.BitConverter.GetBytes(NetItemIdRegistry.GetId(storage.displayItem.GetAsset()).DynamicId), 0, state, 16, 2);
 							state[18] = storage.displayItem.quality;
 							state[19] = (byte) storage.displayItem.state.Length;
 							System.Array.Copy(storage.displayItem.state, 0, state, 20, storage.displayItem.state.Length);

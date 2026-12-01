@@ -2,6 +2,7 @@
 // This file is part of the U3 SDK: https://github.com/smartlydressedgames/u3-sdk/    //
 // Please refer to the included LICENSE.txt for copyright notice and license details. //
 ////////////////////////////////////////////////////////////////////////////////////////
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -310,7 +311,7 @@ namespace SDG.Unturned
 			}
 
 			float orthoSize = info.vehicleAsset.size2_z;
-			Texture2D texture = ItemTool.captureIcon(info.id, info.skin, vehicle, icon, info.x, info.y, orthoSize, info.readableOnCPU);
+			Texture2D texture = ItemTool.CaptureIcon(info.vehicleAsset, info.skinAsset, vehicle, icon, info.x, info.y, orthoSize, info.readableOnCPU);
 
 			info.callback?.Invoke(info.handle, texture);
 		}

@@ -2,10 +2,19 @@
 // This file is part of the U3 SDK: https://github.com/smartlydressedgames/u3-sdk/    //
 // Please refer to the included LICENSE.txt for copyright notice and license details. //
 ////////////////////////////////////////////////////////////////////////////////////////
+using System;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 namespace SDG.Unturned
 {
+	public struct InteractabilityDrop
+	{
+		private ushort legacyId;
+
+		public Guid guid;
+	}
+
 	public class InteractableObjectDropper : InteractableObjectTriggerableBase
 	{
 		public bool isUsable => Time.realtimeSinceStartup - lastUsed > objectAsset.interactabilityDelay && (objectAsset.interactabilityPower == EObjectInteractabilityPower.NONE || isWired);
@@ -64,20 +73,22 @@ namespace SDG.Unturned
 			{
 				if (interactabilityRewardID != 0)
 				{
-					ushort id = SpawnTableTool.ResolveLegacyId(interactabilityRewardID, EAssetType.ITEM, OnGetDropSpawnTableErrorContext);
+					ItemAsset itemAsset = SpawnTableTool.Resolve(interactabilityRewardID, EAssetType.ITEM, OnGetDropSpawnTableErrorContext) as ItemAsset;
 
-					if (id != 0)
+					if (itemAsset != null)
 					{
-						ItemManager.dropItem(new Item(id, objectAsset.interactabilityRewardItemOrigin), dropTransform.position, false, true, false);
+						ItemManager.dropItem(new Item(itemAsset, objectAsset.interactabilityRewardItemOrigin), dropTransform.position, false, true, false);
 					}
 				}
 				else
 				{
-					ushort dropID = interactabilityDrops[Random.Range(0, interactabilityDrops.Length)];
+					ItemAsset drop = Assets.find(EAssetType.ITEM, interactabilityDrops[Random.Range(0, interactabilityDrops.Length)]) as ItemAsset;
 
-					if (dropID != 0)
+					
+
+					if (drop != null)
 					{
-						ItemManager.dropItem(new Item(dropID, objectAsset.interactabilityRewardItemOrigin), dropTransform.position, false, true, false);
+						ItemManager.dropItem(new Item(drop, objectAsset.interactabilityRewardItemOrigin), dropTransform.position, false, true, false);
 					}
 				}
 			}

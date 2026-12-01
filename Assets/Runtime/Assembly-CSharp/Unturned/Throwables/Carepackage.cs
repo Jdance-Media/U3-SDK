@@ -120,9 +120,9 @@ namespace SDG.Unturned
 							int attempts = 0;
 							while (attempts < 8)
 							{
-								ushort spawn = SpawnTableTool.ResolveLegacyId(cargoSpawnTable, EAssetType.ITEM, OnGetSpawnTableErrorContext);
+								ItemAsset spawn = SpawnTableTool.Resolve(cargoSpawnTable, EAssetType.ITEM, OnGetSpawnTableErrorContext) as ItemAsset;
 
-								if (spawn == 0)
+								if (spawn == null)
 								{
 									break;
 								}

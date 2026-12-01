@@ -2,6 +2,7 @@
 // This file is part of the U3 SDK: https://github.com/smartlydressedgames/u3-sdk/    //
 // Please refer to the included LICENSE.txt for copyright notice and license details. //
 ////////////////////////////////////////////////////////////////////////////////////////
+using System;
 using UnityEngine;
 using Unturned.SystemEx;
 
@@ -301,11 +302,11 @@ namespace SDG.Unturned
 			shouldDeleteAfterUse = p.data.ParseBool("Should_Delete_After_Use", defaultValue: true);
 
 			questRewardsList.Parse(p.data, p.localization, this, "Quest_Rewards", "Quest_Reward_");
-
-			ushort itemRewardTableID = p.data.ParseUInt16("Item_Reward_Spawn_ID");
+			// TODO
+			ushort itemRewardTableID = p.data.ParseGuidOrLegacyId("Item_Reward_Spawn_ID", out Guid itemRewardTableGuid);
 			int minItemRewards = p.data.ParseInt32("Min_Item_Rewards");
 			int maxItemRewards = p.data.ParseInt32("Max_Item_Rewards");
-			itemRewards = new SpawnTableReward(itemRewardTableID, minItemRewards, maxItemRewards);
+			itemRewards = itemRewardTableGuid == Guid.Empty ? new SpawnTableReward(itemRewardTableID, minItemRewards, maxItemRewards) : new SpawnTableReward(itemRewardTableGuid, minItemRewards, maxItemRewards);
 
 			_explosion = p.data.ParseGuidOrLegacyId("Explosion", out _explosionEffectGuid);
 			IsExplosive = !IsExplosionEffectRefNull();

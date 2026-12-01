@@ -9,9 +9,12 @@
 using SDG.NetPak;
 using SDG.NetTransport;
 using Steamworks;
+using System;
 using System.Collections.Generic;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.Profiling;
+using Random = UnityEngine.Random;
 
 namespace SDG.Unturned
 {
@@ -29,7 +32,9 @@ namespace SDG.Unturned
 		public const byte SAVEDATA_VERSION_BATTERY_GUID = 15;
 		public const byte SAVEDATA_VERSION_ADDED_PAINT_COLOR = 16;
 		public const byte SAVEDATA_VERSION_ADDED_NATURAL_SPAWNED = 17;
-		private const byte SAVEDATA_VERSION_NEWEST = SAVEDATA_VERSION_ADDED_NATURAL_SPAWNED;
+
+		public const byte SAVEDATA_VERSION_ADDED_DYNAMIC_IDS = 18;
+		private const byte SAVEDATA_VERSION_NEWEST = SAVEDATA_VERSION_ADDED_DYNAMIC_IDS;
 		public static readonly byte SAVEDATA_VERSION = SAVEDATA_VERSION_NEWEST;
 
 		public static VehicleLockpickedSignature onVehicleLockpicked;
@@ -2184,7 +2189,7 @@ namespace SDG.Unturned
 					{
 						for (byte turret = 0; turret < character.turrets.Length; turret++)
 						{
-							ItemAsset item = Assets.find(EAssetType.ITEM, asset.turrets[turret].itemID) as ItemAsset;
+							ItemAsset item = asset.turrets[turret].GetGunAsset();
 
 							if (item != null)
 							{
@@ -3114,15 +3119,20 @@ namespace SDG.Unturned
 								byte x = river.readByte();
 								byte y = river.readByte();
 								byte rot = river.readByte();
-								ushort trunkItemID = river.readUInt16();
+								ushort trunkItemId = 0;
+								Guid trunkItemGuid = Guid.Empty;
+								if (version >= SAVEDATA_VERSION_ADDED_DYNAMIC_IDS)
+									trunkItemId = river.readUInt16();
+								else
+									trunkItemGuid = river.readGUID();
 								byte amount = river.readByte();
 								byte quality = river.readByte();
 								byte[] state = river.readBytes();
 
-								ItemAsset trunkItemAsset = Assets.find(EAssetType.ITEM, trunkItemID) as ItemAsset;
+								ItemAsset trunkItemAsset = version >= 5 ? Assets.find<ItemAsset>(trunkItemGuid) : Assets.find(EAssetType.ITEM, trunkItemId) as ItemAsset;
 								if (trunkItemAsset != null)
 								{
-									Item trunkItem = new Item(trunkItemID, amount, quality, state);
+									Item trunkItem = new Item(trunkItemId, amount, quality, state);
 									trunkItems[trunkItemIndex] = new ItemJar(x, y, rot, trunkItem);
 								}
 							}
@@ -3339,7 +3349,8 @@ namespace SDG.Unturned
 						Passenger turret = vehicle.turrets[turretIndex];
 						if (turret != null && turret.state != null)
 						{
-							river.writeBytes(turret.state);
+							// TODO
+							river.writeBytes(NetItemIdRegistry.ConvertToSavedataState(turret.turret.turret.state));
 						}
 						else
 						{
@@ -3366,10 +3377,11 @@ namespace SDG.Unturned
 						river.writeByte(jar != null ? jar.x : zero);
 						river.writeByte(jar != null ? jar.y : zero);
 						river.writeByte(jar != null ? jar.rot : zero);
-						river.writeUInt16(jar != null ? jar.item.id : zero);
+						//river.writeUInt16(jar != null ? jar.item.id : zero);
+						river.writeGUID(jar != null ? jar.GetAsset().GUID : Guid.Empty);
 						river.writeByte(jar != null ? jar.item.amount : zero);
 						river.writeByte(jar != null ? jar.item.quality : zero);
-						river.writeBytes(jar != null ? jar.item.state : new byte[0]);
+						river.writeBytes(jar != null ? NetItemIdRegistry.ConvertToSavedataState(jar.GetAsset(), jar.item.state) : new byte[0]);
 					}
 				}
 				else

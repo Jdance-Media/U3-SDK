@@ -103,7 +103,7 @@ namespace SDG.Unturned
 
 		private void giveItem(SteamPlayer player, ushort itemID, byte amount)
 		{
-			if (!ItemTool.tryForceGiveItem(player.player, itemID, amount))
+			if (!ItemTool.TryForceGiveItem(player.player, Assets.find(EAssetType.ITEM, itemID) as ItemAsset, amount))
 			{
 				CommandWindow.LogError(localization.format("NoItemIDErrorText", itemID));
 				return;
@@ -111,6 +111,7 @@ namespace SDG.Unturned
 
 			CommandWindow.Log(localization.format("GiveText", player.playerID.playerName, itemID, amount));
 		}
+
 
 		private Asset FindByString(string input)
 		{

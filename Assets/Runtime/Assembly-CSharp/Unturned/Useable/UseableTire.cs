@@ -211,7 +211,7 @@ namespace SDG.Unturned
 							// Safe zone or plugin may have prevented it.
 							if (!vehicle.tires[vehicleWheelIndex].isAlive)
 							{
-								player.inventory.forceAddItem(new Item(vehicle.asset.tireID, true), false);
+								player.inventory.forceAddItem(new Item(vehicle.asset.tireGuid, true), false);
 							}
 						}
 					}

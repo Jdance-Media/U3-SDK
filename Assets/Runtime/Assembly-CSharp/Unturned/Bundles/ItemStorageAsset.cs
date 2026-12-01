@@ -217,7 +217,7 @@ namespace SDG.Unturned
 					// InteractableStorage.updateState *should* skip the invalid ID (0).
 					NetItemId netItemId = NetItemIdRegistry.GetId(new Guid(savedataSpan.Slice(offset + 3, 16)));
 					ItemAsset itemAsset = NetItemIdRegistry.Get(netItemId);
-					BinaryPrimitives.WriteUInt16LittleEndian(idBytes, netItemId.LegacyId);
+					BinaryPrimitives.WriteUInt16LittleEndian(idBytes, netItemId.DynamicId);
 					stream.Write(idBytes);
 
 					// amount, quality

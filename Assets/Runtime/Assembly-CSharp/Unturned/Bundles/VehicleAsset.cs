@@ -2,21 +2,27 @@
 // This file is part of the U3 SDK: https://github.com/smartlydressedgames/u3-sdk/    //
 // Please refer to the included LICENSE.txt for copyright notice and license details. //
 ////////////////////////////////////////////////////////////////////////////////////////
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using Unturned.SystemEx;
+using Random = UnityEngine.Random;
 
 namespace SDG.Unturned
 {
 	public class TurretInfo
 	{
 		public byte seatIndex;
+		[Obsolete("Marked for removal. Do not use legacy IDs to resolve assets.")]
 		public ushort itemID;
+		public Guid guid;
 		public float yawMin;
 		public float yawMax;
 		public float pitchMin;
 		public float pitchMax;
 		public bool useAimCamera;
+
+		public ItemGunAsset GetGunAsset() => Assets.FindItemByGuidOrLegacyId<ItemGunAsset>(guid, itemID);
 	}
 
 	public enum EBatteryMode
@@ -1681,14 +1687,20 @@ namespace SDG.Unturned
 			protected set;
 		}
 
+
 		/// <summary>
 		/// Item ID of compatible tire.
 		/// </summary>
+		[Obsolete("Marked for deletion. Do not use legacy IDs to resolve assets. Use tireGuid.")]
 		public ushort tireID
 		{
 			get;
 			protected set;
 		}
+
+		private Guid _tireGuid;
+
+		public Guid tireGuid { get => _tireGuid; }
 
 		/// <summary>
 		/// If greater than zero, torque is applied on the local Z axis multiplied by this factor.
@@ -2358,7 +2370,7 @@ namespace SDG.Unturned
 			{
 				TurretInfo info = new TurretInfo();
 				info.seatIndex = p.data.ParseUInt8("Turret_" + turretIndex + "_Seat_Index");
-				info.itemID = p.data.ParseUInt16("Turret_" + turretIndex + "_Item_ID");
+				info.itemID = p.data.ParseGuidOrLegacyId("Turret_" + turretIndex + "_Item_ID", out info.guid);
 				info.yawMin = p.data.ParseFloat("Turret_" + turretIndex + "_Yaw_Min");
 				info.yawMax = p.data.ParseFloat("Turret_" + turretIndex + "_Yaw_Max");
 				info.pitchMin = p.data.ParseFloat("Turret_" + turretIndex + "_Pitch_Min");
@@ -2435,7 +2447,8 @@ namespace SDG.Unturned
 			dropsMin = p.data.ParseUInt8("Drops_Min", defaultValue: 3);
 			dropsMax = p.data.ParseUInt8("Drops_Max", defaultValue: 7);
 
-			tireID = p.data.ParseUInt16("Tire_ID", defaultValue: 1451);
+			ushort potentialTireId = p.data.ParseGuidOrLegacyId("Tire_ID", out _tireGuid);
+			tireID = potentialTireId == 0 ? (ushort)1451 : potentialTireId;
 
 			hasCenterOfMassOverride = p.data.ParseBool("Override_Center_Of_Mass");
 			if (hasCenterOfMassOverride)

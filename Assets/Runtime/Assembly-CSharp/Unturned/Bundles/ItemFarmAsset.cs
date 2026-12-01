@@ -2,6 +2,8 @@
 // This file is part of the U3 SDK: https://github.com/smartlydressedgames/u3-sdk/    //
 // Please refer to the included LICENSE.txt for copyright notice and license details. //
 ////////////////////////////////////////////////////////////////////////////////////////
+using System;
+
 namespace SDG.Unturned
 {
 	public class ItemFarmAsset : ItemBarricadeAsset
@@ -11,6 +13,10 @@ namespace SDG.Unturned
 
 		protected ushort _grow;
 		public ushort grow => _grow;
+
+		protected Guid _growGuid;
+
+		public Guid growGuid => _growGuid;
 
 		public System.Guid growSpawnTableGuid;
 
@@ -61,9 +67,9 @@ namespace SDG.Unturned
 			if (!builder.HasFlag(EItemDescriptionFlags.Uncategorized))
 				return;
 
-			if (grow != 0)
+			ItemAsset growAsset = Assets.FindByGuidOrLegacyId(_growGuid, EAssetType.ITEM, _grow) as ItemAsset;
+			if (growAsset != null)
 			{
-				ItemAsset growAsset = Assets.find(EAssetType.ITEM, grow) as ItemAsset;
 				if (growAsset != null)
 				{
 					builder.Append(PlayerDashboardInventoryUI.localization.format("ItemDescription_Farmable_GrowSpecificItem", "<color=" + Palette.hex(ItemTool.getRarityColorUI(growAsset.rarity)) + ">" + growAsset.itemName + "</color>"), DescSort_Important);
@@ -118,7 +124,7 @@ namespace SDG.Unturned
 			base.PopulateAsset(in p);
 
 			_growth = p.data.ParseUInt32("Growth");
-			_grow = p.data.ParseUInt16("Grow");
+			_grow = p.data.ParseGuidOrLegacyId("Grow", out _growGuid);
 			growSpawnTableGuid = p.data.ParseGuid("Grow_SpawnTable");
 			ignoreSoilRestrictions = p.data.ContainsKey("Ignore_Soil_Restrictions");
 			canFertilize = p.data.ParseBool("Allow_Fertilizer", defaultValue: true);

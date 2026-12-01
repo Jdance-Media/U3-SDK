@@ -61,7 +61,7 @@ namespace SDG.Unturned
 			new ushort[2] {311, 312} // medic
 		};
 
-		public static readonly byte SAVEDATA_VERSION = 5;
+		public static readonly byte SAVEDATA_VERSION = 6;
 
 		public static readonly byte SLOTS = 2;
 		public static readonly byte PAGES = 9;
@@ -1403,7 +1403,7 @@ namespace SDG.Unturned
 			{
 				for (int index = 0; index < loadout.Length; index++)
 				{
-					tryAddItem(new Item(loadout[index], EItemOrigin.ADMIN), true, false);
+					tryAddItem(new Item(Assets.find(EAssetType.ITEM, loadout[index]) as ItemAsset, EItemOrigin.ADMIN), true, false);
 				}
 			}
 			else if (Level.info != null)
@@ -1429,14 +1429,14 @@ namespace SDG.Unturned
 				{
 					for (int index = 0; index < skillsets[skillsetIndex].Length; index++)
 					{
-						tryAddItem(new Item(skillsets[skillsetIndex][index], EItemOrigin.WORLD), true, false);
+						tryAddItem(new Item(Assets.find(EAssetType.ITEM, skillsets[skillsetIndex][index]) as ItemAsset, EItemOrigin.WORLD), true, false);
 					}
 				}
 				else if (Level.info.type == ELevelType.HORDE)
 				{
 					for (int index = 0; index < HORDE.Length; index++)
 					{
-						tryAddItem(new Item(HORDE[index], EItemOrigin.ADMIN), true, false);
+						tryAddItem(new Item(Assets.find(EAssetType.ITEM, HORDE[index]) as ItemAsset, EItemOrigin.ADMIN), true, false);
 					}
 				}
 			}
@@ -1447,10 +1447,10 @@ namespace SDG.Unturned
 				{
 					for (ushort amount = 0; amount < loadout.Amount; amount++)
 					{
-						ushort itemID = SpawnTableTool.ResolveLegacyId(loadout.Table_ID, EAssetType.ITEM, OnGetSpawnLoadoutErrorContext);
-						if (itemID != 0)
+						ItemAsset itemAsset = SpawnTableTool.Resolve(loadout.Table_ID, EAssetType.ITEM, OnGetSpawnLoadoutErrorContext) as ItemAsset;
+						if (itemAsset != null)
 						{
-							tryAddItemAuto(new Item(itemID, true), true, false, true, false);
+							tryAddItemAuto(new Item(itemAsset, true), true, false, true, false);
 						}
 					}
 				}
@@ -1890,7 +1890,7 @@ namespace SDG.Unturned
 							}
 							ushort id = 0;
 							Guid guid = Guid.Empty;
-							if (version < 5)
+							if (version < 6)
 								id = block.readUInt16();
 							else
 								guid = block.readGUID();

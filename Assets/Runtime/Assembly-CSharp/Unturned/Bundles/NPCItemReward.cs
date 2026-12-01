@@ -103,12 +103,12 @@ namespace SDG.Unturned
 						// Gun properties were specified for non-gun item, but this may have happened if
 						// the asset was created in third-party tools which were setting them to zero
 						// for all item rewards regardless. (public issue #3898)
-						item = new Item(asset.id, origin);
+						item = new Item(asset, origin);
 					}
 				}
 				else
 				{
-					item = new Item(asset.id, origin);
+					item = new Item(asset, origin);
 				}
 
 				player.inventory.forceAddItem(item, shouldAutoEquip, false);

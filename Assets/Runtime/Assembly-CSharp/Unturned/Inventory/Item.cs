@@ -2,6 +2,9 @@
 // This file is part of the U3 SDK: https://github.com/smartlydressedgames/u3-sdk/    //
 // Please refer to the included LICENSE.txt for copyright notice and license details. //
 ////////////////////////////////////////////////////////////////////////////////////////
+using System;
+using UnityEditor.VersionControl;
+
 namespace SDG.Unturned
 {
 	public enum EItemOrigin
@@ -39,7 +42,13 @@ namespace SDG.Unturned
 	public class Item
 	{
 		private ushort _id;
+
+		[Obsolete("Marked for removal. Do not use legacy IDs for resolving assets.")]
 		public ushort id => _id;
+
+		private Guid _guid;
+
+		public Guid guid => _guid;
 
 		public byte amount;
 		public byte quality;
@@ -66,28 +75,30 @@ namespace SDG.Unturned
 
 		public ItemAsset GetAsset()
 		{
-			return Assets.find(EAssetType.ITEM, id) as ItemAsset;
+			return Assets.find<ItemAsset>(guid);
 		}
 
 		public T GetAsset<T>() where T : ItemAsset
 		{
-			return Assets.find(EAssetType.ITEM, id) as T;
+			return Assets.find<T>(guid);
 		}
 
+		[Obsolete("Marked for removal. Do not use legacy IDs for resolving assets. Use ctor (ItemAsset, bool).")]
 		public Item(ushort newID, bool full) : this(newID, full ? EItemOrigin.ADMIN : EItemOrigin.WORLD)
 		{ }
 
+		public Item(ItemAsset asset, bool full) : this(asset, full ? EItemOrigin.ADMIN : EItemOrigin.WORLD)
+		{ }
+
+		public Item(Guid guid, bool full) : this(Assets.find<ItemAsset>(guid), full ? EItemOrigin.ADMIN : EItemOrigin.WORLD)
+		{ }
 		/// <summary>
 		/// Ideally in a future rewrite asset overload will become the default rather than the overload taking legacy ID.
 		/// </summary>
 		public Item(ItemAsset asset, EItemOrigin origin) : this(asset?.id ?? 0, origin)
-		{ }
-
-		public Item(ushort newID, EItemOrigin origin)
 		{
-			_id = newID;
-
-			ItemAsset asset = Assets.find(EAssetType.ITEM, id) as ItemAsset;
+			_id = asset.id;
+			_guid = asset.GUID;
 
 			if (asset == null)
 			{
@@ -116,15 +127,80 @@ namespace SDG.Unturned
 			state = asset.getState(origin);
 		}
 
+		[Obsolete("Marked for removal. Do not use legacy IDs for resolving assets. Use ctor (ItemAsset, EItemOrigin).")]
+		public Item(ushort newID, EItemOrigin origin)
+		{
+			_id = newID;
+
+			ItemAsset asset = Assets.find(EAssetType.ITEM, id) as ItemAsset;
+			_guid = asset.GUID;
+
+			if (asset == null)
+			{
+				state = new byte[0]; // All code assumes state is not null.
+				return;
+			}
+
+			if (origin != EItemOrigin.WORLD)
+			{
+				amount = MathfEx.Max(asset.MaxAmountAsByte, 1);
+			}
+			else
+			{
+				amount = MathfEx.Max(asset.count, 1);
+			}
+
+			if (origin != EItemOrigin.WORLD || ShouldItemTypeSpawnAtFullQuality(asset.type))
+			{
+				quality = 100;
+			}
+			else
+			{
+				quality = MathfEx.Clamp(asset.quality, 0, 100);
+			}
+
+			state = asset.getState(origin);
+		}
+
+		[Obsolete("Marked for removal. Do not use legacy IDs for resolving assets. Use ctor (ItemAsset, bool, byte).")]
 		public Item(ushort newID, bool full, byte newQuality) : this(newID, full ? EItemOrigin.ADMIN : EItemOrigin.WORLD, newQuality)
 		{ }
 
+		public Item(ItemAsset asset, bool full, byte newQuality) : this(asset, full ? EItemOrigin.ADMIN : EItemOrigin.WORLD, newQuality)
+		{ }
+
+		public Item(ItemAsset asset, EItemOrigin origin, byte newQuality)
+		{
+			if (asset == null)
+			{
+				state = new byte[0]; // All code assumes state is not null.
+				return;
+			}
+
+			_id = asset.id;
+			_guid = asset.GUID;
+			quality = newQuality;
+
+			if (origin != EItemOrigin.WORLD)
+			{
+				amount = MathfEx.Max(asset.MaxAmountAsByte, 1);
+			}
+			else
+			{
+				amount = MathfEx.Max(asset.count, 1);
+			}
+
+			state = asset.getState(origin);
+		}
+
+		[Obsolete("Marked for removal. Do not use legacy IDs for resolving assets. Use ctor (ItemAsset, EItemOrigin, byte).")]
 		public Item(ushort newID, EItemOrigin origin, byte newQuality)
 		{
 			_id = newID;
 			quality = newQuality;
 
 			ItemAsset asset = Assets.find(EAssetType.ITEM, id) as ItemAsset;
+			_guid = asset.GUID;
 
 			if (asset == null)
 			{
@@ -144,6 +220,7 @@ namespace SDG.Unturned
 			state = asset.getState(origin);
 		}
 
+		[Obsolete("Marked for removal. Do not use legacy IDs for resolving assets. Use ctor (ItemAsset, byte, byte).")]
 		public Item(ushort newID, byte newAmount, byte newQuality)
 		{
 			_id = newID;
@@ -151,6 +228,7 @@ namespace SDG.Unturned
 			quality = newQuality;
 
 			ItemAsset asset = Assets.find(EAssetType.ITEM, id) as ItemAsset;
+			_guid = asset.GUID;
 
 			if (asset == null)
 			{
@@ -161,6 +239,22 @@ namespace SDG.Unturned
 			state = asset.getState();
 		}
 
+		public Item(ItemAsset asset, byte newAmount, byte newQuality)
+		{
+
+			if (asset == null)
+			{
+				state = new byte[0]; // All code assumes state is not null.
+				return;
+			}
+			_id = asset.id;
+			_guid = asset.GUID;
+			quality = newQuality;
+
+			state = asset.getState();
+		}
+
+		[Obsolete("Marked for removal. Do not use legacy IDs for resolving assets. Use ctor (ItemAsset, byte, byte, byte[]).")]
 		public Item(ushort newID, byte newAmount, byte newQuality, byte[] newState)
 		{
 			_id = newID;
@@ -168,6 +262,21 @@ namespace SDG.Unturned
 			amount = newAmount;
 			quality = newQuality;
 			state = newState != null ? newState : new byte[0]; // All code assumes state is not null.
+		}
+
+		public Item(ItemAsset asset, byte newAmount, byte newQuality, byte[] newState)
+		{
+			if (asset == null)
+			{
+				state = new byte[0];
+				return;
+			}
+
+			_id = asset.id;
+			_guid = asset.GUID;
+			amount = newAmount;
+			quality = newQuality;
+			state = newState != null ? newState : new byte[0];
 		}
 
 		public override string ToString()

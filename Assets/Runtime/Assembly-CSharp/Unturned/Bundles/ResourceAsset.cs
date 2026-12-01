@@ -2,6 +2,7 @@
 // This file is part of the U3 SDK: https://github.com/smartlydressedgames/u3-sdk/    //
 // Please refer to the included LICENSE.txt for copyright notice and license details. //
 ////////////////////////////////////////////////////////////////////////////////////////
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -124,11 +125,17 @@ namespace SDG.Unturned
 #pragma warning restore
 		}
 
-
+		[Obsolete("Mark for removal. Do not use legacy IDs for resolving assets.")]
 		public ushort log;
 
+		private Guid _logGuid;
+		public Guid logGuid => _logGuid;
 
+		[Obsolete("Mark for removal. Do not use legacy IDs for resolving assets.")]
 		public ushort stick;
+
+		private Guid _stickGuid;
+		public Guid stickGuid => _stickGuid;
 
 
 		public byte rewardMin;
@@ -449,8 +456,8 @@ namespace SDG.Unturned
 			DebrisVerticalOffset = p.data.ParseFloat("Debris_Vertical_Offset", 1.0f);
 
 			explosion = p.data.ParseGuidOrLegacyId("Explosion", out _explosionGuid);
-			log = p.data.ParseUInt16("Log");
-			stick = p.data.ParseUInt16("Stick");
+			log = p.data.ParseGuidOrLegacyId("Log", out _logGuid);
+			stick = p.data.ParseGuidOrLegacyId("Stick", out _stickGuid);
 
 			rewardID = p.data.ParseUInt16("Reward_ID");
 			rewardXP = p.data.ParseUInt32("Reward_XP");

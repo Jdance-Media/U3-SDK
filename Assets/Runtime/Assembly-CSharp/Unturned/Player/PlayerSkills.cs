@@ -693,11 +693,11 @@ namespace SDG.Unturned
 				ItemAsset purchaseAsset = Assets.find(EAssetType.ITEM, node.id) as ItemAsset;
 				if (purchaseAsset.type == EItemType.GUN && player.inventory.HasItemByAsset(purchaseAsset))
 				{
-					player.inventory.tryAddItem(new Item(((ItemGunAsset) purchaseAsset).GetDefaultMagazineLegacyId(), EItemOrigin.ADMIN), true);
+					player.inventory.tryAddItem(new Item(((ItemGunAsset) purchaseAsset).SelectDefaultMagazine(), EItemOrigin.ADMIN), true);
 				}
 				else
 				{
-					player.inventory.tryAddItem(new Item(node.id, EItemOrigin.ADMIN), true);
+					player.inventory.tryAddItem(new Item(purchaseAsset, EItemOrigin.ADMIN), true);
 				}
 
 				OnExperienceChanged_Global?.Invoke(this, oldExperience);

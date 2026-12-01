@@ -110,11 +110,11 @@ namespace SDG.Unturned
 			System.Guid itemGuid;
 			System.Guid vehicleGuid;
 			Provider.provider.economyService.getInventoryTargetID(item, out itemGuid, out vehicleGuid);
-			ushort skinID = Provider.provider.economyService.getInventorySkinID(item);
-			ushort mythicID = Provider.provider.economyService.getInventoryMythicID(item);
-			if (mythicID == 0 && instance != 0)
+			SkinAsset skinAsset = Provider.provider.economyService.GetInventorySkinAsset(item);
+			MythicAsset mythicAsset = Provider.provider.economyService.GetInventoryMythicAsset(item);
+			if (mythicAsset == null && instance != 0)
 			{
-				mythicID = Provider.provider.economyService.getInventoryParticleEffect(instance);
+				mythicAsset = Provider.provider.economyService.GetInventoryParticleEffectAsset(instance);
 			}
 			ItemAsset itemAsset = Assets.find<ItemAsset>(itemGuid);
 			VehicleAsset vehicleAsset = VehicleTool.FindVehicleByGuidAndHandleRedirects(vehicleGuid);
@@ -142,21 +142,20 @@ namespace SDG.Unturned
 			// Nelson 2024-12-11: Yeah this feels messy. Sorry!
 			bool isModelClothingPrefab = false;
 
-			if (skinID != 0)
+			if (skinAsset != null)
 			{
-				SkinAsset skinAsset = Assets.find(EAssetType.SKIN, skinID) as SkinAsset;
-
 				if (vehicleAsset != null)
 				{
-					model = VehicleTool.getVehicle(vehicleAsset.id, skinAsset.id, mythicID, vehicleAsset, skinAsset);
+					// TODO
+					model = VehicleTool.getVehicle(vehicleAsset.id, skinAsset.id, mythicAsset.id, vehicleAsset, skinAsset);
 				}
 				else
 				{
-					model = ItemTool.getItem(itemAsset.id, skinID, 100, itemAsset.getState(), false, itemAsset, skinAsset, getInspectedItemStatTrackerValue);
+					model = ItemTool.GetItem(100, itemAsset.getState(), false, itemAsset, skinAsset, getInspectedItemStatTrackerValue);
 
-					if (mythicID != 0)
+					if (mythicAsset != null)
 					{
-						ItemTool.ApplyMythicalEffect(model, mythicID, EEffectType.THIRD);
+						ItemTool.ApplyMythicalEffect(model, mythicAsset, EEffectType.THIRD);
 					}
 				}
 			}
@@ -254,14 +253,14 @@ namespace SDG.Unturned
 
 				if (model == null)
 				{
-					model = ItemTool.getItem(itemAsset.id, 0, 100, itemAsset.getState(), false, itemAsset, getInspectedItemStatTrackerValue);
+					model = ItemTool.GetItem(0, 100, itemAsset.getState(), false, itemAsset, getInspectedItemStatTrackerValue);
 				}
 
-				if (mythicID != 0)
+				if (mythicAsset != null)
 				{
 					EEffectType effectType = itemAsset.type == EItemType.BACKPACK || itemAsset.type == EItemType.VEST
 						? EEffectType.BODY_COSMETIC : EEffectType.HEAD_COSMETIC;
-					ItemTool.ApplyMythicalEffect(model, mythicID, effectType);
+					ItemTool.ApplyMythicalEffect(model, mythicAsset, effectType);
 				}
 			}
 

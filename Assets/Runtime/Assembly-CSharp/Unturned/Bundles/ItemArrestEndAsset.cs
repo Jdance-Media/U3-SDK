@@ -2,6 +2,7 @@
 // This file is part of the U3 SDK: https://github.com/smartlydressedgames/u3-sdk/    //
 // Please refer to the included LICENSE.txt for copyright notice and license details. //
 ////////////////////////////////////////////////////////////////////////////////////////
+using System;
 using UnityEngine;
 
 namespace SDG.Unturned
@@ -12,7 +13,12 @@ namespace SDG.Unturned
 		public AudioClip use => _use;
 
 		protected ushort _recover;
+		[Obsolete("Marked for removal. Do not use legacy IDs to resolve assets.")]
 		public ushort recover => _recover;
+
+		private Guid _recoverGuid;
+
+		public Guid recoverGuid => _recoverGuid;
 
 		public override void BuildDescription(ItemDescriptionBuilder builder, Item itemInstance)
 		{
@@ -21,9 +27,9 @@ namespace SDG.Unturned
 			if (!builder.HasFlag(EItemDescriptionFlags.Uncategorized))
 				return;
 
-			if (_recover != 0)
+			ItemAsset itemAsset = (ItemAsset) Assets.FindByGuidOrLegacyId(recoverGuid, EAssetType.ITEM, _recover);
+			if (itemAsset != null && itemAsset is ItemArrestStartAsset arrestStartAsset)
 			{
-				ItemArrestStartAsset arrestStartAsset = Assets.find(EAssetType.ITEM, _recover) as ItemArrestStartAsset;
 				if (arrestStartAsset != null)
 				{
 					builder.Append(PlayerDashboardInventoryUI.localization.format("ItemDescription_ArrestEnd_UnlocksItem", "<color=" + Palette.hex(ItemTool.getRarityColorUI(arrestStartAsset.rarity)) + ">" + arrestStartAsset.itemName + "</color>"), DescSort_Important);
@@ -37,7 +43,7 @@ namespace SDG.Unturned
 
 			_use = p.bundle.load<AudioClip>("Use");
 
-			_recover = p.data.ParseUInt16("Recover");
+			_recover = p.data.ParseGuidOrLegacyId("Recover", out _recoverGuid);
 		}
 
 		internal override void BuildCargoData(CargoBuilder builder)

@@ -5,8 +5,10 @@
 using SDG.NetPak;
 using SDG.NetTransport;
 using Steamworks;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 namespace SDG.Unturned
 {
@@ -471,31 +473,31 @@ namespace SDG.Unturned
 				rewards = Mathf.Clamp(rewards, 0, 100);
 				for (int reward = 0; reward < rewards; reward++)
 				{
-					ushort id = SpawnTableTool.ResolveLegacyId(animal.asset.rewardID, EAssetType.ITEM, animal.asset.OnGetRewardSpawnTableErrorContext);
+					ItemAsset itemAsset = SpawnTableTool.Resolve(animal.asset.rewardID, EAssetType.ITEM, animal.asset.OnGetRewardSpawnTableErrorContext) as ItemAsset;
 
-					if (id != 0)
+					if (itemAsset != null)
 					{
-						ItemManager.dropItem(new Item(id, EItemOrigin.NATURE), animal.transform.position, false, Dedicator.IsDedicatedServer, true);
+						ItemManager.dropItem(new Item(itemAsset, EItemOrigin.NATURE), animal.transform.position, false, Dedicator.IsDedicatedServer, true);
 					}
 				}
 			}
 			else
 			{
-				if (animal.asset.meat != 0)
+				if (animal.asset.meat != 0 || animal.asset.meatGuid != Guid.Empty)
 				{
 					int drops = Random.Range(2, 5);
 					for (int step = 0; step < drops; step++)
 					{
-						ItemManager.dropItem(new Item(animal.asset.meat, EItemOrigin.NATURE), animal.transform.position, false, Dedicator.IsDedicatedServer, true);
+						ItemManager.dropItem(new Item(Assets.FindByGuidOrLegacyId(animal.asset.meatGuid, EAssetType.ITEM, animal.asset.meat) as ItemAsset, EItemOrigin.NATURE), animal.transform.position, false, Dedicator.IsDedicatedServer, true);
 					}
 				}
 
-				if (animal.asset.pelt != 0)
+				if (animal.asset.pelt != 0 || animal.asset.peltGuid != Guid.Empty)
 				{
 					int drops = Random.Range(2, 5);
 					for (int step = 0; step < drops; step++)
 					{
-						ItemManager.dropItem(new Item(animal.asset.pelt, EItemOrigin.NATURE), animal.transform.position, false, Dedicator.IsDedicatedServer, true);
+						ItemManager.dropItem(new Item(Assets.FindByGuidOrLegacyId(animal.asset.peltGuid, EAssetType.ITEM, animal.asset.pelt) as ItemAsset, EItemOrigin.NATURE), animal.transform.position, false, Dedicator.IsDedicatedServer, true);
 					}
 				}
 			}

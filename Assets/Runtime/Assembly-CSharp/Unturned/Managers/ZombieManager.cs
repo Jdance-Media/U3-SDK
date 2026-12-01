@@ -798,11 +798,11 @@ namespace SDG.Unturned
 				{
 					for (int drop = 0; drop < drops; drop++)
 					{
-						ushort id = SpawnTableTool.ResolveLegacyId(LevelZombies.tables[zombie.type].lootID, EAssetType.ITEM, OnGetZombieLootSpawnTableErrorContext);
+						ItemAsset itemAsset = SpawnTableTool.Resolve(LevelZombies.tables[zombie.type].lootID, EAssetType.ITEM, OnGetZombieLootSpawnTableErrorContext) as ItemAsset;
 
-						if (id != 0)
+						if (itemAsset != null)
 						{
-							Item item = new Item(id, EItemOrigin.WORLD);
+							Item item = new Item(itemAsset, EItemOrigin.WORLD);
 							ItemManager.dropItem(item, zombie.transform.position, false, Dedicator.IsDedicatedServer, true);
 						}
 					}
@@ -811,11 +811,11 @@ namespace SDG.Unturned
 				{
 					for (int drop = 0; drop < drops; drop++)
 					{
-						ushort id = LevelItems.getItem(LevelZombies.tables[zombie.type].lootIndex);
+						ItemAsset itemAsset = LevelItems.GetItem(LevelZombies.tables[zombie.type].lootIndex);
 
-						if (id != 0)
+						if (itemAsset != null)
 						{
-							Item item = new Item(id, EItemOrigin.WORLD);
+							Item item = new Item(itemAsset, EItemOrigin.WORLD);
 							ItemManager.dropItem(item, zombie.transform.position, false, Dedicator.IsDedicatedServer, true);
 						}
 					}

@@ -7,8 +7,10 @@
 using SDG.NetPak;
 using SDG.NetTransport;
 using Steamworks;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 namespace SDG.Unturned
 {
@@ -194,8 +196,8 @@ namespace SDG.Unturned
 											rewards = Mathf.Clamp(rewards, 0, 100);
 											for (int reward = 0; reward < rewards; reward++)
 											{
-												ushort id = SpawnTableTool.ResolveLegacyId(asset.rewardID, EAssetType.ITEM, asset.OnGetRewardSpawnTableErrorContext);
-												if (id != 0)
+												ItemAsset itemAsset = SpawnTableTool.Resolve(asset.rewardID, EAssetType.ITEM, asset.OnGetRewardSpawnTableErrorContext) as ItemAsset;
+												if (itemAsset != null)
 												{
 													Vector3 dropPosition;
 
@@ -211,13 +213,13 @@ namespace SDG.Unturned
 															+ resource.forward * Random.Range(-2.0f, 2.0f);
 													}
 
-													ItemManager.dropItem(new Item(id, EItemOrigin.NATURE), dropPosition, false, Dedicator.IsDedicatedServer, true);
+													ItemManager.dropItem(new Item(itemAsset, EItemOrigin.NATURE), dropPosition, false, Dedicator.IsDedicatedServer, true);
 												}
 											}
 										}
 										else
 										{
-											if (asset.log != 0)
+											if (asset.log != 0 || asset.logGuid != Guid.Empty)
 											{
 												Vector3 localDropDirection = resource.InverseTransformDirection(direction);
 												localDropDirection.y = 0.0f;
@@ -227,17 +229,19 @@ namespace SDG.Unturned
 												int drops = Mathf.CeilToInt(Random.Range(3, 7) * dropMultiplier);
 												// Prevent players from crashing themselves with huge numbers of items.
 												drops = Mathf.Clamp(drops, 0, 100);
+												ItemAsset itemAsset = Assets.FindByGuidOrLegacyId(asset.logGuid, EAssetType.ITEM, asset.log) as ItemAsset;
 												for (int step = 0; step < drops; step++)
 												{
-													ItemManager.dropItem(new Item(asset.log, EItemOrigin.NATURE), resource.position + (direction * (2 + (step * 2))) + resource.up, false, Dedicator.IsDedicatedServer, true);
+													ItemManager.dropItem(new Item(itemAsset, EItemOrigin.NATURE), resource.position + (direction * (2 + (step * 2))) + resource.up, false, Dedicator.IsDedicatedServer, true);
 												}
 											}
 
-											if (asset.stick != 0)
+											if (asset.stick != 0 || asset.stickGuid != Guid.Empty)
 											{
 												int drops = Mathf.CeilToInt(Random.Range(2, 5) * dropMultiplier);
 												// Prevent players from crashing themselves with huge numbers of items.
 												drops = Mathf.Clamp(drops, 0, 100);
+												ItemAsset itemAsset = Assets.FindByGuidOrLegacyId(asset.stickGuid, EAssetType.ITEM, asset.stick) as ItemAsset;
 												for (int step = 0; step < drops; step++)
 												{
 													float angle = Random.Range(0, Mathf.PI * 2);
@@ -246,7 +250,7 @@ namespace SDG.Unturned
 														+ resource.up
 														+ resource.forward * Mathf.Cos(angle) * 3;
 
-													ItemManager.dropItem(new Item(asset.stick, EItemOrigin.NATURE), dropPosition, false, Dedicator.IsDedicatedServer, true);
+													ItemManager.dropItem(new Item(itemAsset, EItemOrigin.NATURE), dropPosition, false, Dedicator.IsDedicatedServer, true);
 												}
 											}
 										}
@@ -373,22 +377,22 @@ namespace SDG.Unturned
 				EffectManager.triggerEffect(explosion);
 			}
 
-			ushort id = 0;
+			ItemAsset itemAsset;
 			if (asset.rewardID != 0)
 			{
-				id = SpawnTableTool.ResolveLegacyId(asset.rewardID, EAssetType.ITEM, asset.OnGetRewardSpawnTableErrorContext);
+				itemAsset = SpawnTableTool.Resolve(asset.rewardID, EAssetType.ITEM, asset.OnGetRewardSpawnTableErrorContext) as ItemAsset;
 			}
 			else
 			{
-				id = asset.log;
+				itemAsset = Assets.FindByGuidOrLegacyId(asset.logGuid, EAssetType.ITEM, asset.log) as ItemAsset;
 			}
 
-			if (id != 0)
+			if (itemAsset != null)
 			{
-				player.inventory.forceAddItem(new Item(id, EItemOrigin.NATURE), true);
+				player.inventory.forceAddItem(new Item(itemAsset, EItemOrigin.NATURE), true);
 				if (Random.value < player.skills.mastery((int) EPlayerSpeciality.SUPPORT, (int) EPlayerSupport.AGRICULTURE))
 				{
-					player.inventory.forceAddItem(new Item(id, EItemOrigin.NATURE), true);
+					player.inventory.forceAddItem(new Item(itemAsset, EItemOrigin.NATURE), true);
 				}
 			}
 

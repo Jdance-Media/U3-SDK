@@ -104,7 +104,7 @@ namespace SDG.Unturned
 				Camera itemCamera = GetCamera(itemAsset);
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-				if (clothes.overrideMaskMythicId > 0)
+				if (clothes.overrideMaskMythic != null)
 				{
 					// Minor delay to ensure mythic particle effects have time to animate.
 					yield return new WaitForSeconds(1.0f);
@@ -206,7 +206,7 @@ namespace SDG.Unturned
 			clothes.glassesGuid = System.Guid.Empty;
 			clothes.maskGuid = System.Guid.Empty;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-			clothes.overrideMaskMythicId = 0;
+			clothes.overrideMaskMythic = null;
 #endif // UNITY_EDITOR || DEVELOPMENT_BUILD
 		}
 
@@ -235,7 +235,7 @@ namespace SDG.Unturned
 				case EItemType.MASK:
 					clothes.maskGuid = itemAsset.GUID;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-					clothes.overrideMaskMythicId = ((ItemMaskAsset) itemAsset).cosmeticPreviewMythicId;
+					clothes.overrideMaskMythic = ((ItemMaskAsset) itemAsset).GetCosmeticPreviewMythicAsset();
 #endif // UNITY_EDITOR || DEVELOPMENT_BUILD
 					break;
 			}

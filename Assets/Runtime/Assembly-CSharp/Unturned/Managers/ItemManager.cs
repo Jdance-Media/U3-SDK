@@ -8,9 +8,12 @@
 using SDG.NetPak;
 using SDG.NetTransport;
 using Steamworks;
+using System;
 using System.Collections.Generic;
+using System.Reflection;
 using UnityEngine;
 using UnityEngine.Profiling;
+using Random = UnityEngine.Random;
 
 namespace SDG.Unturned
 {
@@ -472,21 +475,29 @@ namespace SDG.Unturned
 			}
 		}
 
+		[Obsolete("Marked for removal. Do not use legacy IDs for resolving assets.")]
 		private void spawnItem(byte x, byte y, ushort id, byte amount, byte quality, byte[] state, Vector3 point, uint instanceID, bool shouldPlayEffect)
 		{
 			ItemAsset asset = Assets.find(EAssetType.ITEM, id) as ItemAsset;
 
+			SpawnItem(x, y, asset, amount, quality, state, point, instanceID, shouldPlayEffect);
+		}
+
+
+		private void SpawnItem(byte x, byte y, ItemAsset asset, byte amount, byte quality, byte[] state, Vector3 point, uint instanceID, bool shouldPlayEffect)
+		{
+
 			if (asset != null)
 			{
 				Transform origin = new GameObject().transform;
-				origin.name = id.ToString();
+				origin.name = asset.id.ToString();
 				origin.transform.position = point;
 
-				Transform item = ItemTool.getItem(id, 0, quality, state, false, asset, null);
+				Transform item = ItemTool.GetItem(0, quality, state, false, asset, null);
 				item.parent = origin;
 
 				InteractableItem interactableItem = item.gameObject.AddComponent<InteractableItem>();
-				interactableItem.item = new Item(id, amount, quality, state);
+				interactableItem.item = new Item(asset, amount, quality, state);
 				interactableItem.asset = asset;
 
 				item.position = point + (Vector3.up * 0.75f);
@@ -804,12 +815,11 @@ namespace SDG.Unturned
 							continue;
 						}
 
-						ushort id = LevelItems.getItem(spawn);
+						ItemAsset itemAsset = LevelItems.GetItem(spawn);
 
-						ItemAsset asset = Assets.find(EAssetType.ITEM, id) as ItemAsset;
-						if (asset != null)
+						if (itemAsset != null)
 						{
-							Item item = new Item(id, EItemOrigin.WORLD);
+							Item item = new Item(itemAsset, EItemOrigin.WORLD);
 							Vector3 point = spawn.point;
 
 							bool shouldAllow = true;
@@ -827,7 +837,7 @@ namespace SDG.Unturned
 						}
 						else if (Assets.shouldLoadAnyAssets)
 						{
-							UnturnedLog.error("Failed to respawn an item with ID " + id + " from type " + LevelItems.tables[spawn.type].name + " [" + spawn.type + "]");
+							UnturnedLog.error("Failed to respawn an item with GUID " + itemAsset.GUID + " from type " + LevelItems.tables[spawn.type].name + " [" + spawn.type + "]");
 						}
 
 						spawnedAnyItems = true;
@@ -873,12 +883,11 @@ namespace SDG.Unturned
 					ItemSpawnpoint spawn = valid[index];
 					valid.RemoveAt(index);
 
-					ushort id = LevelItems.getItem(spawn);
 
-					ItemAsset asset = Assets.find(EAssetType.ITEM, id) as ItemAsset;
+					ItemAsset asset = LevelItems.GetItem(spawn);
 					if (asset != null)
 					{
-						Item item = new Item(id, EItemOrigin.WORLD);
+						Item item = new Item(asset, EItemOrigin.WORLD);
 						Vector3 point = spawn.point;
 
 						bool shouldAllow = true;
@@ -891,7 +900,7 @@ namespace SDG.Unturned
 					}
 					else if (Assets.shouldLoadAnyAssets)
 					{
-						UnturnedLog.error("Failed to generate an item with ID " + id + " from type " + LevelItems.tables[spawn.type].name + " [" + spawn.type + "]");
+						UnturnedLog.error("Failed to generate an item with GUID " + asset.GUID + " from type " + LevelItems.tables[spawn.type].name + " [" + spawn.type + "]");
 					}
 				}
 			}

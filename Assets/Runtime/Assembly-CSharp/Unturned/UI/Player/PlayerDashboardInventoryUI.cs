@@ -645,7 +645,7 @@ namespace SDG.Unturned
 					selectionHotkeyLabel.Text = localization.format("Hotkey_Set", ControlsSettings.getEquipmentHotkeyText(selectedPage));
 					selectionHotkeyLabel.IsVisible = true;
 				}
-				else if (selectedPage < PlayerInventory.STORAGE && ItemTool.checkUseable(selectedPage, selectedJar.item.id))
+				else if (selectedPage < PlayerInventory.STORAGE && ItemTool.CheckUseable(selectedPage, selectedJar.item.GetAsset()))
 				{
 					selectionHotkeyLabel.Text = localization.format("Hotkey_Unset");
 					selectionHotkeyLabel.IsVisible = true;

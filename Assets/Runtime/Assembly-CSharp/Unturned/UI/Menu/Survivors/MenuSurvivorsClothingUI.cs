@@ -261,15 +261,15 @@ namespace SDG.Unturned
 
 					Provider.provider.economyService.getInventoryStatTrackerValue(instance, out EStatTrackerType killCounter, out int kills);
 					Provider.provider.economyService.getInventoryRagdollEffect(instance, out ERagdollEffect ragdollEffect);
-					ushort mythicID = Provider.provider.economyService.getInventoryMythicID(itemdef);
-					if (mythicID == 0)
+					MythicAsset mythicAsset = Provider.provider.economyService.GetInventoryMythicAsset(itemdef);
+					if (mythicAsset == null)
 					{
-						mythicID = Provider.provider.economyService.getInventoryParticleEffect(instance);
+						mythicAsset = Provider.provider.economyService.GetInventoryParticleEffectAsset(instance);
 					}
 
 					if (killCounter == EStatTrackerType.NONE
 						&& ragdollEffect == ERagdollEffect.None
-						&& mythicID == 0)
+						&& mythicAsset == null)
 					{
 						MenuSurvivorsClothingDeleteUI.salvageItem(itemdef, instance);
 					}

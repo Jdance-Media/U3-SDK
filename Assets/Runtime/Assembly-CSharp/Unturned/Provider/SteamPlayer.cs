@@ -9,6 +9,7 @@ using SDG.NetPak;
 using SDG.NetTransport;
 using SDG.Provider;
 using Steamworks;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -379,6 +380,7 @@ namespace SDG.Unturned
 			return details.getRagdollEffect(out effect);
 		}
 
+		[Obsolete("Marked for removal. Use asset version.")]
 		public ushort getParticleEffectForItemDef(int itemdefid)
 		{
 			DynamicEconDetails details;
@@ -389,6 +391,19 @@ namespace SDG.Unturned
 			else
 			{
 				return 0;
+			}
+		}
+
+		public MythicAsset GetParticleEffectAssetForItemDef(int itemdefid)
+		{
+			DynamicEconDetails details;
+			if (getDynamicEconDetailsForItemDef(itemdefid, out details))
+			{
+				return Assets.find(EAssetType.MYTHIC, details.getParticleEffect()) as MythicAsset;
+			}
+			else
+			{
+				return null;
 			}
 		}
 

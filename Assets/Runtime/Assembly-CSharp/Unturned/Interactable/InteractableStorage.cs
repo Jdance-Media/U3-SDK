@@ -4,7 +4,10 @@
 ////////////////////////////////////////////////////////////////////////////////////////
 using SDG.Provider;
 using Steamworks;
+using System;
+using TMPro;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace SDG.Unturned
 {
@@ -32,8 +35,18 @@ namespace SDG.Unturned
 		protected ItemAsset displayAsset;
 
 		public Item displayItem;
+
+		[Obsolete("Marked for removal. Use GetDisplaySkinAsset.")]
 		public ushort displaySkin;
+
+		public SkinAsset GetDisplaySkinAsset() => displaySkinAsset;
+		internal SkinAsset displaySkinAsset;
+
+		[Obsolete("Marked for removal. Use GetDisplaySkinAsset.")]
 		public ushort displayMythic;
+
+		public MythicAsset GetDisplayMythicAsset() => displayMythicAsset;
+		internal MythicAsset displayMythicAsset;
 		public string displayTags = string.Empty;
 		public string displayDynamicProps = string.Empty;
 
@@ -105,13 +118,13 @@ namespace SDG.Unturned
 			{
 				ItemJar jar = items.getItem(index);
 
-				block.write(jar.x, jar.y, jar.rot, jar.item.id, jar.item.amount, jar.item.quality, jar.item.state);
+				block.write(jar.x, jar.y, jar.rot, NetItemIdRegistry.GetId(jar.item.GetAsset()).DynamicId, jar.item.amount, jar.item.quality, jar.item.state);
 			}
 
 			if (isDisplay)
 			{
-				block.write(displaySkin);
-				block.write(displayMythic);
+				block.write(displaySkinAsset.id);
+				block.write(displayMythicAsset.id);
 				block.write(string.IsNullOrEmpty(displayTags) ? string.Empty : displayTags);
 				block.write(string.IsNullOrEmpty(displayDynamicProps) ? string.Empty : displayDynamicProps);
 				block.write(rot_comp);
@@ -140,6 +153,8 @@ namespace SDG.Unturned
 				{
 					if (displayItem != null)
 					{
+						displaySkinAsset = null;
+						displayMythicAsset = null;
 						displaySkin = 0;
 						displayMythic = 0;
 						displayTags = string.Empty;
@@ -159,16 +174,20 @@ namespace SDG.Unturned
 						{
 							if (!isSharedSkin || displayItemAsset.SharedSkinShouldApplyVisuals)
 							{
-								displaySkin = Provider.provider.economyService.getInventorySkinID(item);
+								displaySkinAsset = Provider.provider.economyService.GetInventorySkinAsset(item);
+								displaySkin = displaySkinAsset?.id ?? 0;
 							}
 							else
 							{
+								displaySkinAsset = null;
 								displaySkin = 0;
 							}
-							displayMythic = Provider.provider.economyService.getInventoryMythicID(item);
-							if (displayMythic == 0)
+							displayMythicAsset = Provider.provider.economyService.GetInventoryMythicAsset(item);
+							displayMythic = displayMythicAsset?.id ?? 0;
+							if (displayMythicAsset == null)
 							{
-								displayMythic = opener.channel.owner.getParticleEffectForItemDef(item);
+								displayMythicAsset = opener.channel.owner.GetParticleEffectAssetForItemDef(item);
+								displayMythic = displayMythicAsset?.id ?? 0;
 							}
 							opener.channel.owner.getTagsAndDynamicPropsForItem(item, out displayTags, out displayDynamicProps);
 						}
@@ -180,11 +199,14 @@ namespace SDG.Unturned
 				displayItem = null;
 				displaySkin = 0;
 				displayMythic = 0;
+				displaySkinAsset = null;
+				displayMythicAsset = null;
 				displayTags = string.Empty;
 				displayDynamicProps = string.Empty;
 			}
 		}
 
+		[Obsolete("Marked for removal. Use version that takes assets.")]
 		public void setDisplay(ushort id, byte quality, byte[] state, ushort skin, ushort mythic, string tags, string dynamicProps)
 		{
 			if (id == 0)
@@ -198,6 +220,27 @@ namespace SDG.Unturned
 
 			displaySkin = skin;
 			displayMythic = mythic;
+			displayTags = tags;
+			displayDynamicProps = dynamicProps;
+
+			refreshDisplay();
+		}
+
+		public void SetDisplay(ItemAsset itemAsset, byte quality, byte[] state, SkinAsset skinAsset, MythicAsset mythicAsset, string tags, string dynamicProps)
+		{
+			if (itemAsset == null)
+			{
+				displayItem = null;
+			}
+			else
+			{
+				displayItem = new Item(itemAsset, 0, quality, state);
+			}
+
+			displaySkinAsset = skinAsset;
+			displaySkin = skinAsset?.id ?? 0;
+			displayMythicAsset = mythicAsset;
+			displayMythic = mythicAsset?.id ?? 0;
 			displayTags = tags;
 			displayDynamicProps = dynamicProps;
 
@@ -253,31 +296,34 @@ namespace SDG.Unturned
 				return;
 			}
 
-			if (displaySkin != 0)
+			// Jdance 2026-11-30: Precautionary checks/lookup for the legacy IDs on the offchance that plugins
+			// set those fields directly. Asset fields take priority.
+
+			if (displaySkinAsset != null || displaySkin > 0)
 			{
-				SkinAsset skinAsset = Assets.find(EAssetType.SKIN, displaySkin) as SkinAsset;
+				SkinAsset skinAsset = displaySkinAsset ?? Assets.find(EAssetType.SKIN, displaySkin) as SkinAsset;
 
 				if (skinAsset == null)
 				{
 					return;
 				}
 
-				displayModel = ItemTool.getItem(displayItem.id, displaySkin, displayItem.quality, displayItem.state, /*viewmodel*/ false, displayAsset, /*shouldDestroyColliders*/ true, getDisplayStatTrackerValue);
+				displayModel = ItemTool.GetItem(displayItem.quality, displayItem.state, /*viewmodel*/ false, displayAsset, skinAsset, /*shouldDestroyColliders*/ true, null, out _, getDisplayStatTrackerValue);
 
-				if (displayMythic != 0)
+				if (displayMythicAsset != null || displayMythic > 0)
 				{
-					ItemTool.ApplyMythicalEffect(displayModel, displayMythic, EEffectType.THIRD);
+					ItemTool.ApplyMythicalEffect(displayModel, displayMythicAsset ?? Assets.find(EAssetType.MYTHIC, displayMythic) as MythicAsset, EEffectType.THIRD);
 				}
 			}
 			else
 			{
-				displayModel = ItemTool.getItem(displayItem.id, 0, displayItem.quality, displayItem.state, /*viewmodel*/ false, displayAsset, /*shouldDestroyColliders*/ true, getDisplayStatTrackerValue);
+				displayModel = ItemTool.GetItem(displayItem.quality, displayItem.state, /*viewmodel*/ false, displayAsset, null, /*shouldDestroyColliders*/ true, null, out _, getDisplayStatTrackerValue);
 
-				if (displayMythic != 0)
+				if (displayMythicAsset != null || displayMythic > 0)
 				{
 					EEffectType effectType = displayAsset.type == EItemType.BACKPACK || displayAsset.type == EItemType.VEST
 						? EEffectType.BODY_COSMETIC : EEffectType.HEAD_COSMETIC;
-					ItemTool.ApplyMythicalEffect(displayModel, displayMythic, EEffectType.HEAD_COSMETIC);
+					ItemTool.ApplyMythicalEffect(displayModel, displayMythicAsset ?? Assets.find(EAssetType.MYTHIC, displayMythic) as MythicAsset, EEffectType.HEAD_COSMETIC);
 				}
 			}
 
@@ -363,22 +409,23 @@ namespace SDG.Unturned
 					{
 						object[] objects = block.read(Types.BYTE_TYPE, Types.BYTE_TYPE, Types.BYTE_TYPE, Types.UINT16_TYPE, Types.BYTE_TYPE, Types.BYTE_TYPE, Types.BYTE_ARRAY_TYPE);
 
-						ItemAsset item = Assets.find(EAssetType.ITEM, (ushort) objects[3]) as ItemAsset;
+						ItemAsset item = NetItemIdRegistry.GetAsset<ItemAsset>(new NetItemId((ushort) objects[3]));
 
 						if (item != null)
 						{
-							items.loadItem((byte) objects[0], (byte) objects[1], (byte) objects[2], new Item((ushort) objects[3], (byte) objects[4], (byte) objects[5], (byte[]) objects[6]));
+							items.loadItem((byte) objects[0], (byte) objects[1], (byte) objects[2], new Item(item, (byte) objects[4], (byte) objects[5], (byte[]) objects[6]));
 						}
 					}
 					else
 					{
 						object[] objects = block.read(Types.BYTE_TYPE, Types.BYTE_TYPE, Types.UINT16_TYPE, Types.BYTE_TYPE, Types.BYTE_TYPE, Types.BYTE_ARRAY_TYPE);
 
-						ItemAsset item = Assets.find(EAssetType.ITEM, (ushort) objects[2]) as ItemAsset;
+
+						ItemAsset item = NetItemIdRegistry.GetAsset<ItemAsset>(new NetItemId((ushort) objects[2]));
 
 						if (item != null)
 						{
-							items.loadItem((byte) objects[0], (byte) objects[1], 0, new Item((ushort) objects[2], (byte) objects[3], (byte) objects[4], (byte[]) objects[5]));
+							items.loadItem((byte) objects[0], (byte) objects[1], 0, new Item(item, (byte) objects[3], (byte) objects[4], (byte[]) objects[5]));
 						}
 					}
 				}
@@ -386,7 +433,9 @@ namespace SDG.Unturned
 				if (isDisplay)
 				{
 					displaySkin = block.readUInt16();
+					displaySkinAsset = Assets.find(EAssetType.SKIN, displaySkin) as SkinAsset;
 					displayMythic = block.readUInt16();
+					displayMythicAsset = Assets.find(EAssetType.MYTHIC, displayMythic) as MythicAsset;
 
 					if (BarricadeManager.version > 12)
 					{
@@ -430,6 +479,8 @@ namespace SDG.Unturned
 					object[] objects = block.read(Types.UINT16_TYPE, Types.BYTE_TYPE, Types.BYTE_ARRAY_TYPE, Types.UINT16_TYPE, Types.UINT16_TYPE, Types.STRING_TYPE, Types.STRING_TYPE, Types.BYTE_TYPE);
 					applyRotation((byte) objects[7]);
 					setDisplay((ushort) objects[0], (byte) objects[1], (byte[]) objects[2], (ushort) objects[3], (ushort) objects[4], (string) objects[5], (string) objects[6]);
+					// TODO: Skin and mythics will still need to require legacy IDs for some time, but this isn't of any concern.
+					SetDisplay(NetItemIdRegistry.GetAsset<ItemAsset>(new NetItemId((ushort) objects[0])), (byte) objects[1], (byte[]) objects[2], Assets.find(EAssetType.SKIN, (ushort) objects[3]) as SkinAsset, Assets.find(EAssetType.MYTHIC, (ushort) objects[4]) as MythicAsset, (string) objects[5], (string) objects[6]);
 				}
 			}
 
@@ -491,7 +542,7 @@ namespace SDG.Unturned
 		{
 			if (isDisplay)
 			{
-				setDisplay(0, 0, null, 0, 0, string.Empty, string.Empty);
+				SetDisplay(null, 0, null, null, null, string.Empty, string.Empty);
 			}
 
 			if (!Provider.isServer)
@@ -612,7 +663,9 @@ namespace SDG.Unturned
 						player.inventory.forceAddItem(displayItem, true);
 						displayItem = null;
 						displaySkin = 0;
+						displaySkinAsset = null;
 						displayMythic = 0;
+						displayMythicAsset = null;
 						displayTags = string.Empty;
 						displayDynamicProps = string.Empty;
 						items.removeItem(0);
@@ -634,7 +687,7 @@ namespace SDG.Unturned
 		[SteamCall(ESteamCallValidation.ONLY_FROM_SERVER, deferMode = ENetInvocationDeferMode.Queue)]
 		public void ReceiveDisplay(ushort id, byte quality, byte[] state, ushort skin, ushort mythic, string tags, string dynamicProps)
 		{
-			setDisplay(id, quality, state, skin, mythic, tags, dynamicProps);
+			SetDisplay(NetItemIdRegistry.GetAsset<ItemAsset>(new NetItemId(id)), quality, state, Assets.find(EAssetType.SKIN, skin) as SkinAsset, Assets.find(EAssetType.MYTHIC, mythic) as MythicAsset, tags, dynamicProps);
 		}
 
 		public void ClientSetDisplayRotation(byte rotComp)

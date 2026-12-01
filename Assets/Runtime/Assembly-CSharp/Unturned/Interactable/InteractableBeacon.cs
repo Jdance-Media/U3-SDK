@@ -247,11 +247,11 @@ namespace SDG.Unturned
 
 			for (int drop = 0; drop < rewardItemDropsCount; drop++)
 			{
-				ushort id = SpawnTableTool.ResolveLegacyId(asset.rewardID, EAssetType.ITEM, OnGetRewardErrorContext);
+				ItemAsset itemAsset = SpawnTableTool.Resolve(asset.rewardID, EAssetType.ITEM, OnGetRewardErrorContext) as ItemAsset;
 
-				if (id != 0)
+				if (itemAsset != null)
 				{
-					ItemManager.dropItem(new Item(id, EItemOrigin.NATURE), transform.position, false, true, true);
+					ItemManager.dropItem(new Item(itemAsset, EItemOrigin.NATURE), transform.position, false, true, true);
 				}
 			}
 		}

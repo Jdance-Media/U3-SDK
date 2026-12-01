@@ -2,6 +2,7 @@
 // This file is part of the U3 SDK: https://github.com/smartlydressedgames/u3-sdk/    //
 // Please refer to the included LICENSE.txt for copyright notice and license details. //
 ////////////////////////////////////////////////////////////////////////////////////////
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -163,14 +164,26 @@ namespace SDG.Unturned
 			}
 		}
 
+		[Obsolete("Marked for removal. Do not use legacy IDs to resolve assets. Use GetItem that returns ItemAsset.")]
 		public static ushort getItem(ItemSpawnpoint spawn)
 		{
 			return getItem(spawn.type);
 		}
 
+		[Obsolete("Marked for removal. Do not use legacy IDs to resolve assets. Use GetItem that returns ItemAsset.")]
 		public static ushort getItem(byte type)
 		{
 			return tables[type].getItem();
+		}
+
+		public static ItemAsset GetItem(ItemSpawnpoint spawn)
+		{
+			return GetItem(spawn.type);
+		}
+
+		public static ItemAsset GetItem(byte type)
+		{
+			return tables[type].GetItem();
 		}
 
 		public static void load()

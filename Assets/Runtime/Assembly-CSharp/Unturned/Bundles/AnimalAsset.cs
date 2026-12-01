@@ -2,6 +2,7 @@
 // This file is part of the U3 SDK: https://github.com/smartlydressedgames/u3-sdk/    //
 // Please refer to the included LICENSE.txt for copyright notice and license details. //
 ////////////////////////////////////////////////////////////////////////////////////////
+using System;
 using UnityEngine;
 
 namespace SDG.Unturned
@@ -53,10 +54,22 @@ namespace SDG.Unturned
 		public byte damage => _damage;
 
 		protected ushort _meat;
+
+		[Obsolete("Marked for removal. Do not use legacy IDs for resolving assets. Use meatGuid.")]
 		public ushort meat => _meat;
 
+		protected Guid _meatGuid;
+
+		public Guid meatGuid => _meatGuid;
+
 		protected ushort _pelt;
+
+		[Obsolete("Marked for removal. Do not use legacy IDs for resolving assets. Use peltGuid.")]
 		public ushort pelt => _pelt;
+
+		protected Guid _peltGuid;
+
+		public Guid peltGuid => _peltGuid;
 
 		private byte _rewardMin;
 		public byte rewardMin => _rewardMin;
@@ -272,8 +285,8 @@ namespace SDG.Unturned
 
 			_damage = p.data.ParseUInt8("Damage");
 
-			_meat = p.data.ParseUInt16("Meat");
-			_pelt = p.data.ParseUInt16("Pelt");
+			_meat = p.data.ParseGuidOrLegacyId("Meat", out _meatGuid);
+			_pelt = p.data.ParseGuidOrLegacyId("Pelt", out _peltGuid);
 
 			_rewardID = p.data.ParseUInt16("Reward_ID");
 

@@ -110,7 +110,7 @@ namespace SDG.Unturned
 				// e.g. we require 43, this item is worth 20, so ideal amount is 2.
 				uint requiredAmount = requiredValue / entry.value;
 
-				ItemTool.tryForceGiveItem(player, itemAsset.id, (byte) requiredAmount);
+				ItemTool.TryForceGiveItem(player, itemAsset, (byte) requiredAmount);
 				requiredValue -= requiredAmount * entry.value;
 
 				if (requiredValue == 0)

@@ -3,6 +3,7 @@
 // Please refer to the included LICENSE.txt for copyright notice and license details. //
 ////////////////////////////////////////////////////////////////////////////////////////
 using SDG.Provider;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -104,6 +105,7 @@ namespace SDG.Unturned
 			}
 		}
 
+		[Obsolete("Marked for removal. Use version that takes MythicalAsset.")]
 		public static void ApplyMythicalEffectToMultipleTransforms(Transform[] bones, MythicalEffectController[] systems, ushort mythicID, EEffectType type)
 		{
 			if (bones == null || systems == null)
@@ -136,6 +138,30 @@ namespace SDG.Unturned
 			}
 		}
 
+
+		public static void ApplyMythicalEffectToMultipleTransforms(Transform[] bones, MythicalEffectController[] systems, MythicAsset mythicAsset, EEffectType type)
+		{
+			if (bones == null || systems == null)
+			{
+				return;
+			}
+
+			if (mythicAsset == null)
+			{
+				for (int index = 0; index < bones.Length; index++)
+				{
+					systems[index] = null;
+				}
+				return;
+			}
+
+			for (int index = 0; index < bones.Length; index++)
+			{
+				systems[index] = ApplyMythicalEffect(bones[index], mythicAsset, type);
+			}
+		}
+
+		[Obsolete("Marked for removal. Use version that takes an asset.")]
 		public static MythicalEffectController ApplyMythicalEffect(Transform parent, ushort mythicID, EEffectType type)
 		{
 			if (mythicID == 0)
@@ -157,7 +183,7 @@ namespace SDG.Unturned
 			return ApplyMythicalEffect(parent, mythicAsset, type);
 		}
 
-		private static MythicalEffectController ApplyMythicalEffect(Transform parent, MythicAsset mythicAsset, EEffectType type)
+		public static MythicalEffectController ApplyMythicalEffect(Transform parent, MythicAsset mythicAsset, EEffectType type)
 		{
 			if (mythicAsset == null)
 			{
@@ -210,10 +236,16 @@ namespace SDG.Unturned
 			return controller;
 		}
 
+		[Obsolete("Marked for removal. Do not use legacy IDs to resolve assets. Use version that takes ItemAsset.")]
 		public static bool tryForceGiveItem(Player player, ushort id, byte amount)
 		{
 			ItemAsset asset = Assets.find(EAssetType.ITEM, id) as ItemAsset;
 
+			return TryForceGiveItem(player, asset, amount);
+		}
+
+		public static bool TryForceGiveItem(Player player, ItemAsset asset, byte amount)
+		{
 			if (asset == null || asset.isPro)
 			{
 				return false;
@@ -221,7 +253,7 @@ namespace SDG.Unturned
 
 			for (int index = 0; index < amount; index++)
 			{
-				Item item = new Item(id, EItemOrigin.ADMIN);
+				Item item = new Item(asset, EItemOrigin.ADMIN);
 
 				player.inventory.forceAddItem(item, true);
 			}
@@ -229,6 +261,7 @@ namespace SDG.Unturned
 			return true;
 		}
 
+		[Obsolete("Marked for removal. Do not use legacy IDs to resolve assets. Use version that takes ItemAsset.")]
 		public static bool checkUseable(byte page, ushort id)
 		{
 			ItemAsset asset = Assets.find(EAssetType.ITEM, id) as ItemAsset;
@@ -241,9 +274,21 @@ namespace SDG.Unturned
 			return asset.slot.canEquipInPage(page);
 		}
 
+		public static bool CheckUseable(byte page, ItemAsset asset)
+		{
+			if (asset == null)
+				return false;
+
+			if (!asset.canPlayerEquip)
+				return false;
+
+			return asset.slot.canEquipInPage(page);
+		}
+
 		/// <summary>
 		/// No longer used in vanilla. Kept in case plugins are using it.
 		/// </summary>
+		[Obsolete("Marked for removal. Do not use legacy IDs to resolve assets.")]
 		public static Transform getItem(ushort id, ushort skin, byte quality, byte[] state, bool viewmodel, GetStatTrackerValueHandler statTrackerCallback)
 		{
 			ItemAsset itemAsset = Assets.find(EAssetType.ITEM, id) as ItemAsset;
@@ -253,6 +298,7 @@ namespace SDG.Unturned
 		/// <summary>
 		/// No longer used in vanilla. Kept in case plugins are using it.
 		/// </summary>
+		[Obsolete("Marked for removal. Do not use legacy IDs to resolve assets.")]
 		public static Transform getItem(ushort id, ushort skin, byte quality, byte[] state, bool viewmodel, ItemAsset itemAsset, List<Mesh> outTempMeshes, out Material tempMaterial, GetStatTrackerValueHandler statTrackerCallback)
 		{
 			SkinAsset skinAsset = Assets.find(EAssetType.SKIN, skin) as SkinAsset;
@@ -262,12 +308,15 @@ namespace SDG.Unturned
 		/// <summary>
 		/// No longer used in vanilla. Kept in case plugins are using it.
 		/// </summary>
+		[Obsolete("Marked for removal. Do not use legacy IDs to resolve assets.")]
 		public static Transform getItem(ushort id, ushort skin, byte quality, byte[] state, bool viewmodel, ItemAsset itemAsset, bool shouldDestroyColliders, List<Mesh> outTempMeshes, out Material tempMaterial, GetStatTrackerValueHandler statTrackerCallback)
 		{
 			SkinAsset skinAsset = Assets.find(EAssetType.SKIN, skin) as SkinAsset;
 			return InstantiateItem(quality, state, viewmodel, itemAsset, skinAsset, shouldDestroyColliders, outTempMeshes, out tempMaterial, statTrackerCallback);
 		}
 
+		// Jdance 2026-11-29: These take a ushort legacy ID but do not use them. Replacing with new versions.
+		[Obsolete("Marked for removal. Do not use legacy IDs to resolve assets. Use without legacy ID.")]
 		public static Transform getItem(ushort id, ushort skin, byte quality, byte[] state, bool viewmodel, ItemAsset itemAsset, GetStatTrackerValueHandler statTrackerCallback)
 		{
 			SkinAsset skinAsset = Assets.find(EAssetType.SKIN, skin) as SkinAsset;
@@ -275,6 +324,14 @@ namespace SDG.Unturned
 			return InstantiateItem(quality, state, viewmodel, itemAsset, skinAsset, /*shouldDestroyColliders*/ false, /*outTempMeshes*/ null, out tempMaterial, statTrackerCallback);
 		}
 
+		public static Transform GetItem(ushort skin, byte quality, byte[] state, bool viewmodel, ItemAsset itemAsset, GetStatTrackerValueHandler statTrackerCallback)
+		{
+			SkinAsset skinAsset = Assets.find(EAssetType.SKIN, skin) as SkinAsset;
+			Material tempMaterial;
+			return InstantiateItem(quality, state, viewmodel, itemAsset, skinAsset, /*shouldDestroyColliders*/ false, /*outTempMeshes*/ null, out tempMaterial, statTrackerCallback);
+		}
+
+		[Obsolete("Marked for removal. Do not use legacy IDs to resolve assets. Use without legacy ID.")]
 		public static Transform getItem(ushort id, ushort skin, byte quality, byte[] state, bool viewmodel, ItemAsset itemAsset, bool shouldDestroyColliders, GetStatTrackerValueHandler statTrackerCallback)
 		{
 			SkinAsset skinAsset = Assets.find(EAssetType.SKIN, skin) as SkinAsset;
@@ -282,15 +339,33 @@ namespace SDG.Unturned
 			return InstantiateItem(quality, state, viewmodel, itemAsset, skinAsset, shouldDestroyColliders, /*outTempMeshes*/ null, out tempMaterial, statTrackerCallback);
 		}
 
+		[Obsolete("Marked for removal. Do not use legacy IDs to resolve assets. Use without legacy ID.")]
 		public static Transform getItem(ushort id, ushort skin, byte quality, byte[] state, bool viewmodel, ItemAsset itemAsset, SkinAsset skinAsset, GetStatTrackerValueHandler statTrackerCallback)
 		{
 			Material tempMaterial;
 			return InstantiateItem(quality, state, viewmodel, itemAsset, skinAsset, /*shouldDestroyColliders*/ false, /*outTempMeshes*/ null, out tempMaterial, statTrackerCallback);
 		}
 
+		public static Transform GetItem(byte quality, byte[] state, bool viewmodel, ItemAsset itemAsset, SkinAsset skinAsset, GetStatTrackerValueHandler statTrackerCallback)
+		{
+			Material tempMaterial;
+			return InstantiateItem(quality, state, viewmodel, itemAsset, skinAsset, /*shouldDestroyColliders*/ false, /*outTempMeshes*/ null, out tempMaterial, statTrackerCallback);
+		}
+
+		[Obsolete("Marked for removal. Do not use legacy IDs to resolve assets. Use without legacy ID.")]
 		public static Transform getItem(ushort id, ushort skin, byte quality, byte[] state, bool viewmodel, ItemAsset itemAsset, SkinAsset skinAsset, List<Mesh> outTempMeshes, out Material tempMaterial, GetStatTrackerValueHandler statTrackerCallback)
 		{
 			return InstantiateItem(quality, state, viewmodel, itemAsset, skinAsset, /*shouldDestroyColliders*/ false, outTempMeshes, out tempMaterial, statTrackerCallback, prefabOverride: null);
+		}
+		
+		public static Transform GetItem(byte quality, byte[] state, bool viewmodel, ItemAsset itemAsset, SkinAsset skinAsset, List<Mesh> outTempMeshes, out Material tempMaterial, GetStatTrackerValueHandler statTrackerCallback)
+		{
+			return InstantiateItem(quality, state, viewmodel, itemAsset, skinAsset, /*shouldDestroyColliders*/ false, outTempMeshes, out tempMaterial, statTrackerCallback, prefabOverride: null);
+		}
+
+		public static Transform GetItem(byte quality, byte[] state, bool viewmodel, ItemAsset itemAsset, SkinAsset skinAsset, bool shouldDestroyColliders, List<Mesh> outTempMeshes, out Material tempMaterial, GetStatTrackerValueHandler statTrackerCallback)
+		{
+			return InstantiateItem(quality, state, viewmodel, itemAsset, skinAsset, shouldDestroyColliders, outTempMeshes, out tempMaterial, statTrackerCallback, prefabOverride: null);
 		}
 
 		internal static Transform getItem(byte quality, byte[] state, bool viewmodel, ItemAsset itemAsset, SkinAsset skinAsset, List<Mesh> outTempMeshes, out Material tempMaterial, GetStatTrackerValueHandler statTrackerCallback, GameObject prefabOverride = null)
@@ -298,7 +373,7 @@ namespace SDG.Unturned
 			return InstantiateItem(quality, state, viewmodel, itemAsset, skinAsset, /*shouldDestroyColliders*/ false, outTempMeshes, out tempMaterial, statTrackerCallback, prefabOverride);
 		}
 
-		[System.Obsolete("Removed id and skin parameters because itemAsset and skinAsset are required")]
+		[System.Obsolete("Marked for removal. Removed id and skin parameters because itemAsset and skinAsset are required")]
 		internal static Transform InstantiateItem(ushort id, ushort skin, byte quality, byte[] state, bool viewmodel, ItemAsset itemAsset, SkinAsset skinAsset, bool shouldDestroyColliders, List<Mesh> outTempMeshes, out Material tempMaterial, GetStatTrackerValueHandler statTrackerCallback, GameObject prefabOverride = null)
 		{
 			return InstantiateItem(quality, state, viewmodel, itemAsset, skinAsset, shouldDestroyColliders, outTempMeshes, out tempMaterial, statTrackerCallback, prefabOverride);
@@ -520,6 +595,7 @@ namespace SDG.Unturned
 			return texture;
 		}
 
+		[Obsolete("Marked for removal. Do not use legacy IDs to resolve assets.")]
 		public static int getIcon(ushort id, byte quality, byte[] state, ItemIconReady callback)
 		{
 			ItemAsset itemAsset = Assets.find(EAssetType.ITEM, id) as ItemAsset;
@@ -527,11 +603,18 @@ namespace SDG.Unturned
 			return getIcon(id, quality, state, itemAsset, callback);
 		}
 
+		public static int GetIcon(ItemAsset itemAsset, byte quality, byte[] state, ItemIconReady callback)
+		{
+			return getIcon(itemAsset.id, quality, state, itemAsset, callback);
+		}
+
+		[Obsolete("Marked for removal. Do not use legacy IDs for resolving assets.")]
 		public static int getIcon(ushort id, byte quality, byte[] state, ItemAsset itemAsset, ItemIconReady callback)
 		{
 			return getIcon(id, quality, state, itemAsset, itemAsset.size_x * 50, itemAsset.size_y * 50, callback);
 		}
 
+		[Obsolete("Marked for removal. Do not use legacy IDs for resolving assets.")]
 		public static int getIcon(ushort id, byte quality, byte[] state, ItemAsset itemAsset, int x, int y, ItemIconReady callback)
 		{
 			ushort skinID = 0;
@@ -558,11 +641,12 @@ namespace SDG.Unturned
 				}
 			}
 
-			return getIcon(id, skinID, quality, state, itemAsset, skinAsset, tags, dynamic_props, x, y, false, false, callback);
+			return GetIcon(quality, state, itemAsset, skinAsset, tags, dynamic_props, x, y, false, false, callback);
 		}
 
 		private static Queue<ItemIconInfo> icons;
 
+		[Obsolete("Marked for removal. Do not use legacy IDs for resolving assets.")]
 		public static int getIcon(ushort id, ushort skin, byte quality, byte[] state, ItemAsset itemAsset, SkinAsset skinAsset, string tags, string dynamic_props, int x, int y, bool scale, bool readableOnCPU, ItemIconReady callback)
 		{
 			if (itemAsset == null)
@@ -578,6 +662,16 @@ namespace SDG.Unturned
 					UnturnedLog.warn($"getIcon called with null item, unable to find by legacy id {id}");
 					return -1;
 				}
+			}
+
+			return GetIcon(quality, state, itemAsset, skinAsset, tags, dynamic_props, x, y, scale, readableOnCPU, callback);
+		}
+
+		public static int GetIcon(byte quality, byte[] state, ItemAsset itemAsset, SkinAsset skinAsset, string tags, string dynamic_props, int x, int y, bool scale, bool readableOnCPU, ItemIconReady callback)
+		{
+			if (itemAsset == null)
+			{
+				UnturnedLog.warn($"getIcon called with null item.");
 			}
 
 			bool isEligibleForCaching = state.Length == 0 && skinAsset == null && x == itemAsset.size_x * 50 && y == itemAsset.size_y * 50 && !readableOnCPU;
@@ -632,6 +726,7 @@ namespace SDG.Unturned
 
 		private static int handleCounter = 1;
 
+		[Obsolete("Marked for removal. Do not use legacy IDs for resolving assets.")]
 		public static Texture2D captureIcon(ushort id, ushort skin, Transform model, Transform icon, int width, int height, float orthoSize, bool readableOnCPU)
 		{
 			tool.transform.position = icon.position;
@@ -692,6 +787,74 @@ namespace SDG.Unturned
 
 			Texture2D texture = new Texture2D(width, height, TextureFormat.ARGB32, false);
 			texture.name = "Icon_" + id + "_" + skin;
+			texture.filterMode = FilterMode.Point;
+			texture.ReadPixels(new Rect(0, 0, width, height), 0, 0);
+			texture.Apply(false, !readableOnCPU);
+
+			RenderTexture.ReleaseTemporary(render);
+			return texture;
+		}
+
+		public static Texture2D CaptureIcon(Asset asset, Asset skinAsset, Transform model, Transform icon, int width, int height, float orthoSize, bool readableOnCPU)
+		{
+			tool.transform.position = icon.position;
+			tool.transform.rotation = icon.rotation;
+
+			int antiAliasing = GraphicsSettings.IsItemIconAntiAliasingEnabled ? 4 : 1;
+			RenderTexture render = RenderTexture.GetTemporary(width, height, 16, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB, antiAliasing);
+			render.name = "Render_" + asset.id + "_" + skinAsset.id;
+
+			RenderTexture.active = render;
+
+			tool.cameraComponent.targetTexture = render;
+			tool.cameraComponent.orthographicSize = orthoSize;
+
+			bool fog = RenderSettings.fog;
+			UnityEngine.Rendering.AmbientMode ambientMode = RenderSettings.ambientMode;
+			Color ambientSkyColor = RenderSettings.ambientSkyColor;
+			Color ambientEquatorColor = RenderSettings.ambientEquatorColor;
+			Color ambientGroundColor = RenderSettings.ambientGroundColor;
+			Texture customReflectionTexture = RenderSettings.customReflectionTexture;
+
+			RenderSettings.fog = false;
+			RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
+			RenderSettings.ambientSkyColor = Color.white;
+			RenderSettings.ambientEquatorColor = Color.white;
+			RenderSettings.ambientGroundColor = Color.white;
+			RenderSettings.customReflectionTexture = null;
+
+			if (Provider.isConnected)
+			{
+				LevelLighting.setEnabled(false);
+			}
+
+			tool.lightComponent.enabled = true;
+
+			GL.Clear(true, true, ColorEx.BlackZeroAlpha);
+			tool.cameraComponent.cullingMask = RayMasks.ITEM | RayMasks.VEHICLE | RayMasks.MEDIUM | RayMasks.SMALL;
+			tool.cameraComponent.farClipPlane = 16;
+			tool.cameraComponent.clearFlags = CameraClearFlags.Nothing; // We manually clear depth and color.
+			tool.cameraComponent.Render();
+
+			tool.lightComponent.enabled = false;
+
+			if (Provider.isConnected)
+			{
+				LevelLighting.setEnabled(true);
+			}
+
+			RenderSettings.fog = fog;
+			RenderSettings.ambientMode = ambientMode;
+			RenderSettings.ambientSkyColor = ambientSkyColor;
+			RenderSettings.ambientEquatorColor = ambientEquatorColor;
+			RenderSettings.ambientGroundColor = ambientGroundColor;
+			RenderSettings.customReflectionTexture = customReflectionTexture;
+
+			model.position = new Vector3(0, -256, -256);
+			Destroy(model.gameObject);
+
+			Texture2D texture = new Texture2D(width, height, TextureFormat.ARGB32, false);
+			texture.name = "Icon_" + asset.id + "_" + skinAsset.id;
 			texture.filterMode = FilterMode.Point;
 			texture.ReadPixels(new Rect(0, 0, width, height), 0, 0);
 			texture.Apply(false, !readableOnCPU);
@@ -841,7 +1004,7 @@ namespace SDG.Unturned
 				currentIconTags = pendingInfo.tags;
 				currentIconDynamicProps = pendingInfo.dynamic_props;
 
-				pendingItem = getItem(pendingInfo.itemAsset.id, pendingInfo.skinAsset?.id ?? 0, pendingInfo.quality, pendingInfo.state, false, pendingInfo.itemAsset, pendingInfo.skinAsset, getIconStatTrackerValue);
+				pendingItem = GetItem(pendingInfo.quality, pendingInfo.state, false, pendingInfo.itemAsset, pendingInfo.skinAsset, getIconStatTrackerValue);
 				pendingItem.position = new Vector3(-256, -256, 0);
 
 				// Wait until next frame to capture!
@@ -902,7 +1065,7 @@ namespace SDG.Unturned
 					orthoSize = info.itemAsset.iconCameraOrthographicSize;
 				}
 
-				Texture2D texture = captureIcon(info.itemAsset.id, info.skinAsset?.id ?? 0, item, icon, info.x, info.y, orthoSize, info.readableOnCPU);
+				Texture2D texture = CaptureIcon(info.itemAsset, info.skinAsset, item, icon, info.x, info.y, orthoSize, info.readableOnCPU);
 
 				if (info.callback != null)
 				{

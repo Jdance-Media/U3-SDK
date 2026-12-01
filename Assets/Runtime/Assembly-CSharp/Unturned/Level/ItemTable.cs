@@ -2,8 +2,10 @@
 // This file is part of the U3 SDK: https://github.com/smartlydressedgames/u3-sdk/    //
 // Please refer to the included LICENSE.txt for copyright notice and license details. //
 ////////////////////////////////////////////////////////////////////////////////////////
+using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 namespace SDG.Unturned
 {
@@ -92,6 +94,9 @@ namespace SDG.Unturned
 			tiers[tierIndex].removeItem(itemIndex);
 		}
 
+		// Jdance 2026-11-19: These older tables utilize the legacy editor system of using tiers and
+		// ushort IDs. That functionality could potentially be removed from the editor, or phased out.
+		[Obsolete("Marked for removal. Do not use legacy IDs for resolving assets. Does not return dynamic ID.")]
 		public ushort getItem()
 		{
 			if (tableID != 0)
@@ -136,6 +141,53 @@ namespace SDG.Unturned
 				}
 			}
 		}
+		public ItemAsset GetItem()
+		{
+			if (tableID != 0)
+			{
+				return SpawnTableTool.Resolve(tableID, EAssetType.ITEM, OnGetSpawnTableErrorContext) as ItemAsset;
+			}
+			else
+			{
+				float random = Random.value;
+
+				if (tiers.Count == 0)
+				{
+					return null;
+				}
+
+				for (int index = 0; index < tiers.Count; index++)
+				{
+					if (random < tiers[index].chance)
+					{
+						ItemTier tier = tiers[index];
+
+						if (tier.table.Count > 0)
+						{
+							return Assets.find(EAssetType.ITEM, tier.table[Random.Range(0, tier.table.Count)].item) as ItemAsset;
+						}
+						else
+						{
+							return null;
+						}
+					}
+				}
+
+				ItemTier backupTier = tiers[Random.Range(0, tiers.Count)];
+
+				if (backupTier.table.Count > 0)
+				{
+					return Assets.find(EAssetType.ITEM, backupTier.table[Random.Range(0, backupTier.table.Count)].item) as ItemAsset;
+				}
+				else
+				{
+					return null;
+				}
+			}
+		}
+		
+
+		
 
 		public void buildTable()
 		{

@@ -2,6 +2,7 @@
 // This file is part of the U3 SDK: https://github.com/smartlydressedgames/u3-sdk/    //
 // Please refer to the included LICENSE.txt for copyright notice and license details. //
 ////////////////////////////////////////////////////////////////////////////////////////
+using System;
 using UnityEngine;
 
 namespace SDG.Unturned
@@ -553,6 +554,7 @@ namespace SDG.Unturned
 			}
 		}
 
+		[Obsolete("Marked for removal. Do not use legacy IDs for resolving assets.")]
 		public ushort shirt
 		{
 			get => _shirtAsset?.id ?? 0;
@@ -573,6 +575,7 @@ namespace SDG.Unturned
 			}
 		}
 
+		[Obsolete("Marked for removal. Do not use legacy IDs for resolving assets.")]
 		public ushort pants
 		{
 			get => _pantsAsset?.id ?? 0;
@@ -593,6 +596,7 @@ namespace SDG.Unturned
 			}
 		}
 
+		[Obsolete("Marked for removal. Do not use legacy IDs for resolving assets.")]
 		public ushort hat
 		{
 			get => _hatAsset?.id ?? 0;
@@ -613,6 +617,7 @@ namespace SDG.Unturned
 			}
 		}
 
+		[Obsolete("Marked for removal. Do not use legacy IDs for resolving assets.")]
 		public ushort backpack
 		{
 			get => _backpackAsset?.id ?? 0;
@@ -632,6 +637,7 @@ namespace SDG.Unturned
 			}
 		}
 
+		[Obsolete("Marked for removal. Do not use legacy IDs for resolving assets.")]
 		public ushort vest
 		{
 			get => _vestAsset?.id ?? 0;
@@ -651,6 +657,7 @@ namespace SDG.Unturned
 			}
 		}
 
+		[Obsolete("Marked for removal. Do not use legacy IDs for resolving assets.")]
 		public ushort mask
 		{
 			get => _maskAsset?.id ?? 0;
@@ -671,6 +678,7 @@ namespace SDG.Unturned
 			}
 		}
 
+		[Obsolete("Marked for removal. Do not use legacy IDs for resolving assets.")]
 		public ushort glasses
 		{
 			get => _glassesAsset?.id ?? 0;
@@ -1086,11 +1094,11 @@ namespace SDG.Unturned
 
 					if (isVisual && isMythic && visualShirt != 0)
 					{
-						ushort mythicID = Provider.provider.economyService.getInventoryMythicID(visualShirt);
+						MythicAsset mythicAsset = Provider.provider.economyService.GetInventoryMythicAsset(visualShirt);
 
-						if (mythicID != 0)
+						if (mythicAsset != null)
 						{
-							ItemTool.ApplyMythicalEffectToMultipleTransforms(upperBones, upperSystems, mythicID, EEffectType.AREA);
+							ItemTool.ApplyMythicalEffectToMultipleTransforms(upperBones, upperSystems, mythicAsset, EEffectType.AREA);
 							isUpper = true;
 						}
 					}
@@ -1120,11 +1128,11 @@ namespace SDG.Unturned
 
 					if (isVisual && isMythic && visualPants != 0)
 					{
-						ushort mythicID = Provider.provider.economyService.getInventoryMythicID(visualPants);
+						MythicAsset mythicAsset = Provider.provider.economyService.GetInventoryMythicAsset(visualPants);
 
-						if (mythicID != 0)
+						if (mythicAsset != null)
 						{
-							ItemTool.ApplyMythicalEffectToMultipleTransforms(lowerBones, lowerSystems, mythicID, EEffectType.AREA);
+							ItemTool.ApplyMythicalEffectToMultipleTransforms(lowerBones, lowerSystems, mythicAsset, EEffectType.AREA);
 							isLower = true;
 						}
 					}
@@ -1167,9 +1175,9 @@ namespace SDG.Unturned
 
 						if (isVisual && isMythic && visualHat != 0)
 						{
-							ushort mythicID = Provider.provider.economyService.getInventoryMythicID(visualHat);
+							MythicAsset mythicAsset = Provider.provider.economyService.GetInventoryMythicAsset(visualHat);
 
-							if (mythicID != 0)
+							if (mythicAsset != null)
 							{
 								if (hatReal != visualHatAsset)
 								{
@@ -1177,7 +1185,7 @@ namespace SDG.Unturned
 								}
 
 								centerHeadEffect(skull, hatModel);
-								ItemTool.ApplyMythicalEffect(hatModel, mythicID, EEffectType.HEAD_COSMETIC);
+								ItemTool.ApplyMythicalEffect(hatModel, mythicAsset, EEffectType.HEAD_COSMETIC);
 							}
 						}
 
@@ -1224,16 +1232,16 @@ namespace SDG.Unturned
 
 						if (isVisual && isMythic && visualBackpack != 0)
 						{
-							ushort mythicID = Provider.provider.economyService.getInventoryMythicID(visualBackpack);
+							MythicAsset mythicAsset = Provider.provider.economyService.GetInventoryMythicAsset(visualBackpack);
 
-							if (mythicID != 0)
+							if (mythicAsset != null)
 							{
 								if (backpackReal != visualBackpackAsset)
 								{
 									TransferEffectTransform(visualBackpackAsset.backpack, backpackModel);
 								}
 
-								ItemTool.ApplyMythicalEffect(backpackModel, mythicID, EEffectType.BODY_COSMETIC);
+								ItemTool.ApplyMythicalEffect(backpackModel, mythicAsset, EEffectType.BODY_COSMETIC);
 							}
 						}
 
@@ -1280,16 +1288,16 @@ namespace SDG.Unturned
 
 						if (isVisual && isMythic && visualVest != 0)
 						{
-							ushort mythicID = Provider.provider.economyService.getInventoryMythicID(visualVest);
+							MythicAsset mythicAsset = Provider.provider.economyService.GetInventoryMythicAsset(visualVest);
 
-							if (mythicID != 0)
+							if (mythicAsset != null)
 							{
 								if (vestReal != visualVestAsset)
 								{
 									TransferEffectTransform(visualVestAsset.vest, vestModel);
 								}
 
-								ItemTool.ApplyMythicalEffect(vestModel, mythicID, EEffectType.BODY_COSMETIC);
+								ItemTool.ApplyMythicalEffect(vestModel, mythicAsset, EEffectType.BODY_COSMETIC);
 							}
 						}
 
@@ -1332,20 +1340,20 @@ namespace SDG.Unturned
 
 						maskModel.DestroyRigidbody();
 
-						ushort mythicID = 0;
+						MythicAsset mythicAsset = null;
 						if (isVisual && isMythic && visualMask != 0)
 						{
-							mythicID = Provider.provider.economyService.getInventoryMythicID(visualMask);
+							mythicAsset = Provider.provider.economyService.GetInventoryMythicAsset(visualMask);
 						}
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-						if (overrideMaskMythicId != 0)
+						if (overrideMaskMythic != null)
 						{
-							mythicID = overrideMaskMythicId;
+							mythicAsset = overrideMaskMythic;
 						}
 #endif // UNITY_EDITOR || DEVELOPMENT_BUILD
 
-						if (mythicID != 0)
+						if (mythicAsset != null)
 						{
 							if (maskReal != visualMaskAsset && visualMaskAsset != null)
 							{
@@ -1353,7 +1361,7 @@ namespace SDG.Unturned
 							}
 
 							centerHeadEffect(skull, maskModel);
-							ItemTool.ApplyMythicalEffect(maskModel, mythicID, EEffectType.HEAD_COSMETIC);
+							ItemTool.ApplyMythicalEffect(maskModel, mythicAsset, EEffectType.HEAD_COSMETIC);
 						}
 
 						ApplyHairOverride(maskReal, maskModel);
@@ -1399,9 +1407,9 @@ namespace SDG.Unturned
 
 						if (isVisual && isMythic && visualGlasses != 0)
 						{
-							ushort mythicID = Provider.provider.economyService.getInventoryMythicID(visualGlasses);
+							MythicAsset mythicAsset = Provider.provider.economyService.GetInventoryMythicAsset(visualGlasses);
 
-							if (mythicID != 0)
+							if (mythicAsset != null)
 							{
 								if (glassesReal != visualGlassesAsset)
 								{
@@ -1409,7 +1417,7 @@ namespace SDG.Unturned
 								}
 
 								centerHeadEffect(skull, glassesModel);
-								ItemTool.ApplyMythicalEffect(glassesModel, mythicID, EEffectType.HEAD_COSMETIC);
+								ItemTool.ApplyMythicalEffect(glassesModel, mythicAsset, EEffectType.HEAD_COSMETIC);
 							}
 						}
 
@@ -1720,7 +1728,7 @@ namespace SDG.Unturned
 		/// <summary>
 		/// Hack for previewing the "aura" cosmetic items.
 		/// </summary>
-		internal ushort overrideMaskMythicId;
+		internal MythicAsset overrideMaskMythic;
 #endif // UNITY_EDITOR || DEVELOPMENT_BUILD
 
 		/// <summary>

@@ -43,9 +43,9 @@ namespace SDG.Unturned
 
 			for (byte number = 0; number < amount; number++)
 			{
-				ushort reward = SpawnTableTool.ResolveLegacyId(spawnAsset, EAssetType.ITEM, OnGetSpawnTableErrorContext);
+				ItemAsset reward = SpawnTableTool.Resolve(spawnAsset, EAssetType.ITEM, OnGetSpawnTableErrorContext) as ItemAsset;
 
-				if (reward != 0)
+				if (reward != null)
 				{
 					player.inventory.forceAddItem(new Item(reward, origin), shouldAutoEquip, false);
 				}

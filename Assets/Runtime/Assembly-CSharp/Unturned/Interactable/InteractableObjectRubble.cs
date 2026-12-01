@@ -392,11 +392,11 @@ namespace SDG.Unturned
 						numDrops = Mathf.Clamp(numDrops, 0, 100);
 						for (int dropIndex = 0; dropIndex < numDrops; dropIndex++)
 						{
-							ushort itemId = SpawnTableTool.ResolveLegacyId(asset.rubbleRewardID, EAssetType.ITEM, OnGetSpawnTableErrorContext);
-							if (itemId == 0)
+							ItemAsset itemAsset = SpawnTableTool.Resolve(asset.rubbleRewardID, EAssetType.ITEM, OnGetSpawnTableErrorContext) as ItemAsset;
+							if (itemAsset == null)
 								continue;
 
-							ItemManager.dropItem(new Item(itemId, EItemOrigin.NATURE), dropTransform.position, false, Dedicator.IsDedicatedServer, false);
+							ItemManager.dropItem(new Item(itemAsset, EItemOrigin.NATURE), dropTransform.position, false, Dedicator.IsDedicatedServer, false);
 						}
 					}
 				}

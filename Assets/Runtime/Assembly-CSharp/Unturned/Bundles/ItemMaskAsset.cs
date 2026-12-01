@@ -2,6 +2,7 @@
 // This file is part of the U3 SDK: https://github.com/smartlydressedgames/u3-sdk/    //
 // Please refer to the included LICENSE.txt for copyright notice and license details. //
 ////////////////////////////////////////////////////////////////////////////////////////
+using System;
 using UnityEngine;
 
 namespace SDG.Unturned
@@ -29,6 +30,19 @@ namespace SDG.Unturned
 		/// Hack for previewing the "aura" cosmetic items.
 		/// </summary>
 		public ushort cosmeticPreviewMythicId;
+
+		/// <summary>
+		/// Hack for previewing the "aura" cosmetic items. Less than ideal GUID support addition.
+		/// </summary>
+		public Guid cosmeticPreviewMythicGuid;
+
+		public MythicAsset GetCosmeticPreviewMythicAsset()
+		{
+			Asset asset = Assets.FindByGuidOrLegacyId(cosmeticPreviewMythicGuid, EAssetType.MYTHIC, cosmeticPreviewMythicId) as MythicAsset;
+			if (asset is not MythicAsset)
+				return null;
+			return asset as MythicAsset;
+		}
 #endif // UNITY_EDITOR || DEVELOPMENT_BUILD
 
 		public override void BuildDescription(ItemDescriptionBuilder builder, Item itemInstance)
@@ -69,7 +83,7 @@ namespace SDG.Unturned
 			if (isPro)
 			{
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-				cosmeticPreviewMythicId = p.data.ParseUInt16("CosmeticPreviewMythicId");
+				cosmeticPreviewMythicId = p.data.ParseGuidOrLegacyId("CosmeticPreviewMythicId", out cosmeticPreviewMythicGuid);
 #endif // UNITY_EDITOR || DEVELOPMENT_BUILD
 			}
 			else

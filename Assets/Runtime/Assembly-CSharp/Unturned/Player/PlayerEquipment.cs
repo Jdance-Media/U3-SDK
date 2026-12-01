@@ -9,10 +9,13 @@
 using SDG.NetTransport;
 using SDG.Provider;
 using Steamworks;
+using System;
 using System.Collections.Generic;
+using UnityEditor;
 using UnityEngine;
 using Unturned.SystemEx;
 using Unturned.UnityEx;
+using Random = UnityEngine.Random;
 
 namespace SDG.Unturned
 {
@@ -1725,7 +1728,7 @@ namespace SDG.Unturned
 					return;
 				}
 
-				if (ItemTool.checkUseable(page, jar.item.id))
+				if (ItemTool.CheckUseable(page, jar.item.GetAsset()))
 				{
 					ItemAsset asset = jar.GetAsset();
 
@@ -1773,15 +1776,26 @@ namespace SDG.Unturned
 			isTurret = true;
 		}
 
+		[Obsolete("Marked for removal. Do not use legacy IDs to resolve assets. Use TurretEquipServer(Guid, byte[]) instead.")]
 		public void turretEquipServer(ushort id, byte[] state)
 		{
-			// NOT loopback because we do not want a new copy of the array!
 			Asset asset = Assets.find(EAssetType.ITEM, id);
 			System.Guid newAssetGuid = asset?.GUID ?? System.Guid.Empty;
 			NetId useableNetId = NetIdRegistry.Claim();
 			SendEquip.Invoke(GetNetId(), ENetReliability.Reliable, Provider.GatherRemoteClientConnections(), 254, 254, 254, newAssetGuid, 100, state, useableNetId);
 			ReceiveEquip(254, 254, 254, newAssetGuid, 100, state, useableNetId);
 		}
+
+		public void TurretEquipServer(Guid guid, byte[] state)
+		{
+			// NOT loopback because we do not want a new copy of the array!
+			Asset asset = Assets.find<ItemAsset>(guid);
+			System.Guid newAssetGuid = asset?.GUID ?? System.Guid.Empty;
+			NetId useableNetId = NetIdRegistry.Claim();
+			SendEquip.Invoke(GetNetId(), ENetReliability.Reliable, Provider.GatherRemoteClientConnections(), 254, 254, 254, newAssetGuid, 100, state, useableNetId);
+			ReceiveEquip(254, 254, 254, newAssetGuid, 100, state, useableNetId);
+		}
+
 
 		public void turretDequipClient()
 		{
@@ -2984,7 +2998,7 @@ namespace SDG.Unturned
 			byte hotkeyIndex = (byte) (button - 2);
 			if (PlayerDashboardInventoryUI.selectedPage >= PlayerInventory.SLOTS && PlayerDashboardInventoryUI.selectedPage < PlayerInventory.STORAGE) // we are binding a hotkey
 			{
-				if (ItemTool.checkUseable(PlayerDashboardInventoryUI.selectedPage, PlayerDashboardInventoryUI.selectedJar.item.id))
+				if (ItemTool.CheckUseable(PlayerDashboardInventoryUI.selectedPage, PlayerDashboardInventoryUI.selectedJar.item.GetAsset()))
 				{
 					HotkeyInfo hotkeyInfo = hotkeys[hotkeyIndex];
 

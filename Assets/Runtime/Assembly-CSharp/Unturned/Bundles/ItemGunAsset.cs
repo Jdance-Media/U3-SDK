@@ -4,6 +4,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////
 using System;
 using System.Buffers.Binary;
+using System.Runtime.CompilerServices;
 using UnityEngine;
 using Unturned.SystemEx;
 using Random = UnityEngine.Random;
@@ -213,8 +214,8 @@ namespace SDG.Unturned
 
 			if (itemInstance != null)
 			{
-				ushort instanceMagazineId = System.BitConverter.ToUInt16(itemInstance.state, 8);
-				ItemMagazineAsset magazineAsset = Assets.find(EAssetType.ITEM, instanceMagazineId) as ItemMagazineAsset;
+				NetItemId instanceMagazineId = new NetItemId(System.BitConverter.ToUInt16(itemInstance.state, 8));
+				ItemMagazineAsset magazineAsset = NetItemIdRegistry.GetAsset<ItemMagazineAsset>(instanceMagazineId);
 
 				if (magazineAsset != null)
 				{
@@ -236,17 +237,17 @@ namespace SDG.Unturned
 
 			if (itemInstance != null && builder.HasFlag(EItemDescriptionFlags.GunAttachments))
 			{
-				ushort instanceSightId = System.BitConverter.ToUInt16(itemInstance.state, 0);
-				ushort instanceTacticalId = System.BitConverter.ToUInt16(itemInstance.state, 2);
-				ushort instanceGripId = System.BitConverter.ToUInt16(itemInstance.state, 4);
-				ushort instanceBarrelId = System.BitConverter.ToUInt16(itemInstance.state, 6);
+				NetItemId instanceSightId = new NetItemId(System.BitConverter.ToUInt16(itemInstance.state, 0));
+				NetItemId instanceTacticalId = new NetItemId(System.BitConverter.ToUInt16(itemInstance.state, 2));
+				NetItemId instanceGripId = new NetItemId(System.BitConverter.ToUInt16(itemInstance.state, 4));
+				NetItemId instanceBarrelId = new NetItemId(System.BitConverter.ToUInt16(itemInstance.state, 6));
 
-				ItemSightAsset sightAsset = Assets.find(EAssetType.ITEM, instanceSightId) as ItemSightAsset;
-				ItemTacticalAsset tacticalAsset = Assets.find(EAssetType.ITEM, instanceTacticalId) as ItemTacticalAsset;
-				ItemGripAsset gripAsset = Assets.find(EAssetType.ITEM, instanceGripId) as ItemGripAsset;
-				ItemBarrelAsset barrelAsset = Assets.find(EAssetType.ITEM, instanceBarrelId) as ItemBarrelAsset;
+				ItemSightAsset sightAsset = NetItemIdRegistry.GetAsset<ItemSightAsset>(instanceSightId);
+				ItemTacticalAsset tacticalAsset = NetItemIdRegistry.GetAsset<ItemTacticalAsset>(instanceTacticalId);
+				ItemGripAsset gripAsset = NetItemIdRegistry.GetAsset<ItemGripAsset>(instanceGripId);
+				ItemBarrelAsset barrelAsset = NetItemIdRegistry.GetAsset<ItemBarrelAsset>(instanceBarrelId);
 
-				if (sightAsset != null && (hasSight || instanceSightId != sightID))
+				if (sightAsset != null && (hasSight || sightAsset.GUID != defaultSightGuid))
 				{
 					// Nelson 2024-06-11: Please refer to public issue #4494.
 					if (!string.IsNullOrEmpty(sightAsset.itemName))
@@ -259,7 +260,7 @@ namespace SDG.Unturned
 					builder.Append(PlayerDashboardInventoryUI.localization.format("ItemDescription_SightAttachment", PlayerDashboardInventoryUI.localization.format("None")), DescSort_Important);
 				}
 
-				if (tacticalAsset != null && (hasTactical || instanceTacticalId != tacticalID))
+				if (tacticalAsset != null && (hasTactical || tacticalAsset.GUID != defaultTacticalGuid))
 				{
 					// Nelson 2024-06-11: Please refer to public issue #4494.
 					if (!string.IsNullOrEmpty(tacticalAsset.itemName))
@@ -272,7 +273,7 @@ namespace SDG.Unturned
 					builder.Append(PlayerDashboardInventoryUI.localization.format("ItemDescription_TacticalAttachment", PlayerDashboardInventoryUI.localization.format("None")), DescSort_Important);
 				}
 
-				if (gripAsset != null && (hasGrip || instanceGripId != gripID))
+				if (gripAsset != null && (hasGrip || gripAsset.GUID != defaultGripGuid))
 				{
 					// Nelson 2024-06-11: Please refer to public issue #4494.
 					if (!string.IsNullOrEmpty(gripAsset.itemName))
@@ -285,7 +286,7 @@ namespace SDG.Unturned
 					builder.Append(PlayerDashboardInventoryUI.localization.format("ItemDescription_GripAttachment", PlayerDashboardInventoryUI.localization.format("None")), DescSort_Important);
 				}
 
-				if (barrelAsset != null && (hasBarrel || instanceBarrelId != barrelID))
+				if (barrelAsset != null && (hasBarrel || barrelAsset.GUID != defaultBarrelGuid))
 				{
 					// Nelson 2024-06-11: Please refer to public issue #4494.
 					if (!string.IsNullOrEmpty(barrelAsset.itemName))
@@ -337,60 +338,63 @@ namespace SDG.Unturned
 
 		public override byte[] getState(EItemOrigin origin)
 		{
-			byte[] magazineState = getMagazineState(GetDefaultMagazineLegacyId());
+			byte[] gunState = new byte[18];
+			Span<byte> gunSpan = new Span<byte>(gunState);
+			WriteSightState(gunSpan);
+			WriteTacticalState(gunSpan[2..]);
+			WriteGripState(gunSpan[4..]);
+			WriteBarrelState(gunSpan[6..]);
+			WriteMagazineState(gunSpan[8..], SelectDefaultMagazine().GUID);
+			// ammo
+			gunSpan[10] = origin != EItemOrigin.WORLD || Random.value < (Provider.modeConfigData != null ? Provider.modeConfigData.Items.Gun_Bullets_Full_Chance : 0.9f) ? ammoMax : (byte) Mathf.CeilToInt(Random.Range(ammoMin, ammoMax + 1) * (Provider.modeConfigData != null ? Provider.modeConfigData.Items.Gun_Bullets_Multiplier : 1.0f));
+			// firemode
+			gunSpan[11] = (byte) firemode;
+			// interact state
+			gunSpan[12] = 1;
+			// sight, tactical, grip, barrel, and magazine quality
+			gunSpan[13..].Fill(100);
 
-			return new byte[18]
-			{
-				sightState[0],
-				sightState[1],
-				tacticalState[0],
-				tacticalState[1],
-				gripState[0],
-				gripState[1],
-				barrelState[0],
-				barrelState[1],
-				magazineState[0],
-				magazineState[1],
-				origin != EItemOrigin.WORLD || Random.value < (Provider.modeConfigData != null ? Provider.modeConfigData.Items.Gun_Bullets_Full_Chance : 0.9f) ? ammoMax : (byte) Mathf.CeilToInt(Random.Range(ammoMin, ammoMax + 1) * (Provider.modeConfigData != null ? Provider.modeConfigData.Items.Gun_Bullets_Multiplier : 1.0f)), // ammo
-				(byte) firemode, // firemode
-				1, // interact state
-				100, // sight quality
-				100, // tactical quality
-				100, // grip quality
-				100, // barrel quality
-				100 // magazine quality
-			};
+			return gunState;
 		}
 
+		public byte[] GetState(ItemSightAsset sight, ItemTacticalAsset tactical, ItemGripAsset grip, ItemBarrelAsset barrel, ItemMagazineAsset magazine, byte ammo)
+		{
+			byte[] gunState = new byte[18];
+			Span<byte> gunSpan = new Span<byte>(gunState);
+
+			BinaryPrimitives.WriteUInt16LittleEndian(gunSpan, NetItemIdRegistry.GetId(sight).DynamicId);
+			BinaryPrimitives.WriteUInt16LittleEndian(gunSpan[2..], NetItemIdRegistry.GetId(tactical).DynamicId);
+			BinaryPrimitives.WriteUInt16LittleEndian(gunSpan[4..], NetItemIdRegistry.GetId(grip).DynamicId);
+			BinaryPrimitives.WriteUInt16LittleEndian(gunSpan[6..], NetItemIdRegistry.GetId(barrel).DynamicId);
+			BinaryPrimitives.WriteUInt16LittleEndian(gunSpan[8..], NetItemIdRegistry.GetId(magazine).DynamicId);
+			gunSpan[10] = ammo;
+			gunSpan[11] = (byte) firemode;
+			gunSpan[12] = 1;
+			gunSpan[13..].Fill(100);
+
+			return gunState;
+		}
+
+		/// <summary>
+		/// Preserved for plugin compatibility, creates a state from persistent legacy IDs.
+		/// </summary>
+		/// <returns>Gun state containing attachment dynamic IDs, ammo, firemode, quality.</returns>
+		[Obsolete("Marked for removal. Plugins should not resolve assets using legacy IDs.")]
 		public byte[] getState(ushort sight, ushort tactical, ushort grip, ushort barrel, ushort magazine, byte ammo)
 		{
-			byte[] sightBytes = System.BitConverter.GetBytes(sight);
-			byte[] tacticalBytes = System.BitConverter.GetBytes(tactical);
-			byte[] gripBytes = System.BitConverter.GetBytes(grip);
-			byte[] barrelBytes = System.BitConverter.GetBytes(barrel);
-			byte[] magazineBytes = System.BitConverter.GetBytes(magazine);
+			byte[] gunState = new byte[18];
+			Span<byte> gunSpan = new Span<byte>(gunState);
+			BinaryPrimitives.WriteUInt16LittleEndian(gunSpan, NetItemIdRegistry.GetIdFromLegacyId(sight).DynamicId);
+			BinaryPrimitives.WriteUInt16LittleEndian(gunSpan[2..], NetItemIdRegistry.GetIdFromLegacyId(tactical).DynamicId);
+			BinaryPrimitives.WriteUInt16LittleEndian(gunSpan[4..], NetItemIdRegistry.GetIdFromLegacyId(grip).DynamicId);
+			BinaryPrimitives.WriteUInt16LittleEndian(gunSpan[6..], NetItemIdRegistry.GetIdFromLegacyId(barrel).DynamicId);
+			BinaryPrimitives.WriteUInt16LittleEndian(gunSpan[8..], NetItemIdRegistry.GetIdFromLegacyId(magazine).DynamicId);
+			gunSpan[10] = ammo;
+			gunSpan[11] = (byte) firemode;
+			gunSpan[12] = 1;
+			gunSpan[13..].Fill(100);
 
-			return new byte[18]
-			{
-				sightBytes[0],
-				sightBytes[1],
-				tacticalBytes[0],
-				tacticalBytes[1],
-				gripBytes[0],
-				gripBytes[1],
-				barrelBytes[0],
-				barrelBytes[1],
-				magazineBytes[0],
-				magazineBytes[1],
-				ammo, // ammo
-				(byte) firemode, // firemode
-				1, // interact state
-				100, // sight quality
-				100, // tactical quality
-				100, // grip quality
-				100, // barrel quality
-				100 // magazine quality
-			};
+			return gunState;
 		}
 
 
@@ -399,61 +403,89 @@ namespace SDG.Unturned
 
 		public byte ammoMax;
 
-		private ushort _sightID;
-
+		[Obsolete("Marked for removal. Plugins should not resolve assets using legacy IDs.")]
 		public ushort sightID
 		{
-			get => _sightID;
+			get => defaultSightLegacyId;
 			set
 			{
-				_sightID = value;
-				sightState = System.BitConverter.GetBytes(sightID);
+				defaultSightLegacyId = value;
 			}
 		}
 
-		private byte[] sightState;
+		private ushort defaultSightLegacyId;
+		private System.Guid defaultSightGuid;
 
-		private ushort _tacticalID;
+		internal Guid GetDefaultSightGuid() => defaultSightGuid;
 
+		public ItemSightAsset SelectDefaultSight()
+		{
+			return Assets.FindByGuidOrLegacyId(defaultSightGuid, EAssetType.ITEM, defaultSightLegacyId) as ItemSightAsset;
+		}
+
+		private void WriteSightState(Span<byte> state) => BinaryPrimitives.WriteUInt16LittleEndian(state, NetItemIdRegistry.GetId(defaultSightGuid).DynamicId);
+
+
+		[Obsolete("Marked for removal. Plugins should not resolve assets using legacy IDs.")]
 		public ushort tacticalID
 		{
-			get => _tacticalID;
+			get => defaultTacticalLegacyId;
 			set
 			{
-				_tacticalID = value;
-				tacticalState = System.BitConverter.GetBytes(tacticalID);
+				defaultTacticalLegacyId = value;
 			}
 		}
 
-		private byte[] tacticalState;
+		private ushort defaultTacticalLegacyId;
+		private System.Guid defaultTacticalGuid;
 
-		private ushort _gripID;
+		public ItemTacticalAsset SelectDefaultTactical()
+		{
+			return Assets.FindByGuidOrLegacyId(defaultGripGuid, EAssetType.ITEM, defaultGripLegacyId) as ItemTacticalAsset;
+		}
 
+		private void WriteTacticalState(Span<byte> state) => BinaryPrimitives.WriteUInt16LittleEndian(state, NetItemIdRegistry.GetId(defaultTacticalGuid).DynamicId);
+
+
+		[Obsolete("Marked for removal. Plugins should not resolve assets using legacy IDs.")]
 		public ushort gripID
 		{
-			get => _gripID;
+			get => defaultGripLegacyId;
 			set
 			{
-				_gripID = value;
-				gripState = System.BitConverter.GetBytes(gripID);
+				defaultGripLegacyId = value;
 			}
 		}
 
-		private byte[] gripState;
+		private ushort defaultGripLegacyId;
+		private System.Guid defaultGripGuid;
 
-		private ushort _barrelID;
+		public ItemGripAsset SelectDefaultGrip()
+		{
+			return Assets.FindByGuidOrLegacyId(defaultGripGuid, EAssetType.ITEM, defaultGripLegacyId) as ItemGripAsset;
+		}
 
+		private void WriteGripState(Span<byte> state) => BinaryPrimitives.WriteUInt16LittleEndian(state, NetItemIdRegistry.GetId(defaultGripGuid).DynamicId);
+
+		[Obsolete("Marked for removal. Plugins should not resolve assets using legacy IDs.")]
 		public ushort barrelID
 		{
-			get => _barrelID;
+			get => defaultBarrelLegacyId;
 			set
 			{
-				_barrelID = value;
-				barrelState = System.BitConverter.GetBytes(barrelID);
+				defaultBarrelLegacyId = value;
 			}
 		}
 
-		private byte[] barrelState;
+		private ushort defaultBarrelLegacyId;
+		private System.Guid defaultBarrelGuid;
+
+		public ItemBarrelAsset SelectDefaultBarrel()
+		{
+			return Assets.FindByGuidOrLegacyId(defaultBarrelGuid, EAssetType.ITEM, defaultBarrelLegacyId) as ItemBarrelAsset;
+		}
+
+		private void WriteBarrelState(Span<byte> state) => BinaryPrimitives.WriteUInt16LittleEndian(state, NetItemIdRegistry.GetId(defaultBarrelGuid).DynamicId);
 
 		//private ushort _magazineID;
 		//
@@ -476,6 +508,7 @@ namespace SDG.Unturned
 		/// <summary>
 		/// Selects a default magazine, following magazine replacements and spawn table resolution.
 		/// </summary>
+		[Obsolete("Marked for removal. Plugins should not resolve assets using legacy IDs.")]
 		public ushort GetDefaultMagazineLegacyId()
 		{
 			return SelectDefaultMagazine()?.id ?? 0;
@@ -524,6 +557,10 @@ namespace SDG.Unturned
 		{
 			return System.BitConverter.GetBytes(id);
 		}
+
+		private void WriteMagazineState(Span<byte> state, Guid assetGuid) => BinaryPrimitives.WriteUInt16LittleEndian(state, NetItemIdRegistry.GetId(assetGuid).DynamicId);
+
+		private void WriteMagazineState(Span<byte> state) => BinaryPrimitives.WriteUInt16LittleEndian(state, NetItemIdRegistry.GetId(defaultMagazineGuid).DynamicId);
 
 		internal float CalculateRoundsPerSecond()
 		{
@@ -938,10 +975,10 @@ namespace SDG.Unturned
 			ammoMin = p.data.ParseUInt8("Ammo_Min");
 			ammoMax = p.data.ParseUInt8("Ammo_Max");
 
-			sightID = p.data.ParseUInt16("Sight");
-			tacticalID = p.data.ParseUInt16("Tactical");
-			gripID = p.data.ParseUInt16("Grip");
-			barrelID = p.data.ParseUInt16("Barrel");
+			defaultSightLegacyId = p.data.ParseGuidOrLegacyId("Sight", out defaultSightGuid);
+			defaultTacticalLegacyId = p.data.ParseGuidOrLegacyId("Tactical", out defaultTacticalGuid);
+			defaultGripLegacyId = p.data.ParseGuidOrLegacyId("Grip", out defaultGripGuid);
+			defaultBarrelLegacyId = p.data.ParseGuidOrLegacyId("Barrel", out defaultBarrelGuid);
 			defaultMagazineLegacyId = p.data.ParseGuidOrLegacyId("Magazine", out defaultMagazineGuid);
 
 			int magazineReplacementCount = p.data.ParseInt32("Magazine_Replacements");
@@ -1436,7 +1473,7 @@ namespace SDG.Unturned
 		private static CommandLineFlag shouldLogBallisticDropConversion = new CommandLineFlag(false, "-LogBallisticDropConversion");
 		private static CommandLineFlag shouldLogSpreadConversion = new CommandLineFlag(false, "-LogGunSpreadConversion");
 
-		[System.Obsolete("Replaced by GetDefaultMagazineLegacyId")]
+		[System.Obsolete("Marked for removal. Replaced by SelectDefaultMagazine. Plugins should not resolve assets using legacy IDs.")]
 		public ushort getMagazineID()
 		{
 			return GetDefaultMagazineLegacyId();
@@ -1472,11 +1509,11 @@ namespace SDG.Unturned
 			byte[] legacyState = new byte[18];
 			Span<byte> legacySpan = new Span<byte>(legacyState);
 			Span<byte> savedataSpan = new Span<byte>(state);
-			BinaryPrimitives.WriteUInt16LittleEndian(legacySpan, NetItemIdRegistry.GetId(new Guid(savedataSpan[..16])).LegacyId);
-			BinaryPrimitives.WriteUInt16LittleEndian(legacySpan[2..], NetItemIdRegistry.GetId(new Guid(savedataSpan.Slice(16, 16))).LegacyId);
-			BinaryPrimitives.WriteUInt16LittleEndian(legacySpan[4..], NetItemIdRegistry.GetId(new Guid(savedataSpan.Slice(32, 16))).LegacyId);
-			BinaryPrimitives.WriteUInt16LittleEndian(legacySpan[6..], NetItemIdRegistry.GetId(new Guid(savedataSpan.Slice(48, 16))).LegacyId);
-			BinaryPrimitives.WriteUInt16LittleEndian(legacySpan[8..], NetItemIdRegistry.GetId(new Guid(savedataSpan.Slice(64, 16))).LegacyId);
+			BinaryPrimitives.WriteUInt16LittleEndian(legacySpan, NetItemIdRegistry.GetId(new Guid(savedataSpan[..16])).DynamicId);
+			BinaryPrimitives.WriteUInt16LittleEndian(legacySpan[2..], NetItemIdRegistry.GetId(new Guid(savedataSpan.Slice(16, 16))).DynamicId);
+			BinaryPrimitives.WriteUInt16LittleEndian(legacySpan[4..], NetItemIdRegistry.GetId(new Guid(savedataSpan.Slice(32, 16))).DynamicId);
+			BinaryPrimitives.WriteUInt16LittleEndian(legacySpan[6..], NetItemIdRegistry.GetId(new Guid(savedataSpan.Slice(48, 16))).DynamicId);
+			BinaryPrimitives.WriteUInt16LittleEndian(legacySpan[8..], NetItemIdRegistry.GetId(new Guid(savedataSpan.Slice(64, 16))).DynamicId);
 			savedataSpan[80..].CopyTo(legacySpan[10..]);
 
 			return legacyState;

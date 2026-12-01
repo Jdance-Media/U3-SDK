@@ -2,6 +2,7 @@
 // This file is part of the U3 SDK: https://github.com/smartlydressedgames/u3-sdk/    //
 // Please refer to the included LICENSE.txt for copyright notice and license details. //
 ////////////////////////////////////////////////////////////////////////////////////////
+using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
 using UnityEditor;
@@ -39,8 +40,14 @@ namespace SDG.Unturned
 		public static T GetAsset<T>(NetItemId key) where T : ItemAsset
 		{
 			ItemAsset value = Get(key);
-			// Prevent exception.
-			return value == null ? null : value as T;
+			if (value != null)
+			{
+				if (value is T asset)
+					return asset;
+				else
+					return null;
+			}
+			return null;
 		}
 
 		public static NetItemId GetId(Guid assetGuid)
@@ -53,6 +60,15 @@ namespace SDG.Unturned
 		{
 			return GetId(asset.GUID);
 		}
+
+		public static NetItemId GetIdFromLegacyId(ushort legacyId)
+		{
+			ItemAsset asset = Assets.find(EAssetType.ITEM, legacyId) as ItemAsset;
+			if (asset == null)
+				return NetItemId.INVALID;
+			return GetId(asset);
+		}
+
 
 		public static void Clear()
 		{

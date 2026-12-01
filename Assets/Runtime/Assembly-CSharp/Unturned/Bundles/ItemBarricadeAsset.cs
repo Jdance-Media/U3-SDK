@@ -642,19 +642,19 @@ namespace SDG.Unturned
 			Span<byte> legacySpan = new Span<byte>(legacyState);
 			Span<byte> savedataSpan = new Span<byte>(state);
 			savedataSpan[..44].CopyTo(legacySpan);
-			BinaryPrimitives.WriteUInt16LittleEndian(legacySpan[44..], NetItemIdRegistry.GetId(new Guid(savedataSpan.Slice(44, 16))).LegacyId);
+			BinaryPrimitives.WriteUInt16LittleEndian(legacySpan[44..], NetItemIdRegistry.GetId(new Guid(savedataSpan.Slice(44, 16))).DynamicId);
 			savedataSpan.Slice(60, 1).CopyTo(legacySpan[46..]);
-			BinaryPrimitives.WriteUInt16LittleEndian(legacySpan[47..], NetItemIdRegistry.GetId(new Guid(savedataSpan.Slice(61, 16))).LegacyId);
+			BinaryPrimitives.WriteUInt16LittleEndian(legacySpan[47..], NetItemIdRegistry.GetId(new Guid(savedataSpan.Slice(61, 16))).DynamicId);
 			savedataSpan.Slice(77, 1).CopyTo(legacySpan[49..]);
-			BinaryPrimitives.WriteUInt16LittleEndian(legacySpan[50..], NetItemIdRegistry.GetId(new Guid(savedataSpan.Slice(78, 16))).LegacyId);
+			BinaryPrimitives.WriteUInt16LittleEndian(legacySpan[50..], NetItemIdRegistry.GetId(new Guid(savedataSpan.Slice(78, 16))).DynamicId);
 			savedataSpan.Slice(94, 1).CopyTo(legacySpan[52..]);
-			BinaryPrimitives.WriteUInt16LittleEndian(legacySpan[53..], NetItemIdRegistry.GetId(new Guid(savedataSpan.Slice(95, 16))).LegacyId);
+			BinaryPrimitives.WriteUInt16LittleEndian(legacySpan[53..], NetItemIdRegistry.GetId(new Guid(savedataSpan.Slice(95, 16))).DynamicId);
 			savedataSpan.Slice(111, 1).CopyTo(legacySpan[55..]);
-			BinaryPrimitives.WriteUInt16LittleEndian(legacySpan[56..], NetItemIdRegistry.GetId(new Guid(savedataSpan.Slice(112, 16))).LegacyId);
+			BinaryPrimitives.WriteUInt16LittleEndian(legacySpan[56..], NetItemIdRegistry.GetId(new Guid(savedataSpan.Slice(112, 16))).DynamicId);
 			savedataSpan.Slice(128, 1).CopyTo(legacySpan[58..]);
-			BinaryPrimitives.WriteUInt16LittleEndian(legacySpan[59..], NetItemIdRegistry.GetId(new Guid(savedataSpan.Slice(129, 16))).LegacyId);
+			BinaryPrimitives.WriteUInt16LittleEndian(legacySpan[59..], NetItemIdRegistry.GetId(new Guid(savedataSpan.Slice(129, 16))).DynamicId);
 			savedataSpan.Slice(145, 1).CopyTo(legacySpan[61..]);
-			BinaryPrimitives.WriteUInt16LittleEndian(legacySpan[62..], NetItemIdRegistry.GetId(new Guid(savedataSpan.Slice(146, 16))).LegacyId);
+			BinaryPrimitives.WriteUInt16LittleEndian(legacySpan[62..], NetItemIdRegistry.GetId(new Guid(savedataSpan.Slice(146, 16))).DynamicId);
 			savedataSpan.Slice(162, 1).CopyTo(legacySpan[64..]);
 			savedataSpan[163..].CopyTo(legacySpan[65..]);
 

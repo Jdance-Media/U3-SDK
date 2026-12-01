@@ -184,7 +184,7 @@ namespace SDG.Unturned
 			}
 			else
 			{
-				item = new Item(asset.id, EItemOrigin.ADMIN);
+				item = new Item(asset, EItemOrigin.ADMIN);
 			}
 
 			player.inventory.forceAddItem(item, false, false);

@@ -265,13 +265,13 @@ namespace SDG.Unturned
 					}
 				}
 
-				ushort mythicID = Provider.provider.economyService.getInventoryMythicID(item);
-				if (mythicID == 0)
+				MythicAsset mythicAsset = Provider.provider.economyService.GetInventoryMythicAsset(item);
+				if (mythicAsset == null)
 				{
-					mythicID = Provider.provider.economyService.getInventoryParticleEffect(instance);
+					mythicAsset = Provider.provider.economyService.GetInventoryParticleEffectAsset(instance);
 				}
 
-				if (mythicID == 0)
+				if (mythicAsset == null)
 				{
 					particleEffectLabel.IsVisible = false;
 				}
@@ -279,14 +279,14 @@ namespace SDG.Unturned
 				{
 					particleEffectLabel.IsVisible = true;
 
-					MythicAsset mythicAsset = Assets.find(EAssetType.MYTHIC, mythicID) as MythicAsset;
 					if (mythicAsset != null)
 					{
 						particleEffectLabel.Text = mythicAsset.particleTagName;
 					}
 					else
 					{
-						particleEffectLabel.Text = mythicID.ToString();
+						// TODO: Remove usage of ID here later.
+						particleEffectLabel.Text = mythicAsset.id.ToString();
 					}
 				}
 

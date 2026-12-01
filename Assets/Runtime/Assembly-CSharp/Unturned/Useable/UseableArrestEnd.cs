@@ -127,7 +127,8 @@ namespace SDG.Unturned
 						enemy.animator.captorID = CSteamID.Nil;
 						enemy.animator.captorStrength = 0;
 						enemy.animator.sendGesture(EPlayerGesture.ARREST_STOP, true);
-						player.inventory.forceAddItem(new Item(((ItemArrestEndAsset) player.equipment.asset).recover, EItemOrigin.NATURE), false);
+						ItemArrestEndAsset endAsset = (ItemArrestEndAsset) player.equipment.asset;
+						player.inventory.forceAddItem(new Item(Assets.FindByGuidOrLegacyId(endAsset.recoverGuid, EAssetType.ITEM, endAsset.recover) as ItemAsset, EItemOrigin.NATURE), false);
 					}
 
 					player.equipment.dequip();

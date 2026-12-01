@@ -214,9 +214,9 @@ namespace SDG.Unturned
 
 			if (itemAsset == null || itemAsset.proPath == null || itemAsset.proPath.Length == 0)
 			{
-				ushort skinID = Provider.provider.economyService.getInventorySkinID(itemDefId);
+				SkinAsset skinAsset = Provider.provider.economyService.GetInventorySkinAsset(itemDefId);
 
-				if (skinID == 0)
+				if (skinAsset == null)
 				{
 					return;
 				}
@@ -462,8 +462,8 @@ namespace SDG.Unturned
 
 			if (itemAsset != null)
 			{
-				ushort skinID = 0;
-				ushort mythicID = 0;
+				SkinAsset skinAsset = null;
+				MythicAsset mythicAsset = null;
 				bool isSharedSkin = itemAsset.sharedSkinLookupID != itemID;
 				System.Guid skinLookupId = itemAsset.GUID;
 				if (isSharedSkin)
@@ -497,11 +497,11 @@ namespace SDG.Unturned
 
 					if (skinLookupId == otherGuid)
 					{
-						skinID = Provider.provider.economyService.getInventorySkinID(itemDefId);
-						mythicID = Provider.provider.economyService.getInventoryMythicID(itemDefId);
-						if (mythicID == 0)
+						skinAsset = Provider.provider.economyService.GetInventorySkinAsset(itemDefId);
+						mythicAsset = Provider.provider.economyService.GetInventoryMythicAsset(itemDefId);
+						if (mythicAsset == null)
 						{
-							mythicID = Provider.provider.economyService.getInventoryParticleEffect(package);
+							mythicAsset = Provider.provider.economyService.GetInventoryParticleEffectAsset(package);
 						}
 						break;
 					}
@@ -517,7 +517,7 @@ namespace SDG.Unturned
 					statTrackerCallback = getSlot1StatTrackerValue;
 				}
 
-				Transform model = ItemTool.getItem(itemID, skinID, 100, state, /*viewmodel*/ false, itemAsset, statTrackerCallback);
+				Transform model = ItemTool.GetItem(100, state, /*viewmodel*/ false, itemAsset, skinAsset, statTrackerCallback);
 
 				if (slot == 0)
 				{
@@ -554,9 +554,9 @@ namespace SDG.Unturned
 				model.localScale = Vector3.one;
 				Destroy(model.GetComponent<Collider>());
 
-				if (mythicID != 0)
+				if (mythicAsset != null)
 				{
-					ItemTool.ApplyMythicalEffect(model, mythicID, EEffectType.THIRD);
+					ItemTool.ApplyMythicalEffect(model, mythicAsset, EEffectType.THIRD);
 				}
 
 				slots[slot] = model;

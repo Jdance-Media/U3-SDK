@@ -478,11 +478,11 @@ namespace SDG.Unturned
 						for (int index = 0; index < LevelItems.spawns[x, y].Count; index++)
 						{
 							ItemSpawnpoint itemSpawn = LevelItems.spawns[x, y][index];
-							ushort id = LevelItems.getItem(itemSpawn);
+							ItemAsset itemAsset = LevelItems.GetItem(itemSpawn);
 
-							if (id != 0)
+							if (itemAsset != null)
 							{
-								Item item = new Item(id, EItemOrigin.ADMIN);
+								Item item = new Item(itemAsset, EItemOrigin.ADMIN);
 								ItemManager.dropItem(item, itemSpawn.point, false, false, false);
 							}
 						}
@@ -568,10 +568,10 @@ namespace SDG.Unturned
 				{
 					for (ushort amount = 0; amount < loadout.Amount; amount++)
 					{
-						ushort itemID = SpawnTableTool.ResolveLegacyId(loadout.Table_ID, EAssetType.ITEM, OnGetArenaLoadoutsSpawnTableErrorContext);
-						if (itemID != 0)
+						ItemAsset itemAsset = SpawnTableTool.Resolve(loadout.Table_ID, EAssetType.ITEM, OnGetArenaLoadoutsSpawnTableErrorContext) as ItemAsset;
+						if (itemAsset != null)
 						{
-							arenaPlayer.steamPlayer.player.inventory.forceAddItemAuto(new Item(itemID, true), true, false, true, false);
+							arenaPlayer.steamPlayer.player.inventory.forceAddItemAuto(new Item(itemAsset, true), true, false, true, false);
 						}
 					}
 				}

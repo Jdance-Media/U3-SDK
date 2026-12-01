@@ -492,6 +492,19 @@ namespace SDG.Provider
 			}
 		}
 
+		public MythicAsset GetInventoryParticleEffectAsset(ulong instance)
+		{
+			DynamicEconDetails details;
+			if (dynamicInventoryDetails.TryGetValue(instance, out details))
+			{
+				return Assets.find(EAssetType.MYTHIC, details.getParticleEffect()) as MythicAsset;
+			}
+			else
+			{
+				return null;
+			}
+		}
+
 		private UnturnedEconInfo FindEconInfo(int itemdefid)
 		{
 			if (econInfo.TryGetValue(itemdefid, out UnturnedEconInfo info))
@@ -753,6 +766,7 @@ namespace SDG.Provider
 			return null;
 		}
 
+		[Obsolete("Marked for removal. Use asset version.")]
 		public ushort getInventoryMythicID(int item)
 		{
 			UnturnedEconInfo info = FindEconInfo(item);
@@ -762,6 +776,28 @@ namespace SDG.Provider
 			}
 
 			return (ushort) info.item_effect;
+			//string value = getInventoryProperty(item, "item_effect");
+
+			//ushort mythicID;
+			//if(value != null && value.Length > 0 && ushort.TryParse(value, out mythicID))
+			//{
+			//	return mythicID;
+			//}
+			//else
+			//{
+			//	return 0;
+			//}
+		}
+
+		public MythicAsset GetInventoryMythicAsset(int item)
+		{
+			UnturnedEconInfo info = FindEconInfo(item);
+			if (info == null)
+			{
+				return null;
+			}
+
+			return Assets.find(EAssetType.MYTHIC, (ushort) info.item_effect) as MythicAsset;
 			//string value = getInventoryProperty(item, "item_effect");
 
 			//ushort mythicID;
@@ -797,6 +833,7 @@ namespace SDG.Provider
 			return item_guid;
 		}
 
+		[Obsolete("Marked for removal. Use asset version.")]
 		public ushort getInventorySkinID(int item)
 		{
 			UnturnedEconInfo info = FindEconInfo(item);
@@ -817,6 +854,17 @@ namespace SDG.Provider
 			//{
 			//	return 0;
 			//}
+		}
+
+		public SkinAsset GetInventorySkinAsset(int item)
+		{
+			UnturnedEconInfo info = FindEconInfo(item);
+			if (info == null)
+			{
+				return null;
+			}
+
+			return Assets.find(EAssetType.SKIN, (ushort) info.item_skin) as SkinAsset;
 		}
 
 		public Texture2D LoadItemIcon(int itemdefid)

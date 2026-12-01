@@ -2232,11 +2232,11 @@ namespace SDG.Unturned
 				for (int step = 0; step < drops; step++)
 				{
 					float angle = Random.Range(0, Mathf.PI * 2);
-					ushort id = SpawnTableTool.ResolveLegacyId(asset.dropsTableId, EAssetType.ITEM, OnGetDropsSpawnTableErrorContext);
-					if (id == 0)
+					ItemAsset itemAsset = SpawnTableTool.Resolve(asset.dropsTableId, EAssetType.ITEM, OnGetDropsSpawnTableErrorContext) as ItemAsset;
+					if (itemAsset == null)
 						continue;
 
-					ItemManager.dropItem(new Item(id, EItemOrigin.NATURE), transform.position + new Vector3(Mathf.Sin(angle) * 3, 1, Mathf.Cos(angle) * 3), false, Dedicator.IsDedicatedServer, true);
+					ItemManager.dropItem(new Item(itemAsset, EItemOrigin.NATURE), transform.position + new Vector3(Mathf.Sin(angle) * 3, 1, Mathf.Cos(angle) * 3), false, Dedicator.IsDedicatedServer, true);
 				}
 			}
 		}
@@ -2264,7 +2264,7 @@ namespace SDG.Unturned
 
 						if (Provider.isServer)
 						{
-							player.player.equipment.turretEquipServer(passengers[seatIndex].turret.itemID, passengers[seatIndex].state);
+							player.player.equipment.TurretEquipServer(passengers[seatIndex].turret.guid, passengers[seatIndex].state);
 						}
 					}
 				}
@@ -2466,7 +2466,7 @@ namespace SDG.Unturned
 
 						if (Provider.isServer)
 						{
-							swappedClient.player.equipment.turretEquipServer(toSeat.turret.itemID, toSeat.state);
+							swappedClient.player.equipment.TurretEquipServer(toSeat.turret.guid, toSeat.state);
 						}
 					}
 				}

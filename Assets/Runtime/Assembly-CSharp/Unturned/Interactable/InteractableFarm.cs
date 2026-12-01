@@ -2,8 +2,10 @@
 // This file is part of the U3 SDK: https://github.com/smartlydressedgames/u3-sdk/    //
 // Please refer to the included LICENSE.txt for copyright notice and license details. //
 ////////////////////////////////////////////////////////////////////////////////////////
+using System;
 using System.Collections;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 namespace SDG.Unturned
 {
@@ -29,11 +31,20 @@ namespace SDG.Unturned
 		/// <summary>
 		/// Item legacy ID to grant the player.
 		/// </summary>
+		[Obsolete("Marked for removal. Do not use legacy IDs to resolve assets. Use growGuid.")]
 		public ushort grow
 		{
 			get
 			{
 				return farmAsset?.grow ?? 0;
+			}
+		}
+
+		public Guid growGuid
+		{
+			get
+			{
+				return farmAsset != null ? farmAsset.growGuid : Guid.Empty;
 			}
 		}
 
@@ -230,16 +241,16 @@ namespace SDG.Unturned
 			{
 				if (farmAsset != null)
 				{
-					ushort itemID = farmAsset.grow;
-					if (itemID == 0)
+					ItemAsset growAsset = Assets.FindByGuidOrLegacyId(growGuid, EAssetType.ITEM, grow) as ItemAsset;
+					if (growAsset == null)
 					{
-						itemID = SpawnTableTool.ResolveLegacyId(farmAsset.growSpawnTableGuid, EAssetType.ITEM, OnGetGrowSpawnTableErrorContext);
+						growAsset = SpawnTableTool.Resolve(farmAsset.growSpawnTableGuid, EAssetType.ITEM, OnGetGrowSpawnTableErrorContext) as ItemAsset;
 					}
 
-					player.inventory.forceAddItem(new Item(itemID, EItemOrigin.NATURE), true);
+					player.inventory.forceAddItem(new Item(growAsset, EItemOrigin.NATURE), true);
 					if (farmAsset.isAffectedByAgricultureSkill && Random.value < player.skills.mastery((int) EPlayerSpeciality.SUPPORT, (int) EPlayerSupport.AGRICULTURE))
 					{
-						player.inventory.forceAddItem(new Item(itemID, EItemOrigin.NATURE), true);
+						player.inventory.forceAddItem(new Item(growAsset, EItemOrigin.NATURE), true);
 					}
 
 					farmAsset.harvestRewardsList.Grant(player);
