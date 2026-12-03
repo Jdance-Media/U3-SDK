@@ -2448,7 +2448,7 @@ namespace SDG.Unturned
 			dropsMax = p.data.ParseUInt8("Drops_Max", defaultValue: 7);
 
 			ushort potentialTireId = p.data.ParseGuidOrLegacyId("Tire_ID", out _tireGuid);
-			tireID = potentialTireId == 0 ? (ushort)1451 : potentialTireId;
+			tireID = p.data.ContainsKey("Tire_ID") ? potentialTireId : (ushort) 1451;
 
 			hasCenterOfMassOverride = p.data.ParseBool("Override_Center_Of_Mass");
 			if (hasCenterOfMassOverride)

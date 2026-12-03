@@ -49,7 +49,8 @@ namespace SDG.Unturned
 		/// </summary>
 		public const byte SAVEDATA_VERSION_INCLUDE_BUILD_ENUM = 18;
 		public const byte SAVEDATA_VERSION_REPLACE_EULER_ANGLES_WITH_QUATERNION = 19;
-		private const byte SAVEDATA_VERSION_NEWEST = SAVEDATA_VERSION_REPLACE_EULER_ANGLES_WITH_QUATERNION;
+		public const byte SAVEDATA_VERSION_ADDED_DYNAMIC_IDS = 20;
+		private const byte SAVEDATA_VERSION_NEWEST = SAVEDATA_VERSION_ADDED_DYNAMIC_IDS;
 		public static readonly byte SAVEDATA_VERSION = SAVEDATA_VERSION_NEWEST;
 		public static readonly byte BARRICADE_REGIONS = 2;
 
@@ -1002,7 +1003,7 @@ namespace SDG.Unturned
 						quality = 0;
 						state = new byte[0];
 					}
-					InteractableStorage.SendDisplay_Guid.Invoke(storage.GetNetId(), ENetReliability.Reliable, GatherClientConnections(x, y, plant), itemAsset.GUID, quality, state, skin.GUID, mythic.GUID, tags, dynamicProps);
+					InteractableStorage.SendDisplayAsset.Invoke(storage.GetNetId(), ENetReliability.Reliable, GatherClientConnections(x, y, plant), itemAsset.ToReference(), quality, state, skin.ToReference(), mythic.ToReference(), tags, dynamicProps);
 				}
 			}
 		}
@@ -2387,8 +2388,8 @@ namespace SDG.Unturned
 							state[18] = storage.displayItem.quality;
 							state[19] = (byte) storage.displayItem.state.Length;
 							System.Array.Copy(storage.displayItem.state, 0, state, 20, storage.displayItem.state.Length);
-							System.Array.Copy(System.BitConverter.GetBytes(storage.displaySkin), 0, state, 20 + storage.displayItem.state.Length, 2);
-							System.Array.Copy(System.BitConverter.GetBytes(storage.displayMythic), 0, state, 20 + storage.displayItem.state.Length + 2, 2);
+							System.Array.Copy(System.BitConverter.GetBytes((ushort) (storage.GetDisplaySkinAsset()?.id ?? 0)), 0, state, 20 + storage.displayItem.state.Length, 2);
+							System.Array.Copy(System.BitConverter.GetBytes((ushort) (storage.GetDisplayMythicAsset()?.id ?? 0)), 0, state, 20 + storage.displayItem.state.Length + 2, 2);
 
 							state[20 + storage.displayItem.state.Length + 4] = (byte) tagsBytes.Length;
 							System.Array.Copy(tagsBytes, 0, state, 20 + storage.displayItem.state.Length + 5, tagsBytes.Length);
@@ -3205,6 +3206,47 @@ namespace SDG.Unturned
 			UnturnedLog.info(message);
 		}
 
+		private static byte[] ConvertLoadedState(byte version, ItemBarricadeAsset asset, byte[] state)
+		{
+			if (state == null || state.Length < 1)
+			{
+				return state;
+			}
+
+			try
+			{
+				if (version >= SAVEDATA_VERSION_ADDED_DYNAMIC_IDS)
+				{
+					return NetItemIdRegistry.ConvertToLegacyState(asset, state);
+				}
+
+				if (asset is ItemStorageAsset storageAsset)
+				{
+					return storageAsset.ConvertStateFromLegacyIds(state, version > 7);
+				}
+
+				return asset.ConvertStateFromLegacyIds(state);
+			}
+			catch (Exception e)
+			{
+				UnturnedLog.exception(e, $"Caught exception converting loaded state for barricade \"{asset.FriendlyName}\":");
+				return state;
+			}
+		}
+
+		private static byte[] ConvertStateForSave(ItemBarricadeAsset asset, byte[] state)
+		{
+			try
+			{
+				return NetItemIdRegistry.ConvertToSavedataState(asset, state);
+			}
+			catch (Exception e)
+			{
+				UnturnedLog.exception(e, $"Caught exception converting state to save for barricade \"{asset.FriendlyName}\":");
+				return state;
+			}
+		}
+
 		private static void loadRegion(byte version, River river, BarricadeRegion regionOverride)
 		{
 			ushort count = river.readUInt16();
@@ -3331,6 +3373,8 @@ namespace SDG.Unturned
 						}
 					}
 
+					state = ConvertLoadedState(version, asset, state);
+
 					if (asset.type == EItemType.TANK && state.Length < 2)
 					{
 						state = asset.getState(EItemOrigin.ADMIN);
@@ -3396,7 +3440,7 @@ namespace SDG.Unturned
 						river.writeGUID(barricade.asset.GUID);
 						river.writeUInt32(data.instanceID);
 						river.writeUInt16(data.barricade.health);
-						river.writeBytes(data.barricade.state);
+						river.writeBytes(ConvertStateForSave(data.barricade.asset, data.barricade.state));
 						river.writeSingleVector3(data.point);
 						river.writeSingleQuaternion(data.rotation);
 						river.writeUInt64(data.owner);

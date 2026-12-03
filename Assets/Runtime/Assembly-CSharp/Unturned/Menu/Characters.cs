@@ -451,20 +451,17 @@ namespace SDG.Unturned
 				return;
 			}
 
-			ushort itemID = 0;
 			byte[] state = null;
 			ItemAsset itemAsset = null;
 
 			if (slot == 0)
 			{
 				itemAsset = active.primaryAsset;
-				itemID = active.primaryItem;
 				state = active.primaryState;
 			}
 			else if (slot == 1)
 			{
 				itemAsset = active.secondaryAsset;
-				itemID = active.secondaryItem;
 				state = active.secondaryState;
 			}
 
@@ -473,11 +470,20 @@ namespace SDG.Unturned
 				return;
 			}
 
+			if (itemAsset is ItemGunAsset gunAsset && state != null && state.Length == 18)
+			{
+				state = gunAsset.ConvertStateFromLegacyIds(state);
+			}
+			else
+			{
+				state = NetItemIdRegistry.ConvertToLegacyState(itemAsset, state);
+			}
+
 			if (itemAsset != null)
 			{
 				SkinAsset skinAsset = null;
 				MythicAsset mythicAsset = null;
-				bool isSharedSkin = itemAsset.sharedSkinLookupID != itemID;
+				bool isSharedSkin = itemAsset.sharedSkinLookupID != itemAsset.id;
 				System.Guid skinLookupId = itemAsset.GUID;
 				if (isSharedSkin)
 				{
@@ -1001,33 +1007,35 @@ namespace SDG.Unturned
 
 						for (byte index = 0; index < list.Length; index++)
 						{
-							ItemShirtAsset shirt;
-							ItemPantsAsset pants;
-							ItemHatAsset hat;
-							ItemBackpackAsset backpack;
-							ItemVestAsset vest;
-							ItemMaskAsset mask;
-							ItemGlassesAsset glasses;
+							AssetReference<ItemShirtAsset> shirt;
+							AssetReference<ItemPantsAsset> pants;
+							AssetReference<ItemHatAsset> hat;
+							AssetReference<ItemBackpackAsset> backpack;
+							AssetReference<ItemVestAsset> vest;
+							AssetReference<ItemMaskAsset> mask;
+							AssetReference<ItemGlassesAsset> glasses;
 
 							if (version >= SAVEDATA_VERSION_ADDED_GUIDS)
 							{
-								shirt = Assets.find<ItemShirtAsset>(block.readGUID());
-								pants = Assets.find<ItemPantsAsset>(block.readGUID());
-								hat = Assets.find<ItemHatAsset>(block.readGUID());
-								backpack = Assets.find<ItemBackpackAsset>(block.readGUID());
-								vest = Assets.find<ItemVestAsset>(block.readGUID());
-								mask = Assets.find<ItemMaskAsset>(block.readGUID());
-								glasses = Assets.find<ItemGlassesAsset>(block.readGUID());
+								shirt = new AssetReference<ItemShirtAsset>(block.readGUID());
+								pants = new AssetReference<ItemPantsAsset>(block.readGUID());
+								hat = new AssetReference<ItemHatAsset>(block.readGUID());
+								backpack = new AssetReference<ItemBackpackAsset>(block.readGUID());
+								vest = new AssetReference<ItemVestAsset>(block.readGUID());
+								mask = new AssetReference<ItemMaskAsset>(block.readGUID());
+								glasses = new AssetReference<ItemGlassesAsset>(block.readGUID());
 							}
 							else
 							{
-								shirt = Assets.find(EAssetType.ITEM, block.readUInt16()) as ItemShirtAsset;
-								pants = Assets.find(EAssetType.ITEM, block.readUInt16()) as ItemPantsAsset;
-								hat = Assets.find(EAssetType.ITEM, block.readUInt16()) as ItemHatAsset;
-								backpack = Assets.find(EAssetType.ITEM, block.readUInt16()) as ItemBackpackAsset;
-								vest = Assets.find(EAssetType.ITEM, block.readUInt16()) as ItemVestAsset;
-								mask = Assets.find(EAssetType.ITEM, block.readUInt16()) as ItemMaskAsset;
-								glasses = Assets.find(EAssetType.ITEM, block.readUInt16()) as ItemGlassesAsset;
+								// Jdance 2026-12-1: Removes any asset that hasn't already been loaded if it was referenced using a legacy ID.
+								// I think this is fair enough as the new savedata uses GUIDs and writing a new class for deferred resolve is silly.
+								shirt = (Assets.find(EAssetType.ITEM, block.readUInt16()) as ItemShirtAsset).ToReference();
+								pants = (Assets.find(EAssetType.ITEM, block.readUInt16()) as ItemPantsAsset).ToReference();
+								hat = (Assets.find(EAssetType.ITEM, block.readUInt16()) as ItemHatAsset).ToReference();
+								backpack = (Assets.find(EAssetType.ITEM, block.readUInt16()) as ItemBackpackAsset).ToReference();
+								vest = (Assets.find(EAssetType.ITEM, block.readUInt16()) as ItemVestAsset).ToReference();
+								mask = (Assets.find(EAssetType.ITEM, block.readUInt16()) as ItemMaskAsset).ToReference();
+								glasses = (Assets.find(EAssetType.ITEM, block.readUInt16()) as ItemGlassesAsset).ToReference();
 							}
 
 							ulong packageShirt = block.readUInt64();
@@ -1038,25 +1046,25 @@ namespace SDG.Unturned
 							ulong packageMask = block.readUInt64();
 							ulong packageGlasses = block.readUInt64();
 
-							ItemAsset primaryItem;
+							AssetReference<ItemAsset> primaryItem;
 							if (version >= SAVEDATA_VERSION_ADDED_GUIDS)
 							{
-								primaryItem = Assets.find<ItemAsset>(block.readGUID());
+								primaryItem = new AssetReference<ItemAsset>(block.readGUID());
 							}
 							else
 							{
-								primaryItem = Assets.find(EAssetType.ITEM, block.readUInt16()) as ItemAsset;
+								primaryItem = (Assets.find(EAssetType.ITEM, block.readUInt16()) as ItemAsset).ToReference();
 							}
 							byte[] primaryState = block.readByteArray();
 
-							ItemAsset secondaryItem;
+							AssetReference<ItemAsset> secondaryItem;
 							if (version >= SAVEDATA_VERSION_ADDED_GUIDS)
 							{
-								secondaryItem = Assets.find<ItemAsset>(block.readGUID());
+								secondaryItem = new AssetReference<ItemAsset>(block.readGUID());
 							}
 							else
 							{
-								secondaryItem = Assets.find(EAssetType.ITEM, block.readUInt16()) as ItemAsset;
+								secondaryItem = (Assets.find(EAssetType.ITEM, block.readUInt16()) as ItemAsset).ToReference();
 							}
 							byte[] secondaryState = block.readByteArray();
 
@@ -1226,13 +1234,13 @@ namespace SDG.Unturned
 				}
 
 				// Jdance 2026-12-1: Changed savedata to store GUIDs to remove the reliance on legacy IDs.
-				block.writeGUID(character.shirtAsset?.GUID ?? Guid.Empty);
-				block.writeGUID(character.pantsAsset?.GUID ?? Guid.Empty);
-				block.writeGUID(character.hatAsset?.GUID ?? Guid.Empty);
-				block.writeGUID(character.backpackAsset?.GUID ?? Guid.Empty);
-				block.writeGUID(character.vestAsset?.GUID ?? Guid.Empty);
-				block.writeGUID(character.maskAsset?.GUID ?? Guid.Empty);
-				block.writeGUID(character.glassesAsset?.GUID ?? Guid.Empty);
+				block.writeGUID(character.shirtRef.GUID);
+				block.writeGUID(character.pantsRef.GUID);
+				block.writeGUID(character.hatRef.GUID);
+				block.writeGUID(character.backpackRef.GUID);
+				block.writeGUID(character.vestRef.GUID);
+				block.writeGUID(character.maskRef.GUID);
+				block.writeGUID(character.glassesRef.GUID);
 
 				block.writeUInt64(character.packageShirt);
 				block.writeUInt64(character.packagePants);
@@ -1242,10 +1250,10 @@ namespace SDG.Unturned
 				block.writeUInt64(character.packageMask);
 				block.writeUInt64(character.packageGlasses);
 
-				block.writeGUID(character.primaryAsset?.GUID ?? Guid.Empty);
+				block.writeGUID(character.primaryRef.GUID);
 				block.writeByteArray(character.primaryState);
 
-				block.writeGUID(character.secondaryAsset?.GUID ?? Guid.Empty);
+				block.writeGUID(character.secondaryRef.GUID);
 				block.writeByteArray(character.secondaryState);
 
 				block.writeByte(character.face);

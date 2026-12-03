@@ -73,7 +73,7 @@ namespace SDG.Unturned
 
 				if (((ItemTireAsset) player.equipment.itemAsset).mode == EUseableTireMode.ADD)
 				{
-					if (!info.vehicle.isTireCompatible(player.equipment.itemID))
+					if (!info.vehicle.IsTireCompatible(player.equipment.itemAsset))
 					{
 						return false;
 					}
@@ -119,7 +119,7 @@ namespace SDG.Unturned
 
 				if (((ItemTireAsset) player.equipment.itemAsset).mode == EUseableTireMode.ADD)
 				{
-					if (!info.vehicle.isTireCompatible(player.equipment.itemID))
+					if (!info.vehicle.IsTireCompatible(player.equipment.itemAsset))
 					{
 						return false;
 					}
@@ -211,7 +211,7 @@ namespace SDG.Unturned
 							// Safe zone or plugin may have prevented it.
 							if (!vehicle.tires[vehicleWheelIndex].isAlive)
 							{
-								player.inventory.forceAddItem(new Item(vehicle.asset.tireGuid, true), false);
+								player.inventory.forceAddItem(new Item(Assets.FindByGuidOrLegacyId(vehicle.asset.tireGuid, EAssetType.ITEM, vehicle.asset.tireID) as ItemAsset, true), false);
 							}
 						}
 					}

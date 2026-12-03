@@ -11,111 +11,153 @@ namespace SDG.Unturned
 {
 	public class Character
 	{
-		[Obsolete("Marked for removal. Use shirtAsset instead.")]
+		[Obsolete("Marked for removal. Use shirtAsset instead.  Writing this field no longer has any effect.")]
 		public ushort shirt;
 
-		[Obsolete("Marked for removal. Use pantsAsset instead.")]
-		public ushort pants;
+		private AssetReference<ItemShirtAsset> _shirtRef;
 
-		[Obsolete("Marked for removal. Use hatAsset instead.")]
-		public ushort hat;
-
-		[Obsolete("Marked for removal. Use backpackAsset instead.")]
-		public ushort backpack;
-
-		[Obsolete("Marked for removal. Use vestAsset instead.")]
-		public ushort vest;
-
-		[Obsolete("Marked for removal. Use maskAsset instead.")]
-		public ushort mask;
-
-		[Obsolete("Marked for removal. Use glassesAsset instead.")]
-		public ushort glasses;
-
-		private ItemShirtAsset _shirtAsset;
-		private ItemPantsAsset _pantsAsset;
-		private ItemHatAsset _hatAsset;
-		private ItemBackpackAsset _backpackAsset;
-		private ItemVestAsset _vestAsset;
-		private ItemMaskAsset _maskAsset;
-		private ItemGlassesAsset _glassesAsset;
+		public AssetReference<ItemShirtAsset> shirtRef
+		{
+			get => _shirtRef;
+			set
+			{
+				_shirtRef = value;
+				shirt = value.Find()?.id ?? 0;
+			}
+		}
 
 		public ItemShirtAsset shirtAsset
 		{
-			get
+			get => _shirtRef.Find();
+			set => shirtRef = value.ToReference();
+		}
+
+		[Obsolete("Marked for removal. Use pantsAsset instead. Writing this field no longer has any effect.")]
+		public ushort pants;
+
+		private AssetReference<ItemPantsAsset> _pantsRef;
+
+		public AssetReference<ItemPantsAsset> pantsRef
+		{
+			get => _pantsRef;
+			set
 			{
-				_shirtAsset ??= Assets.find(EAssetType.ITEM, shirt) as ItemShirtAsset;
-				shirt = _shirtAsset?.id ?? 0;
-				return _shirtAsset;
+				_pantsRef = value;
+				pants = value.Find()?.id ?? 0;
 			}
-			set => _shirtAsset = value;
 		}
 
 		public ItemPantsAsset pantsAsset
 		{
-			get
+			get => _pantsRef.Find();
+			set => pantsRef = value.ToReference();
+		}
+
+		[Obsolete("Marked for removal. Use hatAsset instead. Writing this field no longer has any effect.")]
+		public ushort hat;
+
+		private AssetReference<ItemHatAsset> _hatRef;
+
+		public AssetReference<ItemHatAsset> hatRef
+		{
+			get => _hatRef;
+			set
 			{
-				_pantsAsset ??= Assets.find(EAssetType.ITEM, pants) as ItemPantsAsset;
-				pants = _pantsAsset?.id ?? 0;
-				return _pantsAsset;
+				_hatRef = value;
+				hat = value.Find()?.id ?? 0;
 			}
-			set => _pantsAsset = value;
 		}
 
 		public ItemHatAsset hatAsset
 		{
-			get
+			get => _hatRef.Find();
+			set => hatRef = value.ToReference();
+		}
+
+		[Obsolete("Marked for removal. Use backpackAsset instead. Writing this field no longer has any effect.")]
+		public ushort backpack;
+
+		private AssetReference<ItemBackpackAsset> _backpackRef;
+
+		public AssetReference<ItemBackpackAsset> backpackRef
+		{
+			get => _backpackRef;
+			set
 			{
-				_hatAsset ??= Assets.find(EAssetType.ITEM, hat) as ItemHatAsset;
-				hat = _hatAsset?.id ?? 0;
-				return _hatAsset;
+				_backpackRef = value;
+				backpack = value.Find()?.id ?? 0;
 			}
-			set => _hatAsset = value;
 		}
 
 		public ItemBackpackAsset backpackAsset
 		{
-			get
+			get => _backpackRef.Find();
+			set => backpackRef = value.ToReference();
+		}
+
+		[Obsolete("Marked for removal. Use vestAsset instead. Writing this field no longer has any effect.")]
+		public ushort vest;
+
+		private AssetReference<ItemVestAsset> _vestRef;
+
+		public AssetReference<ItemVestAsset> vestRef
+		{
+			get => _vestRef;
+			set
 			{
-				_backpackAsset ??= Assets.find(EAssetType.ITEM, backpack) as ItemBackpackAsset;
-				backpack = _backpackAsset?.id ?? 0;
-				return _backpackAsset;
+				_vestRef = value;
+				vest = value.Find()?.id ?? 0;
 			}
-			set => _backpackAsset = value;
 		}
 
 		public ItemVestAsset vestAsset
 		{
-			get
+			get => _vestRef.Find();
+			set => vestRef = value.ToReference();
+		}
+
+		[Obsolete("Marked for removal. Use maskAsset instead. Writing this field no longer has any effect.")]
+		public ushort mask;
+
+		private AssetReference<ItemMaskAsset> _maskRef;
+
+		public AssetReference<ItemMaskAsset> maskRef
+		{
+			get => _maskRef;
+			set
 			{
-				_vestAsset ??= Assets.find(EAssetType.ITEM, vest) as ItemVestAsset;
-				vest = _vestAsset?.id ?? 0;
-				return _vestAsset;
+				_maskRef = value;
+				mask = value.Find()?.id ?? 0;
 			}
-			set => _vestAsset = value;
 		}
 
 		public ItemMaskAsset maskAsset
 		{
-			get
+			get => _maskRef.Find();
+			set => maskRef = value.ToReference();
+		}
+
+		[Obsolete("Marked for removal. Use glassesAsset instead. Writing this field no longer has any effect.")]
+		public ushort glasses;
+
+		private AssetReference<ItemGlassesAsset> _glassesRef;
+
+		public AssetReference<ItemGlassesAsset> glassesRef
+		{
+			get => _glassesRef;
+			set
 			{
-				_maskAsset ??= Assets.find(EAssetType.ITEM, mask) as ItemMaskAsset;
-				mask = _maskAsset?.id ?? 0;
-				return _maskAsset;
+				_glassesRef = value;
+				glasses = value.Find()?.id ?? 0;
 			}
-			set => _maskAsset = value;
 		}
 
 		public ItemGlassesAsset glassesAsset
 		{
-			get
-			{
-				_glassesAsset ??= Assets.find(EAssetType.ITEM, glasses) as ItemGlassesAsset;
-				glasses = _glassesAsset?.id ?? 0;
-				return _glassesAsset;
-			}
-			set => _glassesAsset = value;
+			get => _glassesRef.Find();
+			set => glassesRef = value.ToReference();
 		}
+
 
 		public ulong packageShirt;
 		public ulong packagePants;
@@ -125,36 +167,47 @@ namespace SDG.Unturned
 		public ulong packageMask;
 		public ulong packageGlasses;
 
-		private ItemAsset _primaryAsset;
+		private AssetReference<ItemAsset> _primaryRef;
+
+		public AssetReference<ItemAsset> primaryRef
+		{
+			get => _primaryRef;
+			set
+			{
+				_primaryRef = value;
+				primaryItem = value.Find()?.id ?? 0;
+			}
+		}
 
 		public ItemAsset primaryAsset
 		{
-			get
-			{
-				_primaryAsset ??= Assets.find(EAssetType.ITEM, primaryItem) as ItemAsset;
-				primaryItem = _primaryAsset?.id ?? 0;
-				return _primaryAsset;
-			}
-			internal set => _primaryAsset = value;
+			get => _primaryRef.Find();
+			internal set => primaryRef = value.ToReference();
 		}
-		[Obsolete("Marked for removal. Use primaryAsset instead.")]
+
+		[Obsolete("Marked for removal. Use primaryAsset instead. Writing this field no longer has any effect.")]
 		public ushort primaryItem;
 		public byte[] primaryState;
 
 
-		private ItemAsset _secondaryAsset;
+		private AssetReference<ItemAsset> _secondaryRef;
+
+		public AssetReference<ItemAsset> secondaryRef
+		{
+			get => _secondaryRef;
+			set
+			{
+				_secondaryRef = value;
+				secondaryItem = value.Find()?.id ?? 0;
+			}
+		}
 
 		public ItemAsset secondaryAsset
 		{
-			get
-			{
-				_secondaryAsset ??= Assets.find(EAssetType.ITEM, secondaryItem) as ItemAsset;
-				secondaryItem = _secondaryAsset?.id ?? 0;
-				return _secondaryAsset;
-			}
-			internal set => _secondaryAsset = value;
+			get => _secondaryRef.Find();
+			internal set => secondaryRef = value.ToReference();
 		}
-		[Obsolete("Marked for removal. Use secondaryAsset instead.")]
+		[Obsolete("Marked for removal. Use secondaryAsset instead. Writing this field no longer has any effect.")]
 		public ushort secondaryItem;
 		public byte[] secondaryState;
 
@@ -248,13 +301,13 @@ namespace SDG.Unturned
 							{
 								primaryItem = id;
 								primaryAsset = asset as ItemAsset;
-								primaryState = asset.getState(EItemOrigin.ADMIN);
+								primaryState = NetItemIdRegistry.ConvertToSavedataState(asset, asset.getState(EItemOrigin.ADMIN));
 							}
 							else
 							{
 								secondaryItem = id;
 								secondaryAsset = asset as ItemAsset;
-								secondaryState = asset.getState(EItemOrigin.ADMIN);
+								secondaryState = NetItemIdRegistry.ConvertToSavedataState(asset, asset.getState(EItemOrigin.ADMIN));
 							}
 							break;
 					}
@@ -283,7 +336,7 @@ namespace SDG.Unturned
 			applyHero();
 		}
 
-		[Obsolete("Marked for removal. Use the overload that takes ItemAsset parameters instead.")]
+		[Obsolete("Marked for removal. Use the overload that takes ItemAsset parameters instead. Resolves assets immediately, could be problematic.")]
 		public Character(ushort newShirt, ushort newPants, ushort newHat, ushort newBackpack, ushort newVest, ushort newMask, ushort newGlasses, ulong newPackageShirt, ulong newPackagePants, ulong newPackageHat, ulong newPackageBackpack, ulong newPackageVest, ulong newPackageMask, ulong newPackageGlasses, ushort newPrimaryItem, byte[] newPrimaryState, ushort newSecondaryItem, byte[] newSecondaryState, byte newFace, byte newHair, byte newBeard, Color newSkin, Color newColor, Color newMarkerColor, Color newBeardColor, bool newHand, string newName, string newNick, CSteamID newGroup, EPlayerSkillset newSkillset): this(Assets.find(EAssetType.ITEM, newShirt) as ItemShirtAsset, Assets.find(EAssetType.ITEM, newPants) as ItemPantsAsset, Assets.find(EAssetType.ITEM, newHat) as ItemHatAsset, Assets.find(EAssetType.ITEM, newBackpack) as ItemBackpackAsset, Assets.find(EAssetType.ITEM, newVest) as ItemVestAsset, Assets.find(EAssetType.ITEM, newMask) as ItemMaskAsset, Assets.find(EAssetType.ITEM, newGlasses) as ItemGlassesAsset,
 				newPackageShirt, newPackagePants, newPackageHat, newPackageBackpack, newPackageVest, newPackageMask, newPackageGlasses,
 				Assets.find(EAssetType.ITEM, newPrimaryItem) as ItemAsset, newPrimaryState,
@@ -300,22 +353,31 @@ namespace SDG.Unturned
 			ItemAsset newPrimaryItem, byte[] newPrimaryState, ItemAsset newSecondaryItem, byte[] newSecondaryState,
 			byte newFace, byte newHair, byte newBeard,
 			Color newSkin, Color newColor, Color newMarkerColor, Color newBeardColor,
-			bool newHand, string newName, string newNick, CSteamID newGroup, EPlayerSkillset newSkillset)//, bool newAnonymous)//, bool newCloud)
+			bool newHand, string newName, string newNick, CSteamID newGroup, EPlayerSkillset newSkillset)
+			: this(newShirt.ToReference(), newPants.ToReference(), newHat.ToReference(), newBackpack.ToReference(), newVest.ToReference(), newMask.ToReference(), newGlasses.ToReference(),
+				newPackageShirt, newPackagePants, newPackageHat, newPackageBackpack, newPackageVest, newPackageMask, newPackageGlasses,
+				newPrimaryItem.ToReference(), newPrimaryState, newSecondaryItem.ToReference(), newSecondaryState,
+				newFace, newHair, newBeard,
+				newSkin, newColor, newMarkerColor, newBeardColor,
+				newHand, newName, newNick, newGroup, newSkillset)
 		{
-			shirt = newShirt?.id ?? 0;
-			pants = newPants?.id ?? 0;
-			hat = newHat?.id ?? 0;
-			backpack = newBackpack?.id ?? 0;
-			vest = newVest?.id ?? 0;
-			mask = newMask?.id ?? 0;
-			glasses = newGlasses?.id ?? 0;
-			shirtAsset = newShirt;
-			pantsAsset = newPants;
-			hatAsset = newHat;
-			backpackAsset = newBackpack;
-			vestAsset = newVest;
-			maskAsset = newMask;
-			glassesAsset = newGlasses;
+		}
+
+		public Character(AssetReference<ItemShirtAsset> newShirt, AssetReference<ItemPantsAsset> newPants, AssetReference<ItemHatAsset> newHat, AssetReference<ItemBackpackAsset> newBackpack, AssetReference<ItemVestAsset> newVest, AssetReference<ItemMaskAsset> newMask, AssetReference<ItemGlassesAsset> newGlasses,
+	ulong newPackageShirt, ulong newPackagePants, ulong newPackageHat, ulong newPackageBackpack, ulong newPackageVest, ulong newPackageMask, ulong newPackageGlasses,
+	AssetReference<ItemAsset> newPrimaryItem, byte[] newPrimaryState, AssetReference<ItemAsset> newSecondaryItem, byte[] newSecondaryState,
+	byte newFace, byte newHair, byte newBeard,
+	Color newSkin, Color newColor, Color newMarkerColor, Color newBeardColor,
+	bool newHand, string newName, string newNick, CSteamID newGroup, EPlayerSkillset newSkillset)
+		{
+			// The ref setters also update the legacy ID fields.
+			shirtRef = newShirt;
+			pantsRef = newPants;
+			hatRef = newHat;
+			backpackRef = newBackpack;
+			vestRef = newVest;
+			maskRef = newMask;
+			glassesRef = newGlasses;
 
 			packageShirt = newPackageShirt;
 			packagePants = newPackagePants;
@@ -325,10 +387,8 @@ namespace SDG.Unturned
 			packageMask = newPackageMask;
 			packageGlasses = newPackageGlasses;
 
-			primaryItem = newPrimaryItem?.id ?? 0;
-			secondaryItem = newSecondaryItem?.id ?? 0;
-			primaryAsset = newPrimaryItem;
-			secondaryAsset = newSecondaryItem;
+			primaryRef = newPrimaryItem;
+			secondaryRef = newSecondaryItem;
 
 			primaryState = newPrimaryState;
 			secondaryState = newSecondaryState;

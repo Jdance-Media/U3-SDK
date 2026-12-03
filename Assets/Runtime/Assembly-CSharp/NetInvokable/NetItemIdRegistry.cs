@@ -5,7 +5,6 @@
 using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
-using UnityEditor;
 
 namespace SDG.Unturned
 {
@@ -57,7 +56,7 @@ namespace SDG.Unturned
 
 		public static NetItemId GetId(ItemAsset asset)
 		{
-			return GetId(asset.GUID);
+			return GetId(asset?.GUID ?? Guid.Empty);
 		}
 
 		public static NetItemId GetIdFromLegacyId(ushort legacyId)

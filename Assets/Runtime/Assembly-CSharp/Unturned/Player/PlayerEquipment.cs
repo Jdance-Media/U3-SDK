@@ -12,7 +12,6 @@ using Steamworks;
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
-using UnityEditor;
 using UnityEngine;
 using Unturned.SystemEx;
 using Unturned.UnityEx;
@@ -36,6 +35,42 @@ namespace SDG.Unturned
 		private AssetReference<ItemAsset> _itemAsset;
 
 		public AssetReference<ItemAsset> itemAsset { get => _itemAsset; set => _itemAsset = value; }
+
+		public bool IsBound => _itemAsset.isValid || id != 0;
+
+		/// <summary>
+		/// True if this hotkey was bound to this kind of item.
+		/// </summary>
+		public bool IsBoundTo(Item item)
+		{
+			if (item == null)
+			{
+				return false;
+			}
+
+			if (_itemAsset.isValid)
+			{
+				return _itemAsset.GUID == item.guid;
+			}
+
+			// Hotkeys loaded from files saved before GUIDs were added only have the legacy ID.
+			return id != 0 && id == item.id;
+		}
+
+		public bool IsBoundTo(ItemAsset asset)
+		{
+			if (asset == null)
+			{
+				return false;
+			}
+
+			if (_itemAsset.isValid)
+			{
+				return _itemAsset.GUID == asset.GUID;
+			}
+
+			return id != 0 && id == asset.id;
+		}
 
 
 		public byte page;
@@ -85,7 +120,7 @@ namespace SDG.Unturned
 	{
 		public static readonly byte SAVEDATA_VERSION = SAVEDATA_VERSION_ADDED_GUIDS;
 
-		private static readonly byte SAVEDATA_VERSION_ADDED_GUIDS = 2;
+		private const byte SAVEDATA_VERSION_ADDED_GUIDS = 2;
 
 		private static readonly float DAMAGE_BARRICADE = 2;
 		private static readonly float DAMAGE_STRUCTURE = 2;
@@ -265,7 +300,7 @@ namespace SDG.Unturned
 			{
 				HotkeyInfo info = hotkeys[hotkeyIndex];
 
-				if (info.page == page && info.x == jar.x && info.y == jar.y && info.id == jar.item.id)
+				if (info.page == page && info.x == jar.x && info.y == jar.y && info.IsBoundTo(jar.item))
 				{
 					button = (byte) (hotkeyIndex + 2);
 					return true;
@@ -415,13 +450,13 @@ namespace SDG.Unturned
 				return;
 			}
 
-			ushort expectedItemId = 0;
+			ItemAsset expectedItemAsset = null;
 			if (!expectedAssetGuid.IsEmpty())
 			{
 				ItemAsset itemAsset = Assets.find<ItemAsset>(expectedAssetGuid);
 				if (itemAsset != null)
 				{
-					expectedItemId = itemAsset.id;
+					expectedItemAsset = itemAsset;
 				}
 				else
 				{
@@ -429,7 +464,7 @@ namespace SDG.Unturned
 				}
 			}
 
-			if (expectedItemId == 0)
+			if (expectedItemAsset == null)
 			{
 				page = byte.MaxValue;
 				x = byte.MaxValue;
@@ -437,7 +472,8 @@ namespace SDG.Unturned
 			}
 
 			HotkeyInfo hotkeyInfo = hotkeys[hotkeyIndex];
-			hotkeyInfo.id = expectedItemId;
+			hotkeyInfo.id = expectedItemAsset?.id ?? 0;
+			hotkeyInfo.itemAsset = expectedItemAsset?.ToReference() ?? AssetReference<ItemAsset>.invalid;
 			hotkeyInfo.page = page;
 			hotkeyInfo.x = x;
 			hotkeyInfo.y = y;
@@ -860,13 +896,13 @@ namespace SDG.Unturned
 				{
 					Characters.active.primaryItem = itemAsset?.id ?? 0;
 					Characters.active.primaryAsset = itemAsset;
-					Characters.active.primaryState = state;
+					Characters.active.primaryState = NetItemIdRegistry.ConvertToSavedataState(itemAsset, state);
 				}
 				else if (slot == 1)
 				{
 					Characters.active.secondaryItem = itemAsset?.id ?? 0;
 					Characters.active.secondaryAsset = itemAsset;
-					Characters.active.secondaryState = state;
+					Characters.active.secondaryState = NetItemIdRegistry.ConvertToSavedataState(itemAsset, state);
 				}
 			}
 
@@ -875,16 +911,16 @@ namespace SDG.Unturned
 				return;
 			}
 
-			if (this.itemAsset != null)
+			if (itemAsset != null)
 			{
 				int item = 0;
 				SkinAsset skinAsset = null;
 				MythicAsset mythicAsset = null;
-				bool isSharedSkin = this.itemAsset != null && this.itemAsset.sharedSkinLookupID != this.itemAsset.id;
-				ushort skinLookupId = isSharedSkin ? this.itemAsset.sharedSkinLookupID : this.itemAsset.id;
+				bool isSharedSkin = itemAsset != null && itemAsset.sharedSkinLookupID != itemAsset.id;
+				ushort skinLookupId = isSharedSkin ? itemAsset.sharedSkinLookupID : itemAsset.id;
 				if (channel.owner.skinItems != null && channel.owner.itemSkins != null && channel.owner.itemSkins.TryGetValue(skinLookupId, out item))
 				{
-					if (!isSharedSkin || this.itemAsset.SharedSkinShouldApplyVisuals)
+					if (!isSharedSkin || itemAsset.SharedSkinShouldApplyVisuals)
 					{
 						skinAsset = Provider.provider.economyService.GetInventorySkinAsset(item);
 					}
@@ -905,7 +941,7 @@ namespace SDG.Unturned
 					statTrackerCallback = getSlot1StatTrackerValue;
 				}
 
-				Transform model = ItemTool.InstantiateItem(100, state, false, this.itemAsset, skinAsset, /*shouldDestroyColliders*/ true, tempThirdMeshes[slot], out tempThirdMaterials[slot], statTrackerCallback);
+				Transform model = ItemTool.InstantiateItem(100, state, false, itemAsset, skinAsset, /*shouldDestroyColliders*/ true, tempThirdMeshes[slot], out tempThirdMaterials[slot], statTrackerCallback);
 
 				// Without rigidbody the vehicle physics get stuck driving straight...
 				// Keep this for mods that disable collider removal.
@@ -918,13 +954,13 @@ namespace SDG.Unturned
 
 				if (slot == 0)
 				{
-					if (this.itemAsset.type == EItemType.MELEE)
+					if (itemAsset.type == EItemType.MELEE)
 					{
 						model.transform.parent = thirdPrimaryMeleeSlot;
 					}
 					else
 					{
-						if (this.itemAsset.slot == ESlotType.PRIMARY)
+						if (itemAsset.slot == ESlotType.PRIMARY)
 						{
 							model.transform.parent = thirdPrimaryLargeGunSlot;
 						}
@@ -936,7 +972,7 @@ namespace SDG.Unturned
 				}
 				else if (slot == 1)
 				{
-					if (this.itemAsset.type == EItemType.MELEE)
+					if (itemAsset.type == EItemType.MELEE)
 					{
 						model.transform.parent = thirdSecondaryMeleeSlot;
 					}
@@ -976,19 +1012,19 @@ namespace SDG.Unturned
 				if (characterSlots != null)
 				{
 					// characterModel keeps colliders so it can be clicked in the inventory screen.
-					model = ItemTool.getItem(100, state, false, this.itemAsset, skinAsset, tempCharacterMeshes[slot], out tempCharacterMaterials[slot], statTrackerCallback);
+					model = ItemTool.getItem(100, state, false, itemAsset, skinAsset, tempCharacterMeshes[slot], out tempCharacterMaterials[slot], statTrackerCallback);
 					fixStatTrackerHookScale(model);
 					syncStatTrackTrackerVisibility(model);
 
 					if (slot == 0)
 					{
-						if (this.itemAsset.type == EItemType.MELEE)
+						if (itemAsset.type == EItemType.MELEE)
 						{
 							model.transform.parent = characterPrimaryMeleeSlot;
 						}
 						else
 						{
-							if (this.itemAsset.slot == ESlotType.PRIMARY)
+							if (itemAsset.slot == ESlotType.PRIMARY)
 							{
 								model.transform.parent = characterPrimaryLargeGunSlot;
 							}
@@ -1000,7 +1036,7 @@ namespace SDG.Unturned
 					}
 					else if (slot == 1)
 					{
-						if (this.itemAsset.type == EItemType.MELEE)
+						if (itemAsset.type == EItemType.MELEE)
 						{
 							model.transform.parent = characterSecondaryMeleeSlot;
 						}
@@ -1126,6 +1162,7 @@ namespace SDG.Unturned
 
 		private static readonly ClientInstanceMethod<byte, AssetReference<ItemAsset>, byte[]> SendSlotAsset = ClientInstanceMethod<byte, AssetReference<ItemAsset>, byte[]>.Get(typeof(PlayerEquipment), nameof(ReceiveSlotAsset));
 
+		[SteamCall(ESteamCallValidation.ONLY_FROM_SERVER)]
 		public void ReceiveSlotAsset(byte slot, AssetReference<ItemAsset> itemRef, byte[] state)
 		{
 			UpdateSlot(slot, itemRef.Find(), state);
@@ -1443,7 +1480,7 @@ namespace SDG.Unturned
 				_state = newState;
 
 				int item = 0;
-				SkinAsset useableSkin = null;
+				useableSkin = null;
 				MythicAsset mythicAsset = null;
 				bool isSharedSkin = itemAsset != null && itemAsset.sharedSkinLookupID != itemAsset.id;
 				ushort skinLookupId = isSharedSkin ? itemAsset.sharedSkinLookupID : itemAsset.id;
@@ -3079,7 +3116,7 @@ namespace SDG.Unturned
 					byte hotkeyIndex = (byte) (button - 2);
 					HotkeyInfo hotkeyInfo = hotkeys[hotkeyIndex];
 
-					if (hotkeyInfo.id != 0 || hotkeyInfo.itemAsset != null)
+					if (hotkeyInfo.IsBound)
 					{
 						equip(hotkeyInfo.page, hotkeyInfo.x, hotkeyInfo.y);
 					}
@@ -3107,7 +3144,10 @@ namespace SDG.Unturned
 				for (int hotkeyIndex = 0; hotkeyIndex < _hotkeys.Length; ++hotkeyIndex)
 				{
 					HotkeyInfo info = _hotkeys[hotkeyIndex];
-					if ((info.id != 0 || info.itemAsset != null) && info.page == equippedPage && info.x == equipped_x && info.y == equipped_y)
+					bool isBoundToEquippedItem = info.itemAsset.isValid
+						? info.itemAsset.isReferenceTo(itemAsset)
+						: info.id != 0 && info.id == itemAsset.id;
+					if (info.IsBoundTo(itemAsset) && info.page == equippedPage && info.x == equipped_x && info.y == equipped_y)
 					{
 						return hotkeyIndex + 2;
 					}
@@ -3494,7 +3534,7 @@ namespace SDG.Unturned
 			{
 				HotkeyInfo hotkeyInfo = hotkeys[hotkeyIndex];
 
-				if ((hotkeyInfo.id != 0 || hotkeyInfo.itemAsset != null) || (hotkeyInfo.page != 255 && hotkeyInfo.x != 255 && hotkeyInfo.y != 255))
+				if (hotkeyInfo.IsBound || (hotkeyInfo.page != 255 && hotkeyInfo.x != 255 && hotkeyInfo.y != 255))
 				{
 					hasHotkey = true;
 					break;

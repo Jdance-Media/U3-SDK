@@ -123,8 +123,8 @@ namespace SDG.Unturned
 
 			if (isDisplay)
 			{
-				block.write(displaySkinAsset.id);
-				block.write(displayMythicAsset.id);
+				block.write((ushort) (displaySkinAsset?.id ?? 0));
+				block.write((ushort) (displayMythicAsset?.id ?? 0));
 				block.write(string.IsNullOrEmpty(displayTags) ? string.Empty : displayTags);
 				block.write(string.IsNullOrEmpty(displayDynamicProps) ? string.Empty : displayDynamicProps);
 				block.write(rot_comp);
@@ -285,9 +285,9 @@ namespace SDG.Unturned
 			// Jdance 2026-11-30: Precautionary checks/lookup for the legacy IDs on the offchance that plugins
 			// set those fields directly. Asset fields take priority.
 
-			if (displaySkinAsset != null || displaySkin > 0)
+			if (displaySkinAsset != null)
 			{
-				SkinAsset skinAsset = displaySkinAsset ?? Assets.find(EAssetType.SKIN, displaySkin) as SkinAsset;
+				SkinAsset skinAsset = displaySkinAsset;
 
 				if (skinAsset == null)
 				{
@@ -296,20 +296,20 @@ namespace SDG.Unturned
 
 				displayModel = ItemTool.GetItem(displayItem.quality, displayItem.state, /*viewmodel*/ false, displayAsset, skinAsset, /*shouldDestroyColliders*/ true, null, out _, getDisplayStatTrackerValue);
 
-				if (displayMythicAsset != null || displayMythic > 0)
+				if (displayMythicAsset != null)
 				{
-					ItemTool.ApplyMythicalEffect(displayModel, displayMythicAsset ?? Assets.find(EAssetType.MYTHIC, displayMythic) as MythicAsset, EEffectType.THIRD);
+					ItemTool.ApplyMythicalEffect(displayModel, displayMythicAsset, EEffectType.THIRD);
 				}
 			}
 			else
 			{
 				displayModel = ItemTool.GetItem(displayItem.quality, displayItem.state, /*viewmodel*/ false, displayAsset, null, /*shouldDestroyColliders*/ true, null, out _, getDisplayStatTrackerValue);
 
-				if (displayMythicAsset != null || displayMythic > 0)
+				if (displayMythicAsset != null)
 				{
 					EEffectType effectType = displayAsset.type == EItemType.BACKPACK || displayAsset.type == EItemType.VEST
 						? EEffectType.BODY_COSMETIC : EEffectType.HEAD_COSMETIC;
-					ItemTool.ApplyMythicalEffect(displayModel, displayMythicAsset ?? Assets.find(EAssetType.MYTHIC, displayMythic) as MythicAsset, EEffectType.HEAD_COSMETIC);
+					ItemTool.ApplyMythicalEffect(displayModel, displayMythicAsset, EEffectType.HEAD_COSMETIC);
 				}
 			}
 

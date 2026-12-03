@@ -4,6 +4,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////
 using SDG.NetTransport;
 using Steamworks;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -12,6 +13,8 @@ using UnityEngine.Profiling;
 namespace SDG.Unturned
 {
 	public delegate void CraftingUpdated();
+
+	[Obsolete("Marked for removal. Use PlayerCraftingRequestHandlerV2 instead.")]
 	public delegate void PlayerCraftingRequestHandler(PlayerCrafting crafting, ref ushort itemID, ref byte blueprintIndex, ref bool shouldAllow);
 	public delegate void PlayerCraftingRequestHandlerV2(PlayerCrafting crafting, ref Blueprint blueprint, ref bool shouldAllow);
 
@@ -74,10 +77,10 @@ namespace SDG.Unturned
 		private static System.Comparison<PlayerInventorySearchResultV2> amountAscendingComparison = amountAscendingComparator.Compare;
 		private static System.Comparison<PlayerInventorySearchResultV2> amountDescendingComparison = amountDescendingComparator.Compare;
 
-		[System.Obsolete("Use the static onCraftBlueprintRequested for ease-of-use instead.")]
+		[System.Obsolete("Marked for removal. Use the static OnCraftBlueprintRequestedV2 for ease-of-use instead.")]
 		public PlayerCraftingRequestHandler onCraftingRequested;
 
-		[System.Obsolete("Please use V2 which takes a reference to the underlying blueprint")]
+		[System.Obsolete("Marked for removal. Please use V2 which takes a reference to the underlying blueprint")]
 		public static PlayerCraftingRequestHandler onCraftBlueprintRequested;
 
 		public static PlayerCraftingRequestHandlerV2 OnCraftBlueprintRequestedV2;
@@ -212,7 +215,7 @@ namespace SDG.Unturned
 					{
 						ItemAsset sightAsset = NetItemIdRegistry.GetAsset<ItemAsset>(new NetItemId(System.BitConverter.ToUInt16(jar.item.state, 0)));
 
-						if (sightAsset != null && ((sightAsset.id != ((ItemGunAsset) asset).sightID) || (sightAsset.GUID != ((ItemGunAsset) asset).GetDefaultSightGuid())))
+						if (sightAsset != null && sightAsset.GUID != ((ItemGunAsset) asset).SelectDefaultSight()?.GUID)
 						{
 							player.inventory.forceAddItem(new Item(sightAsset, false, jar.item.state[13]), true);
 
@@ -294,7 +297,7 @@ namespace SDG.Unturned
 			stripAttachments(page, jar);
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void askStripAttachments(CSteamID steamID, byte page, byte x, byte y)
 		{
 			ReceiveStripAttachments(page, x, y);
@@ -686,34 +689,30 @@ namespace SDG.Unturned
 				return;
 			}
 
-			ushort preEventAssetId = asset.id;
-			ushort postEventAssetId = preEventAssetId;
-
-			bool shouldAllow = true;
 #pragma warning disable 0618
-			if (onCraftBlueprintRequested != null)
-			{
-				onCraftBlueprintRequested(this, ref postEventAssetId, ref index, ref shouldAllow);
-			}
-			else
-			{
-				onCraftingRequested?.Invoke(this, ref postEventAssetId, ref index, ref shouldAllow);
-			}
+			PlayerCraftingRequestHandler legacyHandler = onCraftBlueprintRequested ?? onCraftingRequested;
 #pragma warning restore 0618
-
-			if (!shouldAllow)
+			if (legacyHandler != null)
 			{
-				context.LogWarning("Cancelled by plugin");
-				return;
-			}
+				ushort preEventAssetId = asset.id;
+				ushort postEventAssetId = preEventAssetId;
+				bool shouldAllow = true;
+				legacyHandler(this, ref postEventAssetId, ref index, ref shouldAllow);
 
-			if (postEventAssetId != preEventAssetId)
-			{
-				asset = Assets.find(EAssetType.ITEM, postEventAssetId);
-				if (asset == null)
+				if (!shouldAllow)
 				{
-					context.LogWarning($"Unable to use plugin replacement asset ID {postEventAssetId}");
+					context.LogWarning("Cancelled by plugin");
 					return;
+				}
+
+				if (postEventAssetId != preEventAssetId)
+				{
+					asset = Assets.find(EAssetType.ITEM, postEventAssetId);
+					if (asset == null)
+					{
+						context.LogWarning($"Unable to use plugin replacement asset ID {postEventAssetId}");
+						return;
+					}
 				}
 			}
 
@@ -999,7 +998,7 @@ namespace SDG.Unturned
 			return wasBlueprintExecuted;
 		}
 
-		[System.Obsolete("Please use SendRequestToCraft which takes a blueprint parameter")]
+		[System.Obsolete("Marked for removal. Please use SendRequestToCraft which takes a blueprint parameter.")]
 		public void sendCraft(ushort id, byte index, bool force)
 		{
 			ItemAsset asset = Assets.find(EAssetType.ITEM, id) as ItemAsset;

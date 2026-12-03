@@ -180,11 +180,26 @@ namespace SDG.Unturned
 					stream.Write(stateSpan.Slice(offset + 5, 2));
 
 					byte itemStateLength = state[offset + 7];
-					byte[] itemState = stateSpan.Slice(offset + 8, itemStateLength).ToArray();
+					byte[] itemState = NetItemIdRegistry.ConvertToSavedataState(itemAsset, stateSpan.Slice(offset + 8, itemStateLength).ToArray());
 					stream.WriteByte((byte) itemState.Length);
 					stream.Write(itemState, 0, itemState.Length);
 
 					offset += 8 + itemStateLength;
+				}
+
+				if (isDisplay && state.Length >= offset + 4)
+				{
+					ushort skinId = BinaryPrimitives.ReadUInt16LittleEndian(stateSpan.Slice(offset, 2));
+					Guid skinGuid = (Assets.find(EAssetType.SKIN, skinId) as SkinAsset)?.GUID ?? Guid.Empty;
+					skinGuid.TryWriteBytes(guidBytes);
+					stream.Write(guidBytes);
+
+					ushort mythicId = BinaryPrimitives.ReadUInt16LittleEndian(stateSpan.Slice(offset + 2, 2));
+					Guid mythicGuid = (Assets.find(EAssetType.MYTHIC, mythicId) as MythicAsset)?.GUID ?? Guid.Empty;
+					mythicGuid.TryWriteBytes(guidBytes);
+					stream.Write(guidBytes);
+
+					offset += 4;
 				}
 
 				// Rest of the data that offset by the variable size.
@@ -224,11 +239,24 @@ namespace SDG.Unturned
 					stream.Write(savedataSpan.Slice(offset + 19, 2));
 
 					byte itemSavedataStateLength = state[offset + 21];
-					byte[] itemSavedataState = savedataSpan.Slice(offset + 22, itemSavedataStateLength).ToArray();
+					byte[] itemSavedataState = NetItemIdRegistry.ConvertToLegacyState(itemAsset, savedataSpan.Slice(offset + 22, itemSavedataStateLength).ToArray());
 					stream.WriteByte((byte) itemSavedataState.Length);
 					stream.Write(itemSavedataState, 0, itemSavedataState.Length);
 
 					offset += 22 + itemSavedataStateLength;
+				}
+
+				if (isDisplay && state.Length >= offset + 32)
+				{
+					ushort skinId = Assets.find<SkinAsset>(new Guid(savedataSpan.Slice(offset, 16)))?.id ?? 0;
+					BinaryPrimitives.WriteUInt16LittleEndian(idBytes, skinId);
+					stream.Write(idBytes);
+
+					ushort mythicId = Assets.find<MythicAsset>(new Guid(savedataSpan.Slice(offset + 16, 16)))?.id ?? 0;
+					BinaryPrimitives.WriteUInt16LittleEndian(idBytes, mythicId);
+					stream.Write(idBytes);
+
+					offset += 32;
 				}
 
 				// This write lasts for however long the rest of the state is. If the asset later becomes a
@@ -237,6 +265,49 @@ namespace SDG.Unturned
 
 				return stream.ToArray();
 			}
+		}
+
+		public byte[] ConvertStateFromLegacyIds(byte[] state, bool hasItemRotation)
+		{
+			if (state == null || state.Length < 17)
+			{
+				return state;
+			}
+
+			byte[] dynamicState = (byte[]) state.Clone();
+			Span<byte> span = new Span<byte>(dynamicState);
+			int coordinatesLength = hasItemRotation ? 3 : 2;
+			byte count = state[16];
+			int offset = 17;
+			for (byte index = 0; index < count; index++)
+			{
+				int idOffset = offset + coordinatesLength;
+				int itemStateOffset = idOffset + 5;
+				if (itemStateOffset > state.Length)
+				{
+					return state;
+				}
+
+				byte itemStateLength = state[idOffset + 4];
+				if (itemStateOffset + itemStateLength > state.Length)
+				{
+					return state;
+				}
+
+				ushort legacyId = BinaryPrimitives.ReadUInt16LittleEndian(span.Slice(idOffset, 2));
+				ItemAsset itemAsset = Assets.find(EAssetType.ITEM, legacyId) as ItemAsset;
+				BinaryPrimitives.WriteUInt16LittleEndian(span.Slice(idOffset, 2), NetItemIdRegistry.GetId(itemAsset).DynamicId);
+
+				if (itemAsset is ItemGunAsset gunAsset && itemStateLength == 18)
+				{
+					byte[] gunState = gunAsset.ConvertStateFromLegacyIds(span.Slice(itemStateOffset, 18).ToArray());
+					gunState.CopyTo(span.Slice(itemStateOffset, 18));
+				}
+
+				offset = itemStateOffset + itemStateLength;
+			}
+
+			return dynamicState;
 		}
 	}
 }

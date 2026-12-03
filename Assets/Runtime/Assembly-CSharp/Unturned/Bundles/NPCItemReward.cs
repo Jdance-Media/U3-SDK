@@ -89,14 +89,14 @@ namespace SDG.Unturned
 					ItemGunAsset gunAsset = asset as ItemGunAsset;
 					if (gunAsset != null)
 					{
-						ushort sightId = sight > -1 ? MathfEx.ClampToUShort(sight) : gunAsset.sightID;
-						ushort tacticalId = tactical > -1 ? MathfEx.ClampToUShort(tactical) : gunAsset.tacticalID;
-						ushort gripId = grip > -1 ? MathfEx.ClampToUShort(grip) : gunAsset.gripID;
-						ushort barrelId = barrel > -1 ? MathfEx.ClampToUShort(barrel) : gunAsset.barrelID;
-						ushort magazineId = magazine > -1 ? MathfEx.ClampToUShort(magazine) : gunAsset.GetDefaultMagazineLegacyId();
+						ItemSightAsset sightAsset = sight > -1 ? Assets.find(EAssetType.ITEM, MathfEx.ClampToUShort(sight)) as ItemSightAsset : gunAsset.SelectDefaultSight();
+						ItemTacticalAsset tacticalAsset = tactical > -1 ? Assets.find(EAssetType.ITEM, MathfEx.ClampToUShort(tactical)) as ItemTacticalAsset : gunAsset.SelectDefaultTactical();
+						ItemGripAsset gripAsset = grip > -1 ? Assets.find(EAssetType.ITEM, MathfEx.ClampToUShort(grip)) as ItemGripAsset : gunAsset.SelectDefaultGrip();
+						ItemBarrelAsset barrelAsset = barrel > -1 ? Assets.find(EAssetType.ITEM, MathfEx.ClampToUShort(barrel)) as ItemBarrelAsset : gunAsset.SelectDefaultBarrel();
+						ItemMagazineAsset magazineAsset = magazine > -1 ? Assets.find(EAssetType.ITEM, MathfEx.ClampToUShort(magazine)) as ItemMagazineAsset : gunAsset.SelectDefaultMagazine();
 						byte spawnAmmo = ammo > -1 ? MathfEx.ClampToByte(ammo) : gunAsset.ammoMax;
-						byte[] state = gunAsset.getState(sightId, tacticalId, gripId, barrelId, magazineId, spawnAmmo);
-						item = new Item(asset.id, 1, 100, state);
+						byte[] state = gunAsset.GetState(sightAsset, tacticalAsset, gripAsset, barrelAsset, magazineAsset, spawnAmmo);
+						item = new Item(asset, 1, 100, state);
 					}
 					else
 					{

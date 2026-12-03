@@ -259,7 +259,8 @@ namespace SDG.Unturned
 		public Item(ushort newID, byte newAmount, byte newQuality, byte[] newState)
 		{
 			_id = newID;
-
+			ItemAsset asset = Assets.find(EAssetType.ITEM, id) as ItemAsset;
+			_guid = asset?.GUID ?? Guid.Empty;
 			amount = newAmount;
 			quality = newQuality;
 			state = newState != null ? newState : new byte[0]; // All code assumes state is not null.

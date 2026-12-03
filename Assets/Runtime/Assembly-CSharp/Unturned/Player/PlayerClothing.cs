@@ -5,6 +5,7 @@
 using SDG.NetPak;
 using SDG.NetTransport;
 using Steamworks;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Profiling;
@@ -18,7 +19,38 @@ namespace SDG.Unturned
 	public delegate void VestUpdated(ushort newVest, byte newVestQuality, byte[] newVestState);
 	public delegate void MaskUpdated(ushort newMask, byte newMaskQuality, byte[] newMaskState);
 	public delegate void GlassesUpdated(ushort newGlasses, byte newGlassesQuality, byte[] newGlassesState);
+
+	public delegate void ClothingUpdated(ref ClothingUpdatedParameters p);
+
+	public struct ClothingUpdatedParameters
+	{
+		public readonly EClothingType clothingType;
+		public readonly ItemClothingAsset clothingAsset;
+		public readonly byte clothingQuality;
+
+		[Obsolete("Marked for removal. Plugins should avoid using states.")]
+		public readonly byte[] clothingState;
+
+		public ClothingUpdatedParameters(EClothingType clothingType, ItemClothingAsset clothingAsset, byte clothingQuality, byte[] clothingState)
+		{
+			this.clothingType = clothingType;
+			this.clothingAsset = clothingAsset;
+			this.clothingQuality = clothingQuality;
+			this.clothingState = clothingState;
+		}
+	}
 	public delegate void VisualToggleChanged(PlayerClothing sender);
+
+	public enum EClothingType
+	{
+		SHIRT,
+		PANTS,
+		HAT,
+		BACKPACK,
+		VEST,
+		MASK,
+		GLASSES
+	}
 
 	[NetEnum]
 	public enum EVisualToggleType
@@ -32,13 +64,23 @@ namespace SDG.Unturned
 	{
 		public static readonly byte SAVEDATA_VERSION = 7;
 
+
+		[Obsolete("Marked for removal. Use OnClothingUpdated or global version.")]
 		public ShirtUpdated onShirtUpdated;
+		[Obsolete("Marked for removal. Use OnClothingUpdated or global version.")]
 		public PantsUpdated onPantsUpdated;
+		[Obsolete("Marked for removal. Use OnClothingUpdated or global version.")]
 		public HatUpdated onHatUpdated;
+		[Obsolete("Marked for removal. Use OnClothingUpdated or global version.")]
 		public BackpackUpdated onBackpackUpdated;
+		[Obsolete("Marked for removal. Use OnClothingUpdated or global version.")]
 		public VestUpdated onVestUpdated;
+		[Obsolete("Marked for removal. Use OnClothingUpdated or global version.")]
 		public MaskUpdated onMaskUpdated;
+		[Obsolete("Marked for removal. Use OnClothingUpdated or global version.")]
 		public GlassesUpdated onGlassesUpdated;
+
+		public event ClothingUpdated OnClothingUpdated;
 
 		/// <summary>
 		/// Called when the player clicks the cosmetic, visual or skin toggle buttons.
@@ -144,18 +186,25 @@ namespace SDG.Unturned
 
 		public int visualGlasses => thirdClothes.visualGlasses;
 
+		[Obsolete("Marked for removal. Do not use legacy IDs for resolving assets.")]
 		public ushort shirt => thirdClothes.shirt;
 
+		[Obsolete("Marked for removal. Do not use legacy IDs for resolving assets.")]
 		public ushort pants => thirdClothes.pants;
 
+		[Obsolete("Marked for removal. Do not use legacy IDs for resolving assets.")]
 		public ushort hat => thirdClothes.hat;
 
+		[Obsolete("Marked for removal. Do not use legacy IDs for resolving assets.")]
 		public ushort backpack => thirdClothes.backpack;
 
+		[Obsolete("Marked for removal. Do not use legacy IDs for resolving assets.")]
 		public ushort vest => thirdClothes.vest;
 
+		[Obsolete("Marked for removal. Do not use legacy IDs for resolving assets.")]
 		public ushort mask => thirdClothes.mask;
 
+		[Obsolete("Marked for removal. Do not use legacy IDs for resolving assets.")]
 		public ushort glasses => thirdClothes.glasses;
 
 		public byte face => thirdClothes.face;
@@ -180,7 +229,8 @@ namespace SDG.Unturned
 		public void ReceiveShirtQuality(byte quality)
 		{
 			shirtQuality = quality;
-
+			ClothingUpdatedParameters p = new ClothingUpdatedParameters(EClothingType.SHIRT, shirtAsset, shirtQuality, shirtState);
+			OnClothingUpdated?.Invoke(ref p);
 			onShirtUpdated?.Invoke(shirt, shirtQuality, shirtState);
 		}
 
@@ -200,8 +250,10 @@ namespace SDG.Unturned
 		public void ReceivePantsQuality(byte quality)
 		{
 			pantsQuality = quality;
-
+			ClothingUpdatedParameters p = new ClothingUpdatedParameters(EClothingType.PANTS, pantsAsset, pantsQuality, pantsState);
+			OnClothingUpdated?.Invoke(ref p);
 			onPantsUpdated?.Invoke(pants, pantsQuality, pantsState);
+
 		}
 
 		public void sendUpdatePantsQuality()
@@ -220,8 +272,10 @@ namespace SDG.Unturned
 		public void ReceiveHatQuality(byte quality)
 		{
 			hatQuality = quality;
-
+			ClothingUpdatedParameters p = new ClothingUpdatedParameters(EClothingType.HAT, hatAsset, hatQuality, hatState);
+			OnClothingUpdated?.Invoke(ref p);
 			onHatUpdated?.Invoke(hat, hatQuality, hatState);
+
 		}
 
 		public void sendUpdateHatQuality()
@@ -240,8 +294,10 @@ namespace SDG.Unturned
 		public void ReceiveBackpackQuality(byte quality)
 		{
 			backpackQuality = quality;
-
+			ClothingUpdatedParameters p = new ClothingUpdatedParameters(EClothingType.BACKPACK, backpackAsset, backpackQuality, backpackState);
+			OnClothingUpdated?.Invoke(ref p);
 			onBackpackUpdated?.Invoke(backpack, backpackQuality, backpackState);
+
 		}
 
 		public void sendUpdateBackpackQuality()
@@ -260,8 +316,10 @@ namespace SDG.Unturned
 		public void ReceiveVestQuality(byte quality)
 		{
 			vestQuality = quality;
-
+			ClothingUpdatedParameters p = new ClothingUpdatedParameters(EClothingType.VEST, vestAsset, vestQuality, vestState);
+			OnClothingUpdated?.Invoke(ref p);
 			onVestUpdated?.Invoke(vest, vestQuality, vestState);
+
 		}
 
 		public void sendUpdateVestQuality()
@@ -280,8 +338,10 @@ namespace SDG.Unturned
 		public void ReceiveMaskQuality(byte quality)
 		{
 			maskQuality = quality;
-
+			ClothingUpdatedParameters p = new ClothingUpdatedParameters(EClothingType.MASK, maskAsset, maskQuality, maskState);
+			OnClothingUpdated?.Invoke(ref p);
 			onMaskUpdated?.Invoke(mask, maskQuality, maskState);
+
 		}
 
 		public void sendUpdateMaskQuality()
@@ -291,7 +351,10 @@ namespace SDG.Unturned
 
 		public void updateMaskQuality()
 		{
+			ClothingUpdatedParameters p = new ClothingUpdatedParameters(EClothingType.MASK, maskAsset, maskQuality, maskState);
+			OnClothingUpdated?.Invoke(ref p);
 			onMaskUpdated?.Invoke(mask, maskQuality, maskState);
+
 		}
 
 		[System.Obsolete]
@@ -305,8 +368,10 @@ namespace SDG.Unturned
 		public void ReceiveGlassesQuality(byte quality)
 		{
 			glassesQuality = quality;
-
+			ClothingUpdatedParameters p = new ClothingUpdatedParameters(EClothingType.GLASSES, glassesAsset, glassesQuality, glassesState);
+			OnClothingUpdated?.Invoke(ref p);
 			onGlassesUpdated?.Invoke(glasses, glassesQuality, glassesState);
+
 		}
 
 		public void sendUpdateGlassesQuality()
@@ -346,12 +411,14 @@ namespace SDG.Unturned
 				characterClothes.shirtGuid = id;
 				characterClothes.apply();
 
-				Characters.active.shirt = shirt;
+				Characters.active.shirtRef = new AssetReference<ItemShirtAsset>(id);
 			}
 
 			UpdateStatModifiers();
-
+			ClothingUpdatedParameters p = new ClothingUpdatedParameters(EClothingType.SHIRT, shirtAsset, shirtQuality, shirtState);
+			OnClothingUpdated?.Invoke(ref p);
 			onShirtUpdated?.Invoke(shirt, quality, state);
+
 
 			OnShirtChanged_Global?.Invoke(this);
 
@@ -395,7 +462,7 @@ namespace SDG.Unturned
 					return;
 				}
 
-				askWearShirt(0, 0, new byte[0], true);
+				askWearShirt(null, 0, new byte[0], true);
 			}
 			else
 			{
@@ -413,11 +480,12 @@ namespace SDG.Unturned
 				{
 					player.inventory.removeItem(page, index);
 
-					askWearShirt(jar.item.id, jar.item.quality, jar.item.state, true);
+					askWearShirt(jar.item.GetAsset<ItemShirtAsset>(), jar.item.quality, jar.item.state, true);
 				}
 			}
 		}
 
+		[Obsolete("Marked for removal.")]
 		public void askWearShirt(ushort id, byte quality, byte[] state, bool playEffect)
 		{
 			ItemShirtAsset asset = Assets.find(EAssetType.ITEM, id) as ItemShirtAsset;
@@ -426,15 +494,15 @@ namespace SDG.Unturned
 
 		public void askWearShirt(ItemShirtAsset asset, byte quality, byte[] state, bool playEffect)
 		{
-			ushort currentID = shirt;
+			ItemAsset currentAsset = shirtAsset;
 			byte currentQuality = shirtQuality;
 			byte[] currentState = shirtState;
 
 			SendWearShirt.InvokeAndLoopback(GetNetId(), ENetReliability.Reliable, Provider.GatherRemoteClientConnections(), asset?.GUID ?? System.Guid.Empty, quality, state, playEffect);
 
-			if (currentID != 0)
+			if (currentAsset != null)
 			{
-				player.inventory.forceAddItem(new Item(currentID, 1, currentQuality, currentState), false);
+				player.inventory.forceAddItem(new Item(currentAsset, 1, currentQuality, currentState), false);
 			}
 		}
 
@@ -475,12 +543,14 @@ namespace SDG.Unturned
 				characterClothes.pantsGuid = id;
 				characterClothes.apply();
 
-				Characters.active.pants = pants;
+				Characters.active.pantsRef = new AssetReference<ItemPantsAsset>(id);
 			}
 
 			UpdateStatModifiers();
-
+			ClothingUpdatedParameters p = new ClothingUpdatedParameters(EClothingType.PANTS, pantsAsset, pantsQuality, pantsState);
+			OnClothingUpdated?.Invoke(ref p);
 			onPantsUpdated?.Invoke(pants, quality, state);
+
 
 			OnPantsChanged_Global?.Invoke(this);
 
@@ -524,7 +594,7 @@ namespace SDG.Unturned
 					return;
 				}
 
-				askWearPants(0, 0, new byte[0], true);
+				askWearPants(null, 0, new byte[0], true);
 			}
 			else
 			{
@@ -542,11 +612,12 @@ namespace SDG.Unturned
 				{
 					player.inventory.removeItem(page, index);
 
-					askWearPants(jar.item.id, jar.item.quality, jar.item.state, true);
+					askWearPants(jar.item.GetAsset<ItemPantsAsset>(), jar.item.quality, jar.item.state, true);
 				}
 			}
 		}
 
+		[Obsolete("Marked for removal.")]
 		public void askWearPants(ushort id, byte quality, byte[] state, bool playEffect)
 		{
 			ItemPantsAsset asset = Assets.find(EAssetType.ITEM, id) as ItemPantsAsset;
@@ -555,15 +626,15 @@ namespace SDG.Unturned
 
 		public void askWearPants(ItemPantsAsset asset, byte quality, byte[] state, bool playEffect)
 		{
-			ushort currentID = pants;
+			ItemPantsAsset currentAsset = pantsAsset;
 			byte currentQuality = pantsQuality;
 			byte[] currentState = pantsState;
 
 			SendWearPants.InvokeAndLoopback(GetNetId(), ENetReliability.Reliable, Provider.GatherRemoteClientConnections(), asset?.GUID ?? System.Guid.Empty, quality, state, playEffect);
 
-			if (currentID != 0)
+			if (currentAsset != null)
 			{
-				player.inventory.forceAddItem(new Item(currentID, 1, currentQuality, currentState), false);
+				player.inventory.forceAddItem(new Item(currentAsset, 1, currentQuality, currentState), false);
 			}
 		}
 
@@ -604,12 +675,14 @@ namespace SDG.Unturned
 				characterClothes.hatGuid = id;
 				characterClothes.apply();
 
-				Characters.active.hat = hat;
+				Characters.active.hatRef = new AssetReference<ItemHatAsset>(id);
 			}
 
 			UpdateStatModifiers();
-
+			ClothingUpdatedParameters p = new ClothingUpdatedParameters(EClothingType.HAT, hatAsset, hatQuality, hatState);
+			OnClothingUpdated?.Invoke(ref p);
 			onHatUpdated?.Invoke(hat, quality, state);
+
 
 			OnHatChanged_Global?.Invoke(this);
 
@@ -643,7 +716,7 @@ namespace SDG.Unturned
 					return;
 				}
 
-				askWearHat(0, 0, new byte[0], true);
+				askWearHat(null, 0, new byte[0], true);
 			}
 			else
 			{
@@ -661,11 +734,12 @@ namespace SDG.Unturned
 				{
 					player.inventory.removeItem(page, index);
 
-					askWearHat(jar.item.id, jar.item.quality, jar.item.state, true);
+					askWearHat(jar.item.GetAsset<ItemHatAsset>(), jar.item.quality, jar.item.state, true);
 				}
 			}
 		}
 
+		[Obsolete("Marked for removal.")]
 		public void askWearHat(ushort id, byte quality, byte[] state, bool playEffect)
 		{
 			ItemHatAsset asset = Assets.find(EAssetType.ITEM, id) as ItemHatAsset;
@@ -674,15 +748,15 @@ namespace SDG.Unturned
 
 		public void askWearHat(ItemHatAsset asset, byte quality, byte[] state, bool playEffect)
 		{
-			ushort currentID = hat;
+			ItemHatAsset currentAsset = hatAsset;
 			byte currentQuality = hatQuality;
 			byte[] currentState = hatState;
 
 			SendWearHat.InvokeAndLoopback(GetNetId(), ENetReliability.Reliable, Provider.GatherRemoteClientConnections(), asset?.GUID ?? System.Guid.Empty, quality, state, playEffect);
 
-			if (currentID != 0)
+			if (currentAsset != null)
 			{
-				player.inventory.forceAddItem(new Item(currentID, 1, currentQuality, currentState), false);
+				player.inventory.forceAddItem(new Item(currentAsset, 1, currentQuality, currentState), false);
 			}
 		}
 
@@ -730,12 +804,14 @@ namespace SDG.Unturned
 				characterClothes.backpackGuid = id;
 				characterClothes.apply();
 
-				Characters.active.backpack = backpack;
+				Characters.active.backpackRef = new AssetReference<ItemBackpackAsset>(id);
 			}
 
 			UpdateStatModifiers();
-
+			ClothingUpdatedParameters p = new ClothingUpdatedParameters(EClothingType.BACKPACK, backpackAsset, backpackQuality, backpackState);
+			OnClothingUpdated?.Invoke(ref p);
 			onBackpackUpdated?.Invoke(backpack, quality, state);
+
 
 			OnBackpackChanged_Global?.Invoke(this);
 
@@ -779,7 +855,7 @@ namespace SDG.Unturned
 					return;
 				}
 
-				askWearBackpack(0, 0, new byte[0], true);
+				askWearBackpack(null, 0, new byte[0], true);
 			}
 			else
 			{
@@ -797,11 +873,12 @@ namespace SDG.Unturned
 				{
 					player.inventory.removeItem(page, index);
 
-					askWearBackpack(jar.item.id, jar.item.quality, jar.item.state, true);
+					askWearBackpack(jar.item.GetAsset<ItemBackpackAsset>(), jar.item.quality, jar.item.state, true);
 				}
 			}
 		}
 
+		[Obsolete("Marked for removal.")]
 		public void askWearBackpack(ushort id, byte quality, byte[] state, bool playEffect)
 		{
 			ItemBackpackAsset asset = Assets.find(EAssetType.ITEM, id) as ItemBackpackAsset;
@@ -810,15 +887,15 @@ namespace SDG.Unturned
 
 		public void askWearBackpack(ItemBackpackAsset asset, byte quality, byte[] state, bool playEffect)
 		{
-			ushort currentID = backpack;
+			ItemBackpackAsset currentAsset = backpackAsset;
 			byte currentQuality = backpackQuality;
 			byte[] currentState = backpackState;
 
 			SendWearBackpack.InvokeAndLoopback(GetNetId(), ENetReliability.Reliable, Provider.GatherRemoteClientConnections(), asset?.GUID ?? System.Guid.Empty, quality, state, playEffect);
 
-			if (currentID != 0)
+			if (currentAsset != null)
 			{
-				player.inventory.forceAddItem(new Item(currentID, 1, currentQuality, currentState), false);
+				player.inventory.forceAddItem(new Item(currentAsset, 1, currentQuality, currentState), false);
 			}
 		}
 
@@ -968,12 +1045,14 @@ namespace SDG.Unturned
 				characterClothes.vestGuid = id;
 				characterClothes.apply();
 
-				Characters.active.vest = vest;
+				Characters.active.vestRef = new AssetReference<ItemVestAsset>(id);
 			}
 
 			UpdateStatModifiers();
-
+			ClothingUpdatedParameters p = new ClothingUpdatedParameters(EClothingType.VEST, vestAsset, vestQuality, vestState);
+			OnClothingUpdated?.Invoke(ref p);
 			onVestUpdated?.Invoke(vest, quality, state);
+
 
 			OnVestChanged_Global?.Invoke(this);
 
@@ -1017,7 +1096,7 @@ namespace SDG.Unturned
 					return;
 				}
 
-				askWearVest(0, 0, new byte[0], true);
+				askWearVest(null, 0, new byte[0], true);
 			}
 			else
 			{
@@ -1035,11 +1114,12 @@ namespace SDG.Unturned
 				{
 					player.inventory.removeItem(page, index);
 
-					askWearVest(jar.item.id, jar.item.quality, jar.item.state, true);
+					askWearVest(jar.item.GetAsset<ItemVestAsset>(), jar.item.quality, jar.item.state, true);
 				}
 			}
 		}
 
+		[Obsolete("Marked for removal.")]
 		public void askWearVest(ushort id, byte quality, byte[] state, bool playEffect)
 		{
 			ItemVestAsset asset = Assets.find(EAssetType.ITEM, id) as ItemVestAsset;
@@ -1048,15 +1128,15 @@ namespace SDG.Unturned
 
 		public void askWearVest(ItemVestAsset asset, byte quality, byte[] state, bool playEffect)
 		{
-			ushort currentID = vest;
+			ItemVestAsset currentAsset = vestAsset;
 			byte currentQuality = vestQuality;
 			byte[] currentState = vestState;
 
 			SendWearVest.InvokeAndLoopback(GetNetId(), ENetReliability.Reliable, Provider.GatherRemoteClientConnections(), asset?.GUID ?? System.Guid.Empty, quality, state, playEffect);
 
-			if (currentID != 0)
+			if (currentAsset != null)
 			{
-				player.inventory.forceAddItem(new Item(currentID, 1, currentQuality, currentState), false);
+				player.inventory.forceAddItem(new Item(currentAsset, 1, currentQuality, currentState), false);
 			}
 		}
 
@@ -1097,12 +1177,14 @@ namespace SDG.Unturned
 				characterClothes.maskGuid = id;
 				characterClothes.apply();
 
-				Characters.active.mask = mask;
+				Characters.active.maskRef = new AssetReference<ItemMaskAsset>(id);
 			}
 
 			UpdateStatModifiers();
-
+			ClothingUpdatedParameters p = new ClothingUpdatedParameters(EClothingType.MASK, maskAsset, maskQuality, maskState);
+			OnClothingUpdated?.Invoke(ref p);
 			onMaskUpdated?.Invoke(mask, quality, state);
+
 
 			OnMaskChanged_Global?.Invoke(this);
 
@@ -1136,7 +1218,7 @@ namespace SDG.Unturned
 					return;
 				}
 
-				askWearMask(0, 0, new byte[0], true);
+				askWearMask(null, 0, new byte[0], true);
 			}
 			else
 			{
@@ -1154,11 +1236,12 @@ namespace SDG.Unturned
 				{
 					player.inventory.removeItem(page, index);
 
-					askWearMask(jar.item.id, jar.item.quality, jar.item.state, true);
+					askWearMask(jar.item.GetAsset<ItemMaskAsset>(), jar.item.quality, jar.item.state, true);
 				}
 			}
 		}
 
+		[Obsolete("Marked for removal.")]
 		public void askWearMask(ushort id, byte quality, byte[] state, bool playEffect)
 		{
 			ItemMaskAsset asset = Assets.find(EAssetType.ITEM, id) as ItemMaskAsset;
@@ -1167,15 +1250,15 @@ namespace SDG.Unturned
 
 		public void askWearMask(ItemMaskAsset asset, byte quality, byte[] state, bool playEffect)
 		{
-			ushort currentID = mask;
+			ItemMaskAsset currentAsset = maskAsset;
 			byte currentQuality = maskQuality;
 			byte[] currentState = maskState;
 
 			SendWearMask.InvokeAndLoopback(GetNetId(), ENetReliability.Reliable, Provider.GatherRemoteClientConnections(), asset?.GUID ?? System.Guid.Empty, quality, state, playEffect);
 
-			if (currentID != 0)
+			if (currentAsset != null)
 			{
-				player.inventory.forceAddItem(new Item(currentID, 1, currentQuality, currentState), false);
+				player.inventory.forceAddItem(new Item(currentAsset, 1, currentQuality, currentState), false);
 			}
 		}
 
@@ -1216,10 +1299,12 @@ namespace SDG.Unturned
 				characterClothes.glassesGuid = id;
 				characterClothes.apply();
 
-				Characters.active.glasses = glasses;
+				Characters.active.glassesRef = new AssetReference<ItemGlassesAsset>(id);
 			}
-
+			ClothingUpdatedParameters p = new ClothingUpdatedParameters(EClothingType.GLASSES, glassesAsset, glassesQuality, glassesState);
+			OnClothingUpdated?.Invoke(ref p);
 			onGlassesUpdated?.Invoke(glasses, quality, state);
+
 
 			UpdateStatModifiers();
 
@@ -1255,7 +1340,7 @@ namespace SDG.Unturned
 					return;
 				}
 
-				askWearGlasses(0, 0, new byte[0], true);
+				askWearGlasses(null, 0, new byte[0], true);
 			}
 			else
 			{
@@ -1273,11 +1358,12 @@ namespace SDG.Unturned
 				{
 					player.inventory.removeItem(page, index);
 
-					askWearGlasses(jar.item.id, jar.item.quality, jar.item.state, true);
+					askWearGlasses(jar.item.GetAsset<ItemGlassesAsset>(), jar.item.quality, jar.item.state, true);
 				}
 			}
 		}
 
+		[Obsolete("Marked for removal.")]
 		public void askWearGlasses(ushort id, byte quality, byte[] state, bool playEffect)
 		{
 			ItemGlassesAsset asset = Assets.find(EAssetType.ITEM, id) as ItemGlassesAsset;
@@ -1286,15 +1372,15 @@ namespace SDG.Unturned
 
 		public void askWearGlasses(ItemGlassesAsset asset, byte quality, byte[] state, bool playEffect)
 		{
-			ushort currentID = glasses;
+			ItemGlassesAsset currentAsset = glassesAsset;
 			byte currentQuality = glassesQuality;
 			byte[] currentState = glassesState;
 
 			SendWearGlasses.InvokeAndLoopback(GetNetId(), ENetReliability.Reliable, Provider.GatherRemoteClientConnections(), asset?.GUID ?? System.Guid.Empty, quality, state, playEffect);
 
-			if (currentID != 0)
+			if (currentAsset != null)
 			{
-				player.inventory.forceAddItem(new Item(currentID, 1, currentQuality, currentState), false);
+				player.inventory.forceAddItem(new Item(currentAsset, 1, currentQuality, currentState), false);
 			}
 		}
 
@@ -1309,7 +1395,7 @@ namespace SDG.Unturned
 			SendSwapGlassesRequest.Invoke(GetNetId(), ENetReliability.Unreliable, page, x, y);
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void tellClothing(CSteamID steamID, ushort newShirt, byte newShirtQuality, byte[] newShirtState, ushort newPants, byte newPantsQuality, byte[] newPantsState, ushort newHat, byte newHatQuality, byte[] newHatState, ushort newBackpack, byte newBackpackQuality, byte[] newBackpackState, ushort newVest, byte newVestQuality, byte[] newVestState, ushort newMask, byte newMaskQuality, byte[] newMaskState, ushort newGlasses, byte newGlassesQuality, byte[] newGlassesState, bool newVisual, bool newSkinned, bool newMythic)
 		{ }
 
@@ -1452,13 +1538,13 @@ namespace SDG.Unturned
 
 				characterClothes.apply();
 
-				Characters.active.shirt = shirt;
-				Characters.active.pants = pants;
-				Characters.active.hat = hat;
-				Characters.active.backpack = backpack;
-				Characters.active.vest = vest;
-				Characters.active.mask = mask;
-				Characters.active.glasses = glasses;
+				Characters.active.shirtRef = new AssetReference<ItemShirtAsset>(newShirt);
+				Characters.active.pantsRef = new AssetReference<ItemPantsAsset>(newPants);
+				Characters.active.hatRef = new AssetReference<ItemHatAsset>(newHat);
+				Characters.active.backpackRef = new AssetReference<ItemBackpackAsset>(newBackpack);
+				Characters.active.vestRef = new AssetReference<ItemVestAsset>(newVest);
+				Characters.active.maskRef = new AssetReference<ItemMaskAsset>(newMask);
+				Characters.active.glassesRef = new AssetReference<ItemGlassesAsset>(newGlasses);
 				Characters.hasPlayed = true;
 				Profiler.EndSample();
 			}
@@ -1470,25 +1556,46 @@ namespace SDG.Unturned
 			UpdateStatModifiers();
 
 			Profiler.BeginSample("Invoke Events");
-			onShirtUpdated?.Invoke(shirt, newShirtQuality, newShirtState);
+			ClothingUpdatedParameters pShirt = new ClothingUpdatedParameters(EClothingType.SHIRT, shirtAsset, newShirtQuality, newShirtState);
+			OnClothingUpdated?.Invoke(ref pShirt);
+			onShirtUpdated?.Invoke(shirtAsset?.id ?? 0, newShirtQuality, newShirtState);
+
 			OnShirtChanged_Global?.Invoke(this);
 
-			onPantsUpdated?.Invoke(pants, newPantsQuality, newPantsState);
+			ClothingUpdatedParameters pPants = new ClothingUpdatedParameters(EClothingType.PANTS, pantsAsset, newPantsQuality, newPantsState);
+			OnClothingUpdated?.Invoke(ref pPants);
+			onPantsUpdated?.Invoke(pantsAsset?.id ?? 0, newPantsQuality, newPantsState);
+
 			OnPantsChanged_Global?.Invoke(this);
 
-			onHatUpdated?.Invoke(hat, newHatQuality, newHatState);
+			ClothingUpdatedParameters pHat = new ClothingUpdatedParameters(EClothingType.HAT, hatAsset, newHatQuality, newHatState);
+			OnClothingUpdated?.Invoke(ref pHat);
+			onHatUpdated?.Invoke(hatAsset?.id ?? 0, newHatQuality, newHatState);
+
 			OnHatChanged_Global?.Invoke(this);
 
-			onBackpackUpdated?.Invoke(backpack, newBackpackQuality, newBackpackState);
+			ClothingUpdatedParameters pBackpack = new ClothingUpdatedParameters(EClothingType.BACKPACK, backpackAsset, newBackpackQuality, newBackpackState);
+			OnClothingUpdated?.Invoke(ref pBackpack);
+			onBackpackUpdated?.Invoke(backpackAsset?.id ?? 0, newBackpackQuality, newBackpackState);
+
 			OnBackpackChanged_Global?.Invoke(this);
 
-			onVestUpdated?.Invoke(vest, newVestQuality, newVestState);
+			ClothingUpdatedParameters pVest = new ClothingUpdatedParameters(EClothingType.VEST, vestAsset, newVestQuality, newVestState);
+			OnClothingUpdated?.Invoke(ref pVest);
+			onVestUpdated?.Invoke(vestAsset?.id ?? 0, newVestQuality, newVestState);
+
 			OnVestChanged_Global?.Invoke(this);
 
-			onMaskUpdated?.Invoke(mask, newMaskQuality, newMaskState);
+			ClothingUpdatedParameters pMask = new ClothingUpdatedParameters(EClothingType.MASK, maskAsset, newMaskQuality, newMaskState);
+			OnClothingUpdated?.Invoke(ref pMask);
+			onMaskUpdated?.Invoke(maskAsset?.id ?? 0, newMaskQuality, newMaskState);
+
 			OnMaskChanged_Global?.Invoke(this);
 
-			onGlassesUpdated?.Invoke(glasses, newGlassesQuality, newGlassesState);
+			ClothingUpdatedParameters pGlasses = new ClothingUpdatedParameters(EClothingType.GLASSES, glassesAsset, newGlassesQuality, newGlassesState);
+			OnClothingUpdated?.Invoke(ref pGlasses);
+			onGlassesUpdated?.Invoke(glassesAsset?.id ?? 0, newGlassesQuality, newGlassesState);
+
 			OnGlassesChanged_Global?.Invoke(this);
 
 			Profiler.EndSample();
@@ -1546,7 +1653,7 @@ namespace SDG.Unturned
 			});
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void askClothing(CSteamID steamID)
 		{ }
 
@@ -1677,37 +1784,37 @@ namespace SDG.Unturned
 					{
 						if (shirtAsset != null && shirtAsset.shouldDropOnDeath)
 						{
-							ItemManager.dropItem(new Item(shirt, 1, shirtQuality, shirtState), transform.position, false, true, true);
+							ItemManager.dropItem(new Item(shirtAsset, 1, shirtQuality, shirtState), transform.position, false, true, true);
 						}
 
 						if (pantsAsset != null && pantsAsset.shouldDropOnDeath)
 						{
-							ItemManager.dropItem(new Item(pants, 1, pantsQuality, pantsState), transform.position, false, true, true);
+							ItemManager.dropItem(new Item(pantsAsset, 1, pantsQuality, pantsState), transform.position, false, true, true);
 						}
 
 						if (hatAsset != null && hatAsset.shouldDropOnDeath)
 						{
-							ItemManager.dropItem(new Item(hat, 1, hatQuality, hatState), transform.position, false, true, true);
+							ItemManager.dropItem(new Item(hatAsset, 1, hatQuality, hatState), transform.position, false, true, true);
 						}
 
 						if (backpackAsset != null && backpackAsset.shouldDropOnDeath)
 						{
-							ItemManager.dropItem(new Item(backpack, 1, backpackQuality, backpackState), transform.position, false, true, true);
+							ItemManager.dropItem(new Item(backpackAsset, 1, backpackQuality, backpackState), transform.position, false, true, true);
 						}
 
 						if (vestAsset != null && vestAsset.shouldDropOnDeath)
 						{
-							ItemManager.dropItem(new Item(vest, 1, vestQuality, vestState), transform.position, false, true, true);
+							ItemManager.dropItem(new Item(vestAsset, 1, vestQuality, vestState), transform.position, false, true, true);
 						}
 
 						if (maskAsset != null && maskAsset.shouldDropOnDeath)
 						{
-							ItemManager.dropItem(new Item(mask, 1, maskQuality, maskState), transform.position, false, true, true);
+							ItemManager.dropItem(new Item(maskAsset, 1, maskQuality, maskState), transform.position, false, true, true);
 						}
 
 						if (glassesAsset != null && glassesAsset.shouldDropOnDeath)
 						{
-							ItemManager.dropItem(new Item(glasses, 1, glassesQuality, glassesState), transform.position, false, true, true);
+							ItemManager.dropItem(new Item(glassesAsset, 1, glassesQuality, glassesState), transform.position, false, true, true);
 						}
 
 						thirdClothes.shirtAsset = null;

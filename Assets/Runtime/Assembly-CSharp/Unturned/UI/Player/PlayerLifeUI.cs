@@ -459,12 +459,12 @@ namespace SDG.Unturned
 				HotkeyInfo hotkeyInfo = Player.LocalPlayer.equipment.hotkeys[hotkeyIndex];
 				ItemJar jar = null;
 
-				if (hotkeyInfo.id != 0)
+				if (hotkeyInfo.IsBound)
 				{
 					byte index = Player.LocalPlayer.inventory.getIndex(hotkeyInfo.page, hotkeyInfo.x, hotkeyInfo.y);
 					jar = Player.LocalPlayer.inventory.getItem(hotkeyInfo.page, index);
 
-					if (jar != null && jar.item.id != hotkeyInfo.id)
+					if (jar != null && !hotkeyInfo.IsBoundTo(jar.item))
 					{
 						jar = null;
 					}

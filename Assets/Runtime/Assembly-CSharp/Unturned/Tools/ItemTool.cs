@@ -672,6 +672,7 @@ namespace SDG.Unturned
 			if (itemAsset == null)
 			{
 				UnturnedLog.warn($"getIcon called with null item.");
+				return -1;
 			}
 
 			bool isEligibleForCaching = state.Length == 0 && skinAsset == null && x == itemAsset.size_x * 50 && y == itemAsset.size_y * 50 && !readableOnCPU;
@@ -802,7 +803,7 @@ namespace SDG.Unturned
 
 			int antiAliasing = GraphicsSettings.IsItemIconAntiAliasingEnabled ? 4 : 1;
 			RenderTexture render = RenderTexture.GetTemporary(width, height, 16, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB, antiAliasing);
-			render.name = "Render_" + asset.id + "_" + skinAsset.id;
+			render.name = "Render_" + asset.id + "_" + (skinAsset?.id ?? 0);
 
 			RenderTexture.active = render;
 
@@ -854,7 +855,7 @@ namespace SDG.Unturned
 			Destroy(model.gameObject);
 
 			Texture2D texture = new Texture2D(width, height, TextureFormat.ARGB32, false);
-			texture.name = "Icon_" + asset.id + "_" + skinAsset.id;
+			texture.name = "Icon_" + asset.id + "_" + (skinAsset?.id ?? 0);
 			texture.filterMode = FilterMode.Point;
 			texture.ReadPixels(new Rect(0, 0, width, height), 0, 0);
 			texture.Apply(false, !readableOnCPU);

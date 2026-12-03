@@ -606,9 +606,9 @@ namespace SDG.Unturned
 
 		public byte[] ConvertStateToSavedata(byte[] state)
 		{
-			if (build != EBuild.MANNEQUIN)
+			if (build != EBuild.MANNEQUIN || state == null || state.Length < 65)
 				return state;
-			
+
 			byte[] savedataState = new byte[state.Length + 98];
 			Span<byte> savedataSpan = new Span<byte>(savedataState);
 			Span<byte> stateSpan = new Span<byte>(state);
@@ -635,7 +635,7 @@ namespace SDG.Unturned
 
 		public byte[] ConvertStateFromSavedata(byte[] state)
 		{
-			if (build != EBuild.MANNEQUIN)
+			if (build != EBuild.MANNEQUIN || state == null || state.Length < 163)
 				return state;
 
 			byte[] legacyState = new byte[state.Length - 98];
@@ -659,6 +659,22 @@ namespace SDG.Unturned
 			savedataSpan[163..].CopyTo(legacySpan[65..]);
 
 			return legacyState;
+		}
+
+		public byte[] ConvertStateFromLegacyIds(byte[] state)
+		{
+			if (build != EBuild.MANNEQUIN || state == null || state.Length < 65)
+				return state;
+
+			byte[] dynamicState = (byte[]) state.Clone();
+			Span<byte> span = new Span<byte>(dynamicState);
+			for (int offset = 44; offset < 65; offset += 3)
+			{
+				ushort legacyId = BinaryPrimitives.ReadUInt16LittleEndian(span.Slice(offset, 2));
+				BinaryPrimitives.WriteUInt16LittleEndian(span.Slice(offset, 2), NetItemIdRegistry.GetIdFromLegacyId(legacyId).DynamicId);
+			}
+
+			return dynamicState;
 		}
 	}
 }

@@ -27,7 +27,7 @@ namespace SDG.Unturned
 			if (!builder.HasFlag(EItemDescriptionFlags.Uncategorized))
 				return;
 
-			ItemAsset itemAsset = (ItemAsset) Assets.FindByGuidOrLegacyId(recoverGuid, EAssetType.ITEM, _recover);
+			ItemAsset itemAsset = Assets.FindByGuidOrLegacyId(recoverGuid, EAssetType.ITEM, _recover) as ItemAsset;
 			if (itemAsset != null && itemAsset is ItemArrestStartAsset arrestStartAsset)
 			{
 				if (arrestStartAsset != null)

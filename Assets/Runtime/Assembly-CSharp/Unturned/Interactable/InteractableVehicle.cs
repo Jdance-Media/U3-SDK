@@ -10,12 +10,14 @@
 #endif // UNITY_EDITOR || DEVELOPMENT_BUILD
 
 using Steamworks;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 #if ENABLE_VEHICLE_PROFILING
 using UnityEngine.Profiling;
 #endif
 using Unturned.UnityEx;
+using Random = UnityEngine.Random;
 
 namespace SDG.Unturned
 {
@@ -975,9 +977,25 @@ namespace SDG.Unturned
 		/// <summary>
 		/// Can a tire item be used with this vehicle?
 		/// </summary>
+		[Obsolete("Marked for removal. Use IsTireCompatible instead.")]
 		public bool isTireCompatible(ushort itemID)
 		{
 			return asset != null && asset.tireID == itemID;
+		}
+
+		public bool IsTireCompatible(ItemAsset itemAsset)
+		{
+			if (asset == null || itemAsset == null)
+			{
+				return false;
+			}
+
+			if (asset.tireGuid != Guid.Empty)
+			{
+				return asset.tireGuid == itemAsset.GUID;
+			}
+
+			return asset.tireID != 0 && asset.tireID == itemAsset.id;
 		}
 
 		public void askRepairTire(int index)

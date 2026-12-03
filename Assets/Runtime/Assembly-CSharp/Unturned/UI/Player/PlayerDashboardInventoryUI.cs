@@ -1946,7 +1946,7 @@ namespace SDG.Unturned
 				byte button = (byte) (hotkeyIndex + 2);
 				byte page = (byte) (hotkeyInfo.page - 2);
 
-				if (hotkeyInfo.id == 0)
+				if (!hotkeyInfo.IsBound)
 				{
 					continue;
 				}
@@ -1954,9 +1954,10 @@ namespace SDG.Unturned
 				byte index = Player.LocalPlayer.inventory.getIndex(hotkeyInfo.page, hotkeyInfo.x, hotkeyInfo.y);
 				ItemJar jar = Player.LocalPlayer.inventory.getItem(hotkeyInfo.page, index);
 
-				if (jar == null || jar.item.id != hotkeyInfo.id)
+				if (jar == null || !hotkeyInfo.IsBoundTo(jar.item))
 				{
 					hotkeyInfo.id = 0;
+					hotkeyInfo.itemAsset = AssetReference<ItemAsset>.invalid;
 					hotkeyInfo.page = 255;
 					hotkeyInfo.x = 255;
 					hotkeyInfo.y = 255;

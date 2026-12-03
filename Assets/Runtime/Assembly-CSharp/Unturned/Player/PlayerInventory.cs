@@ -11,6 +11,7 @@ using SDG.NetTransport;
 using Steamworks;
 using System;
 using System.Collections.Generic;
+using System.Runtime.Remoting.Messaging;
 using UnityEngine;
 using UnityEngine.Profiling;
 using Unturned.SystemEx;
@@ -533,43 +534,43 @@ namespace SDG.Unturned
 			{
 				if (player.clothing.hatAsset == null && asset.type == EItemType.HAT)
 				{
-					player.clothing.askWearHat(item.id, item.quality, item.state, playEffect);
+					player.clothing.askWearHat(asset as ItemHatAsset, item.quality, item.state, playEffect);
 
 					return true;
 				}
 				else if (player.clothing.shirtAsset == null && asset.type == EItemType.SHIRT)
 				{
-					player.clothing.askWearShirt(item.id, item.quality, item.state, playEffect);
+					player.clothing.askWearShirt(asset as ItemShirtAsset, item.quality, item.state, playEffect);
 
 					return true;
 				}
 				else if (player.clothing.pantsAsset == null && asset.type == EItemType.PANTS)
 				{
-					player.clothing.askWearPants(item.id, item.quality, item.state, playEffect);
+					player.clothing.askWearPants(asset as ItemPantsAsset, item.quality, item.state, playEffect);
 
 					return true;
 				}
 				else if (player.clothing.backpackAsset == null && asset.type == EItemType.BACKPACK)
 				{
-					player.clothing.askWearBackpack(item.id, item.quality, item.state, playEffect);
+					player.clothing.askWearBackpack(asset as ItemBackpackAsset, item.quality, item.state, playEffect);
 
 					return true;
 				}
 				else if (player.clothing.vestAsset == null && asset.type == EItemType.VEST)
 				{
-					player.clothing.askWearVest(item.id, item.quality, item.state, playEffect);
+					player.clothing.askWearVest(asset as ItemVestAsset, item.quality, item.state, playEffect);
 
 					return true;
 				}
 				else if (player.clothing.maskAsset == null && asset.type == EItemType.MASK)
 				{
-					player.clothing.askWearMask(item.id, item.quality, item.state, playEffect);
+					player.clothing.askWearMask(asset as ItemMaskAsset, item.quality, item.state, playEffect);
 
 					return true;
 				}
 				else if (player.clothing.glassesAsset == null && asset.type == EItemType.GLASSES)
 				{
-					player.clothing.askWearGlasses(item.id, item.quality, item.state, playEffect);
+					player.clothing.askWearGlasses(asset as ItemGlassesAsset, item.quality, item.state, playEffect);
 
 					return true;
 				}
@@ -1073,9 +1074,12 @@ namespace SDG.Unturned
 			updateState(page, index, state);
 		}
 
+		[Obsolete("Marked for removal. Use SendItemAddAsset.")]
 		private static readonly ClientInstanceMethod<byte, byte, byte, byte, ushort, byte, byte, byte[]> SendItemAdd
 			= ClientInstanceMethod<byte, byte, byte, byte, ushort, byte, byte, byte[]>.Get(typeof(PlayerInventory), nameof(ReceiveItemAdd));
 		[SteamCall(ESteamCallValidation.ONLY_FROM_SERVER, legacyName = nameof(tellItemAdd))]
+
+		[Obsolete("Marked for removal. Use ReceiveItemAddAsset if manually calling.")]
 		public void ReceiveItemAdd(byte page, byte x, byte y, byte rot, ushort id, byte amount, byte quality, byte[] state)
 		{
 			if (page >= PAGES || items == null || items[page] == null)
@@ -1084,6 +1088,19 @@ namespace SDG.Unturned
 			}
 
 			items[page].addItem(x, y, rot, new Item(id, amount, quality, state));
+		}
+
+		private static readonly ClientInstanceMethod<byte, byte, byte, byte, AssetReference<ItemAsset>, byte, byte, byte[]> SendItemAddAsset
+	= ClientInstanceMethod<byte, byte, byte, byte, AssetReference<ItemAsset>, byte, byte, byte[]>.Get(typeof(PlayerInventory), nameof(ReceiveItemAddAsset));
+		[SteamCall(ESteamCallValidation.ONLY_FROM_SERVER)]
+		public void ReceiveItemAddAsset(byte page, byte x, byte y, byte rot, AssetReference<ItemAsset> itemRef, byte amount, byte quality, byte[] state)
+		{
+			if (page >= PAGES || items == null || items[page] == null)
+			{
+				return;
+			}
+
+			items[page].addItem(x, y, rot, new Item(itemRef.Find(), amount, quality, state));
 		}
 
 		private static readonly ClientInstanceMethod<byte, byte, byte> SendItemRemove = ClientInstanceMethod<byte, byte, byte>.Get(typeof(PlayerInventory), nameof(ReceiveItemRemove));
@@ -1142,8 +1159,8 @@ namespace SDG.Unturned
 				byte rot;
 				reader.ReadUInt8(out rot);
 
-				ushort itemId;
-				reader.ReadUInt16(out itemId);
+				AssetReference<ItemAsset> itemRef = AssetReference<ItemAsset>.invalid;
+				reader.ReadAssetReference(out itemRef);
 				byte amount;
 				reader.ReadUInt8(out amount);
 				byte quality;
@@ -1154,7 +1171,9 @@ namespace SDG.Unturned
 				byte[] state = new byte[stateLength];
 				reader.ReadBytes(state);
 
-				items[STORAGE].addItem(x, y, rot, new Item(itemId, amount, quality, state));
+				// Check to see if the asset exists just in case.
+				ItemAsset itemAsset = itemRef.Find();
+				items[STORAGE].addItem(x, y, rot, new Item(itemAsset, amount, quality, state));
 			}
 
 			isStoring = items[STORAGE].height > 0;
@@ -1193,8 +1212,8 @@ namespace SDG.Unturned
 					byte rot;
 					reader.ReadUInt8(out rot);
 
-					ushort assetId;
-					reader.ReadUInt16(out assetId);
+					AssetReference<ItemAsset> itemRef = AssetReference<ItemAsset>.invalid;
+					reader.ReadAssetReference(out itemRef);
 					byte amount;
 					reader.ReadUInt8(out amount);
 					byte quality;
@@ -1205,7 +1224,8 @@ namespace SDG.Unturned
 					byte[] state = new byte[stateLength];
 					reader.ReadBytes(state);
 
-					items[page].addItem(x, y, rot, new Item(assetId, amount, quality, state));
+					ItemAsset itemAsset = itemRef.Find();
+					items[page].addItem(x, y, rot, new Item(itemAsset, amount, quality, state));
 				}
 			}
 		}
@@ -1248,7 +1268,7 @@ namespace SDG.Unturned
 					writer.WriteUInt8(jar.x);
 					writer.WriteUInt8(jar.y);
 					writer.WriteUInt8(jar.rot);
-					writer.WriteUInt16(jar.item.id);
+					writer.WriteAssetReference(new AssetReference<ItemAsset>(jar.item.guid));
 					writer.WriteUInt8(jar.item.amount);
 					writer.WriteUInt8(jar.item.quality);
 					writer.WriteUInt8((byte) jar.item.state.Length);
@@ -1280,6 +1300,7 @@ namespace SDG.Unturned
 			}
 		}
 
+		// Jdance 2026-12-03: SendStoraging write and read now uses AssetReference.
 		private void SendStoraging_Write(NetPakWriter writer)
 		{
 			writer.WriteBit(isStorageTrunk);
@@ -1293,7 +1314,7 @@ namespace SDG.Unturned
 				writer.WriteUInt8(jar.x);
 				writer.WriteUInt8(jar.y);
 				writer.WriteUInt8(jar.rot);
-				writer.WriteUInt16(jar.item.id);
+				writer.WriteAssetReference(new AssetReference<ItemAsset>(jar.item.guid));
 				writer.WriteUInt8(jar.item.amount);
 				writer.WriteUInt8(jar.item.quality);
 				writer.WriteUInt8((byte) jar.item.state.Length);
@@ -1372,7 +1393,7 @@ namespace SDG.Unturned
 
 		private void sendItemAdd(byte page, ItemJar jar)
 		{
-			SendItemAdd.Invoke(GetNetId(), ENetReliability.Reliable, channel.GetOwnerTransportConnection(), page, jar.x, jar.y, jar.rot, jar.item.id, jar.item.amount, jar.item.quality, jar.item.state);
+			SendItemAddAsset.Invoke(GetNetId(), ENetReliability.Reliable, channel.GetOwnerTransportConnection(), page, jar.x, jar.y, jar.rot, new AssetReference<ItemAsset>(jar.item.guid), jar.item.amount, jar.item.quality, jar.item.state);
 		}
 
 		private void sendItemRemove(byte page, ItemJar jar)
@@ -1467,72 +1488,41 @@ namespace SDG.Unturned
 			return "level config spawn loadout";
 		}
 
-		private void onShirtUpdated(ushort id, byte quality, byte[] state)
+		private void OnClothingUpdated(ref ClothingUpdatedParameters p)
 		{
-			if (id != 0)
+			byte pageByte = byte.MaxValue;
+			switch (p.clothingType)
 			{
-				ItemBagAsset asset = Assets.find(EAssetType.ITEM, id) as ItemBagAsset;
+				case EClothingType.SHIRT:
+					pageByte = SHIRT;
+					break;
+				case EClothingType.PANTS:
+					pageByte = PANTS;
+					break;
+				case EClothingType.BACKPACK:
+					pageByte = BACKPACK;
+					break;
+				case EClothingType.VEST:
+					pageByte = VEST;
+					break;
+				default:
+					pageByte = byte.MaxValue;
+					break;
+			}
 
-				if (asset != null)
-				{
-					items[SHIRT].resize(asset.width, asset.height);
-				}
-			}
-			else
+			if (pageByte == byte.MaxValue)
 			{
-				items[SHIRT].resize(0, 0);
+				return;
 			}
-		}
 
-		private void onPantsUpdated(ushort id, byte quality, byte[] state)
-		{
-			if (id != 0)
+			ItemBagAsset bagAsset = p.clothingAsset as ItemBagAsset;
+			if (bagAsset == null)
 			{
-				ItemBagAsset asset = Assets.find(EAssetType.ITEM, id) as ItemBagAsset;
+				items[pageByte].resize(0, 0);
+				return;
+			}
 
-				if (asset != null)
-				{
-					items[PANTS].resize(asset.width, asset.height);
-				}
-			}
-			else
-			{
-				items[PANTS].resize(0, 0);
-			}
-		}
-
-		private void onBackpackUpdated(ushort id, byte quality, byte[] state)
-		{
-			if (id != 0)
-			{
-				ItemBagAsset asset = Assets.find(EAssetType.ITEM, id) as ItemBagAsset;
-
-				if (asset != null)
-				{
-					items[BACKPACK].resize(asset.width, asset.height);
-				}
-			}
-			else
-			{
-				items[BACKPACK].resize(0, 0);
-			}
-		}
-
-		private void onVestUpdated(ushort id, byte quality, byte[] state)
-		{
-			if (id != 0)
-			{
-				ItemBagAsset asset = Assets.find(EAssetType.ITEM, id) as ItemBagAsset;
-
-				if (asset != null)
-				{
-					items[VEST].resize(asset.width, asset.height);
-				}
-			}
-			else
-			{
-				items[VEST].resize(0, 0);
-			}
+			items[pageByte].resize(bagAsset.width, bagAsset.height);
 		}
 
 		/// <summary>
@@ -1844,10 +1834,7 @@ namespace SDG.Unturned
 
 			if (Provider.isServer)
 			{
-				player.clothing.onShirtUpdated += onShirtUpdated;
-				player.clothing.onPantsUpdated += onPantsUpdated;
-				player.clothing.onBackpackUpdated += onBackpackUpdated;
-				player.clothing.onVestUpdated += onVestUpdated;
+				player.clothing.OnClothingUpdated += OnClothingUpdated;
 
 				for (byte index = 0; index < PAGES - 1; index++)
 				{
@@ -1857,6 +1844,7 @@ namespace SDG.Unturned
 				load();
 			}
 		}
+
 
 		private bool wasLoadCalled;
 
@@ -1888,21 +1876,32 @@ namespace SDG.Unturned
 							{
 								rot = block.readByte();
 							}
-							ushort id = 0;
-							Guid guid = Guid.Empty;
+							ItemAsset asset;
 							if (version < 6)
-								id = block.readUInt16();
+							{
+								asset = Assets.find(EAssetType.ITEM, block.readUInt16()) as ItemAsset;
+							}
 							else
-								guid = block.readGUID();
+							{
+								asset = Assets.find<ItemAsset>(block.readGUID());
+							}
+
 							byte amount = block.readByte();
 							byte quality = block.readByte();
 							byte[] state = block.readByteArray();
 
-							ItemAsset asset = version > 5 ? Assets.find<ItemAsset>(guid) : Assets.find(EAssetType.ITEM, id) as ItemAsset;
-
 							if (asset != null)
 							{
-								items[page].loadItem(x, y, rot, new Item(id, amount, quality, NetItemIdRegistry.ConvertToLegacyState(asset, state)));
+								if (version >= 6)
+								{
+									state = NetItemIdRegistry.ConvertToLegacyState(asset, state);
+								}
+								else if (asset is ItemGunAsset gunAsset && state.Length == 18)
+								{
+									state = gunAsset.ConvertStateFromLegacyIds(state);
+								}
+
+								items[page].loadItem(x, y, rot, new Item(asset, amount, quality, state));
 							}
 						}
 					}
@@ -2009,10 +2008,10 @@ namespace SDG.Unturned
 						block.writeByte(jar != null ? jar.rot : (byte) 0);
 
 						//block.writeUInt16(jar != null ? jar.item.id : (ushort) 0);
-						block.writeGUID(jar != null ? jar.GetAsset().GUID : Guid.Empty);
+						block.writeGUID(jar != null ? jar.item.guid : Guid.Empty);
 						block.writeByte(jar != null ? jar.item.amount : (byte) 0);
 						block.writeByte(jar != null ? jar.item.quality : (byte) 0);
-						block.writeByteArray(jar != null ? jar.item.state : new byte[0]);
+						block.writeByteArray(jar != null ? NetItemIdRegistry.ConvertToSavedataState(jar.GetAsset(), jar.item.state) : new byte[0]);
 					}
 				}
 
@@ -2075,15 +2074,15 @@ namespace SDG.Unturned
 			ReceiveSize(page, newWidth, newHeight);
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal. Has no implementation.")]
 		public void tellStoraging(CSteamID steamID)
 		{ }
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal. Has no implementation.")]
 		public void tellInventory(CSteamID steamID)
 		{ }
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal. Has no implementation.")]
 		public void askInventory(CSteamID steamID)
 		{ }
 
@@ -2113,7 +2112,7 @@ namespace SDG.Unturned
 			return list;
 		}
 
-		[System.Obsolete("Please use the overload taking a pre-allocated list instead (better for performance)")]
+		[System.Obsolete("Marked for removal. Please use the overload taking a pre-allocated list instead (better for performance)")]
 		public List<InventorySearch> search(ushort id, bool findEmpty, bool findHealthy)
 		{
 			List<InventorySearch> list = new List<InventorySearch>();
@@ -2191,7 +2190,7 @@ namespace SDG.Unturned
 		/// • Set IncludeMaxQuality to findHealthy.
 		/// OR use the nearly drop-in replacement FindItemsByAsset.
 		/// </summary>
-		[System.Obsolete("Please use new search API instead! Refer to this method's comment for more information.")]
+		[System.Obsolete("Marked for removal. Please use new search API instead! Refer to this method's comment for more information.")]
 		public void search(List<InventorySearch> search, ushort id, bool findEmpty, bool findHealthy)
 		{
 			for (byte page = SLOTS; page < PAGES - 2; page++)
@@ -2240,7 +2239,7 @@ namespace SDG.Unturned
 		/// • Set IncludeMaxQuality to true.
 		/// OR use the nearly drop-in replacements FindFirstItemByAsset or HasItemByAsset.
 		/// </summary>
-		[System.Obsolete("Please use new search API instead! Refer to this method's comment for more information.")]
+		[System.Obsolete("Marked for removal. Please use new search API instead! Refer to this method's comment for more information.")]
 		public InventorySearch has(ushort id)
 		{
 			for (byte page = 0; page < PAGES - 1; page++)

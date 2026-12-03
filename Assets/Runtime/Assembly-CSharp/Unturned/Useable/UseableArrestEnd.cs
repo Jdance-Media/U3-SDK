@@ -122,13 +122,16 @@ namespace SDG.Unturned
 
 				if (Provider.isServer)
 				{
-					if (enemy != null && enemy.animator.gesture == EPlayerGesture.ARREST_START && enemy.animator.captorID == channel.owner.playerID.steamID && enemy.animator.captorItem == ((ItemArrestEndAsset) player.equipment.itemAsset).recover)
+					ItemArrestEndAsset endAsset = (ItemArrestEndAsset) player.equipment.itemAsset;
+					ItemAsset recoverAsset = Assets.FindByGuidOrLegacyId(endAsset.recoverGuid, EAssetType.ITEM, endAsset.recover) as ItemAsset;
+					ushort recoverId = recoverAsset?.id ?? endAsset.recover;
+					// TODO: This will break. Captor item needs to be an actual asset or asset reference.
+					if (enemy != null && enemy.animator.gesture == EPlayerGesture.ARREST_START && enemy.animator.captorID == channel.owner.playerID.steamID && enemy.animator.captorItem == recoverId)
 					{
 						enemy.animator.captorID = CSteamID.Nil;
 						enemy.animator.captorStrength = 0;
 						enemy.animator.sendGesture(EPlayerGesture.ARREST_STOP, true);
-						ItemArrestEndAsset endAsset = (ItemArrestEndAsset) player.equipment.itemAsset;
-						player.inventory.forceAddItem(new Item(Assets.FindByGuidOrLegacyId(endAsset.recoverGuid, EAssetType.ITEM, endAsset.recover) as ItemAsset, EItemOrigin.NATURE), false);
+						player.inventory.forceAddItem(new Item(recoverAsset, EItemOrigin.NATURE), false);
 					}
 
 					player.equipment.dequip();

@@ -4,6 +4,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////
 using UnityEngine;
 using System.Collections.Generic;
+using System;
 
 namespace SDG.Unturned
 {
@@ -15,20 +16,30 @@ namespace SDG.Unturned
 		private SkinAsset _skinAsset;
 		public SkinAsset skinAsset => _skinAsset;
 
-		private ushort _sightID;
-		public ushort sightID => _sightID;
+		[Obsolete("Marked for removal. Use sightRef instead.")]
+		public ushort sightID => _sightAsset?.id ?? 0;
 
-		private ushort _tacticalID;
-		public ushort tacticalID => _tacticalID;
+		public AssetReference<ItemSightAsset> sightRef => _sightAsset.ToReference();
 
-		private ushort _gripID;
-		public ushort gripID => _gripID;
+		[Obsolete("Marked for removal. Use tacticalRef instead.")]
+		public ushort tacticalID => _tacticalAsset?.id ?? 0;
 
-		private ushort _barrelID;
-		public ushort barrelID => _barrelID;
+		public AssetReference<ItemTacticalAsset> tacticalRef => _tacticalAsset.ToReference();
 
-		private ushort _magazineID;
-		public ushort magazineID => _magazineID;
+		[Obsolete("Marked for removal. Use gripRef instead.")]
+		public ushort gripID => _gripAsset?.id ?? 0;
+
+		public AssetReference<ItemGripAsset> gripRef => _gripAsset.ToReference();
+
+		[Obsolete("Marked for removal. Use barrelRef instead.")]
+		public ushort barrelID => _barrelAsset?.id ?? 0;
+
+		public AssetReference<ItemBarrelAsset> barrelRef => _barrelAsset.ToReference();
+
+		[Obsolete("Marked for removal. Use magazineRef instead.")]
+		public ushort magazineID => _magazineAsset?.id ?? 0;
+
+		public AssetReference<ItemMagazineAsset> magazineRef => _magazineAsset.ToReference();
 
 		private ItemSightAsset _sightAsset;
 		public ItemSightAsset sightAsset => _sightAsset;
@@ -168,25 +179,38 @@ namespace SDG.Unturned
 			_skinAsset = newSkinAsset;
 		}
 
+		// TODO: Ensure that this is always called in a context where all of the assets referenced in a state are loaded.
+		[Obsolete("Marked for removal. Use version that uses assets.")]
 		public static void parseFromItemState(byte[] state, out ushort sight, out ushort tactical, out ushort grip, out ushort barrel, out ushort magazine)
+		{
+			ParseFromItemState(state, out ItemSightAsset sightAsset, out ItemTacticalAsset tacticalAsset, out ItemGripAsset gripAsset, out ItemBarrelAsset barrelAsset, out ItemMagazineAsset magazineAsset);
+			sight = sightAsset?.id ?? 0;
+			tactical = tacticalAsset?.id ?? 0;
+			grip = gripAsset?.id ?? 0;
+			barrel = barrelAsset?.id ?? 0;
+			magazine = magazineAsset?.id ?? 0;
+		}
+
+		public static void ParseFromItemState(byte[] state, out ItemSightAsset sight, out ItemTacticalAsset tactical, out ItemGripAsset grip, out ItemBarrelAsset barrel, out ItemMagazineAsset magazine)
 		{
 			if (state == null || state.Length < 10) // Invalid state array!
 			{
-				sight = 0;
-				tactical = 0;
-				grip = 0;
-				barrel = 0;
-				magazine = 0;
+				sight = null;
+				tactical = null;
+				grip = null;
+				barrel = null;
+				magazine = null;
 			}
 			else
 			{
-				sight = System.BitConverter.ToUInt16(state, 0);
-				tactical = System.BitConverter.ToUInt16(state, 2);
-				grip = System.BitConverter.ToUInt16(state, 4);
-				barrel = System.BitConverter.ToUInt16(state, 6);
-				magazine = System.BitConverter.ToUInt16(state, 8);
+				sight = NetItemIdRegistry.GetAsset<ItemSightAsset>(new NetItemId(System.BitConverter.ToUInt16(state, 0)));
+				tactical = NetItemIdRegistry.GetAsset<ItemTacticalAsset>(new NetItemId(System.BitConverter.ToUInt16(state, 2)));
+				grip = NetItemIdRegistry.GetAsset<ItemGripAsset>(new NetItemId(System.BitConverter.ToUInt16(state, 4)));
+				barrel = NetItemIdRegistry.GetAsset<ItemBarrelAsset>(new NetItemId(System.BitConverter.ToUInt16(state, 6)));
+				magazine = NetItemIdRegistry.GetAsset<ItemMagazineAsset>(new NetItemId(System.BitConverter.ToUInt16(state, 8)));
 			}
 		}
+
 
 		public void updateAttachments(byte[] state, bool viewmodel)
 		{
@@ -199,7 +223,7 @@ namespace SDG.Unturned
 
 			transform.localScale = Vector3.one;
 
-			parseFromItemState(state, out _sightID, out _tacticalID, out _gripID, out _barrelID, out _magazineID);
+			ParseFromItemState(state, out _sightAsset, out _tacticalAsset, out _gripAsset, out _barrelAsset, out _magazineAsset);
 
 			// Skin materials will be re-instantiated. Ideally fix when re-doing attachment system eventually.
 			DestroySkinMaterials();
@@ -208,15 +232,6 @@ namespace SDG.Unturned
 			{
 				Destroy(sightModel.gameObject);
 				_sightModel = null;
-			}
-
-			try
-			{
-				_sightAsset = Assets.find(EAssetType.ITEM, sightID) as ItemSightAsset;
-			}
-			catch
-			{
-				_sightAsset = null;
 			}
 
 			tempSightMaterial = null;
@@ -246,7 +261,11 @@ namespace SDG.Unturned
 				if (gunAsset != null && skinAsset != null && skinAsset.secondarySkins != null)
 				{
 					Material sightSkin = null;
-					if (!skinAsset.secondarySkins.TryGetValue(sightID, out sightSkin) && skinAsset.hasSight && sightAsset.isPaintable)
+					// TODO: The secondary skins still use legacy ushort IDs. There are a lot of places where skins and mythicals use them.
+					// I'm opting for saying that anything associated with a skin or mythical of any asset still needs an ID. I'll note
+					// and fix the secondary skin system later. AssetReference really needs to take legacy IDs and GUIDs so I don't
+					// immediately resolve the asset on populate.
+					if (!skinAsset.secondarySkins.TryGetValue(sightAsset.id, out sightSkin) && skinAsset.hasSight && sightAsset.isPaintable)
 					{
 						if (sightAsset.albedoBase != null && skinAsset.attachmentSkin != null)
 						{
@@ -276,15 +295,6 @@ namespace SDG.Unturned
 				_tacticalModel = null;
 			}
 
-			try
-			{
-				_tacticalAsset = Assets.find(EAssetType.ITEM, tacticalID) as ItemTacticalAsset;
-			}
-			catch
-			{
-				_tacticalAsset = null;
-			}
-
 			tempTacticalMaterial = null;
 			if (tacticalAsset != null && tacticalHook != null && tacticalAsset.tactical != null)
 			{
@@ -312,7 +322,8 @@ namespace SDG.Unturned
 				if (gunAsset != null && skinAsset != null && skinAsset.secondarySkins != null)
 				{
 					Material tacticalSkin = null;
-					if (!skinAsset.secondarySkins.TryGetValue(tacticalID, out tacticalSkin) && skinAsset.hasTactical && tacticalAsset.isPaintable)
+					// TODO: Replace secondary skin usage.
+					if (!skinAsset.secondarySkins.TryGetValue(tacticalAsset.id, out tacticalSkin) && skinAsset.hasTactical && tacticalAsset.isPaintable)
 					{
 						if (tacticalAsset.albedoBase != null && skinAsset.attachmentSkin != null)
 						{
@@ -342,15 +353,6 @@ namespace SDG.Unturned
 				_gripModel = null;
 			}
 
-			try
-			{
-				_gripAsset = Assets.find(EAssetType.ITEM, gripID) as ItemGripAsset;
-			}
-			catch
-			{
-				_gripAsset = null;
-			}
-
 			tempGripMaterial = null;
 			if (gripAsset != null && gripHook != null && gripAsset.grip != null)
 			{
@@ -378,7 +380,8 @@ namespace SDG.Unturned
 				if (gunAsset != null && skinAsset != null && skinAsset.secondarySkins != null)
 				{
 					Material gripSkin = null;
-					if (!skinAsset.secondarySkins.TryGetValue(gripID, out gripSkin) && skinAsset.hasGrip && gripAsset.isPaintable)
+					// TODO: Replace secondary skin usage.
+					if (!skinAsset.secondarySkins.TryGetValue(gripAsset.id, out gripSkin) && skinAsset.hasGrip && gripAsset.isPaintable)
 					{
 						if (gripAsset.albedoBase != null && skinAsset.attachmentSkin != null)
 						{
@@ -408,14 +411,6 @@ namespace SDG.Unturned
 				_barrelModel = null;
 			}
 
-			try
-			{
-				_barrelAsset = Assets.find(EAssetType.ITEM, barrelID) as ItemBarrelAsset;
-			}
-			catch
-			{
-				_barrelAsset = null;
-			}
 
 			tempBarrelMaterial = null;
 			if (barrelAsset != null && barrelHook != null && barrelAsset.barrel != null)
@@ -444,7 +439,8 @@ namespace SDG.Unturned
 				if (gunAsset != null && skinAsset != null && skinAsset.secondarySkins != null)
 				{
 					Material barrelSkin = null;
-					if (!skinAsset.secondarySkins.TryGetValue(barrelID, out barrelSkin) && skinAsset.hasBarrel && barrelAsset.isPaintable)
+					// TODO: Replace secondary skin usage.
+					if (!skinAsset.secondarySkins.TryGetValue(barrelAsset.id, out barrelSkin) && skinAsset.hasBarrel && barrelAsset.isPaintable)
 					{
 						if (barrelAsset.albedoBase != null && skinAsset.attachmentSkin != null)
 						{
@@ -474,14 +470,6 @@ namespace SDG.Unturned
 				_magazineModel = null;
 			}
 
-			try
-			{
-				_magazineAsset = Assets.find(EAssetType.ITEM, magazineID) as ItemMagazineAsset;
-			}
-			catch
-			{
-				_magazineAsset = null;
-			}
 
 			tempMagazineMaterial = null;
 			if (magazineHook != null)
@@ -514,7 +502,8 @@ namespace SDG.Unturned
 				if (gunAsset != null && skinAsset != null && skinAsset.secondarySkins != null)
 				{
 					Material magazineSkin = null;
-					if (!skinAsset.secondarySkins.TryGetValue(magazineID, out magazineSkin) && skinAsset.hasMagazine && magazineAsset.isPaintable)
+					// TODO: Replace secondary skin usage.
+					if (!skinAsset.secondarySkins.TryGetValue(magazineAsset.id, out magazineSkin) && skinAsset.hasMagazine && magazineAsset.isPaintable)
 					{
 						if (magazineAsset.albedoBase != null && skinAsset.attachmentSkin != null)
 						{

@@ -11,7 +11,6 @@ using SDG.NetTransport;
 using Steamworks;
 using System;
 using System.Collections.Generic;
-using UnityEditor;
 using UnityEngine;
 using UnityEngine.Profiling;
 using Random = UnityEngine.Random;
@@ -2960,6 +2959,27 @@ namespace SDG.Unturned
 			results.Add($"Vehicles: {vehicles?.Count}");
 		}
 
+		// Jdance 2026-12-1: This may be a temporary solution. I want to get rid of the old state system entirely.
+		private static byte[] ConvertLoadedItemState(byte version, ItemAsset asset, byte[] state)
+		{
+			if (asset == null || state == null || state.Length < 1)
+			{
+				return state;
+			}
+
+			if (version >= SAVEDATA_VERSION_ADDED_DYNAMIC_IDS)
+			{
+				return NetItemIdRegistry.ConvertToLegacyState(asset, state);
+			}
+
+			if (asset is ItemGunAsset gunAsset && state.Length == 18)
+			{
+				return gunAsset.ConvertStateFromLegacyIds(state);
+			}
+
+			return state;
+		}
+
 		public static void load()
 		{
 			uint highestLoadedInstanceID = 0;
@@ -3094,7 +3114,16 @@ namespace SDG.Unturned
 							turrets = new byte[river.readByte()][];
 							for (byte turret = 0; turret < turrets.Length; turret++)
 							{
-								turrets[turret] = river.readBytes();
+								byte[] turretState = river.readBytes();
+
+								ItemGunAsset turretGunAsset = null;
+								if (vehicleAsset?.turrets != null && turret < vehicleAsset.turrets.Length)
+								{
+									turretGunAsset = vehicleAsset.turrets[turret].GetGunAsset();
+								}
+
+								// Jdance 2026-12-1: I've created a helper method for this, but it could potentially be removed.
+								turrets[turret] = ConvertLoadedItemState(version, turretGunAsset, turretState);
 							}
 						}
 
@@ -3119,20 +3148,24 @@ namespace SDG.Unturned
 								byte x = river.readByte();
 								byte y = river.readByte();
 								byte rot = river.readByte();
-								ushort trunkItemId = 0;
-								Guid trunkItemGuid = Guid.Empty;
+								ItemAsset trunkItemAsset;
 								if (version >= SAVEDATA_VERSION_ADDED_DYNAMIC_IDS)
-									trunkItemId = river.readUInt16();
+								{
+									trunkItemAsset = Assets.find<ItemAsset>(river.readGUID());
+								}
 								else
-									trunkItemGuid = river.readGUID();
+								{
+									trunkItemAsset = Assets.find(EAssetType.ITEM, river.readUInt16()) as ItemAsset;
+								}
+
 								byte amount = river.readByte();
 								byte quality = river.readByte();
 								byte[] state = river.readBytes();
 
-								ItemAsset trunkItemAsset = version >= 5 ? Assets.find<ItemAsset>(trunkItemGuid) : Assets.find(EAssetType.ITEM, trunkItemId) as ItemAsset;
 								if (trunkItemAsset != null)
 								{
-									Item trunkItem = new Item(trunkItemId, amount, quality, state);
+									state = ConvertLoadedItemState(version, trunkItemAsset, state);
+									Item trunkItem = new Item(trunkItemAsset, amount, quality, state);
 									trunkItems[trunkItemIndex] = new ItemJar(x, y, rot, trunkItem);
 								}
 							}
@@ -3350,7 +3383,7 @@ namespace SDG.Unturned
 						if (turret != null && turret.state != null)
 						{
 							// TODO
-							river.writeBytes(NetItemIdRegistry.ConvertToSavedataState(turret.turret.turret.state));
+							river.writeBytes(NetItemIdRegistry.ConvertToSavedataState(turret.turret.GetGunAsset(), turret.state));
 						}
 						else
 						{
@@ -3378,7 +3411,7 @@ namespace SDG.Unturned
 						river.writeByte(jar != null ? jar.y : zero);
 						river.writeByte(jar != null ? jar.rot : zero);
 						//river.writeUInt16(jar != null ? jar.item.id : zero);
-						river.writeGUID(jar != null ? jar.GetAsset().GUID : Guid.Empty);
+						river.writeGUID(jar != null ? jar.item.guid : Guid.Empty);
 						river.writeByte(jar != null ? jar.item.amount : zero);
 						river.writeByte(jar != null ? jar.item.quality : zero);
 						river.writeBytes(jar != null ? NetItemIdRegistry.ConvertToSavedataState(jar.GetAsset(), jar.item.state) : new byte[0]);

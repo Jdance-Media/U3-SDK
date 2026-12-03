@@ -837,7 +837,7 @@ namespace SDG.Unturned
 						}
 						else if (Assets.shouldLoadAnyAssets)
 						{
-							UnturnedLog.error("Failed to respawn an item with GUID " + itemAsset.GUID + " from type " + LevelItems.tables[spawn.type].name + " [" + spawn.type + "]");
+							UnturnedLog.error("Failed to respawn an item from type " + LevelItems.tables[spawn.type].name + " [" + spawn.type + "]");
 						}
 
 						spawnedAnyItems = true;
@@ -900,7 +900,7 @@ namespace SDG.Unturned
 					}
 					else if (Assets.shouldLoadAnyAssets)
 					{
-						UnturnedLog.error("Failed to generate an item with GUID " + asset.GUID + " from type " + LevelItems.tables[spawn.type].name + " [" + spawn.type + "]");
+						UnturnedLog.error("Failed to generate an item from type " + LevelItems.tables[spawn.type].name + " [" + spawn.type + "]");
 					}
 				}
 			}

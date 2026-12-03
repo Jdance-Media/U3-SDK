@@ -12,9 +12,11 @@ using SDG.Framework.Devkit;
 using SDG.Framework.Water;
 using SDG.NetTransport;
 using Steamworks;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using Unturned.UnityEx;
+using Random = UnityEngine.Random;
 
 namespace SDG.Unturned
 {
@@ -80,7 +82,11 @@ namespace SDG.Unturned
 		public byte steps;
 		public float quality;
 		public byte pellet;
+
+		[Obsolete("Marked for removal. DO NOT use this field. Use dropAsset.")]
 		public ushort dropID;
+
+		public ItemAsset dropAsset { get; set; }
 		public byte dropAmount;
 		public byte dropQuality;
 		public ItemBarrelAsset barrelAsset;
@@ -665,7 +671,13 @@ namespace SDG.Unturned
 			ReceivePlayProject(origin, direction, barrelId, magazineId);
 		}
 
+		[Obsolete("Marked for removal. Use SendPlayProjectAsset.")]
 		private static readonly ClientInstanceMethod<Vector3, Vector3, ushort, ushort> SendPlayProject = ClientInstanceMethod<Vector3, Vector3, ushort, ushort>.Get(typeof(UseableGun), nameof(ReceivePlayProject));
+
+		private static readonly ClientInstanceMethod<Vector3, Vector3, AssetReference<ItemBarrelAsset>, AssetReference<ItemMagazineAsset>> SendPlayProjectAsset
+			= ClientInstanceMethod<Vector3, Vector3, AssetReference<ItemBarrelAsset>, AssetReference<ItemMagazineAsset>>.Get(typeof(UseableGun), nameof(ReceivePlayProjectAsset));
+
+		[Obsolete("Marked for removal. Use ReceivePlayProjectAsset and its associated netmethod.")]
 		[SteamCall(ESteamCallValidation.ONLY_FROM_SERVER, legacyName = nameof(askProject))]
 		public void ReceivePlayProject(Vector3 origin, [NetPakNormal] Vector3 direction, ushort barrelId, ushort magazineId)
 		{
@@ -673,6 +685,18 @@ namespace SDG.Unturned
 			{
 				ItemBarrelAsset barrelAsset = Assets.find(EAssetType.ITEM, barrelId) as ItemBarrelAsset;
 				ItemMagazineAsset magazineAsset = Assets.find(EAssetType.ITEM, magazineId) as ItemMagazineAsset;
+				project(origin, direction, barrelAsset, magazineAsset);
+			}
+		}
+
+
+		[SteamCall(ESteamCallValidation.ONLY_FROM_SERVER)]
+		public void ReceivePlayProjectAsset(Vector3 origin, [NetPakNormal] Vector3 direction, AssetReference<ItemBarrelAsset> barrelRef, AssetReference<ItemMagazineAsset> magazineRef)
+		{
+			if (player.equipment.IsEquipAnimationFinished)
+			{
+				ItemBarrelAsset barrelAsset = barrelRef.Find();
+				ItemMagazineAsset magazineAsset = magazineRef.Find();
 				project(origin, direction, barrelAsset, magazineAsset);
 			}
 		}
@@ -1270,7 +1294,8 @@ namespace SDG.Unturned
 									player.equipment.state[GunStateIndices.MAGAZINE_QUALITY] = 0;
 								}
 
-								bullet.dropID = thirdAttachments.magazineID;
+								bullet.dropAsset = thirdAttachments.magazineAsset;
+								bullet.dropID = bullet.dropAsset?.id ?? 0;
 								bullet.dropAmount = player.equipment.state[GunStateIndices.AMMO];
 								bullet.dropQuality = player.equipment.state[GunStateIndices.MAGAZINE_QUALITY];
 							}
@@ -1325,11 +1350,11 @@ namespace SDG.Unturned
 
 						project(origin, direction, projectileBarrelAsset, projectileMagazineAsset);
 
-						SendPlayProject.Invoke(GetNetId(), ENetReliability.Unreliable, channel.GatherRemoteClientConnectionsExcludingOwner(),
+						SendPlayProjectAsset.Invoke(GetNetId(), ENetReliability.Unreliable, channel.GatherRemoteClientConnectionsExcludingOwner(),
 							origin,
 							direction,
-							projectileBarrelAsset != null ? projectileBarrelAsset.id : (ushort) 0,
-							projectileMagazineAsset != null ? projectileMagazineAsset.id : (ushort) 0);
+							projectileBarrelAsset.ToReference(),
+							projectileMagazineAsset.ToReference());
 					}
 
 					player.life.markAggressive(false);
@@ -2251,9 +2276,16 @@ namespace SDG.Unturned
 						DetonateExplosiveMagazine(bullet.magazineAsset, hit, player, ragdollEffect);
 					}
 
-					if (bullet.dropID != 0)
+					// Jdance 2026-12-02: Plugins may change the dropID. Breaking it would be beneficial but I don't want to chance it.
+					ItemAsset dropAsset = bullet.dropAsset;
+					if (dropAsset == null && bullet.dropID != 0)
 					{
-						ItemManager.dropItem(new Item(bullet.dropID, bullet.dropAmount, bullet.dropQuality), hit, false, Dedicator.IsDedicatedServer, false);
+						dropAsset = Assets.find(EAssetType.ITEM, bullet.dropID) as ItemAsset;
+					}
+
+					if (dropAsset != null)
+					{
+						ItemManager.dropItem(new Item(dropAsset, bullet.dropAmount, bullet.dropQuality), hit, false, Dedicator.IsDedicatedServer, false);
 					}
 
 					bullets.RemoveAt(0);
@@ -2321,7 +2353,7 @@ namespace SDG.Unturned
 
 			if (thirdAttachments.sightAsset != null)
 			{
-				item = new Item(thirdAttachments.sightID, false, player.equipment.state[13]);
+				item = new Item(thirdAttachments.sightAsset, false, player.equipment.state[13]);
 			}
 
 			if (page != 255)
@@ -2373,7 +2405,7 @@ namespace SDG.Unturned
 					if (changeSightRequested(item, jar) == false)
 						return;
 
-					System.Buffer.BlockCopy(System.BitConverter.GetBytes(jar.item.id), 0, player.equipment.state, 0, 2);
+					System.Buffer.BlockCopy(System.BitConverter.GetBytes(NetItemIdRegistry.GetId(jar.item.guid).DynamicId), 0, player.equipment.state, 0, 2);
 					player.equipment.state[13] = jar.item.quality;
 
 					player.inventory.removeItem(page, index);
@@ -2446,7 +2478,7 @@ namespace SDG.Unturned
 
 			if (thirdAttachments.tacticalAsset != null)
 			{
-				item = new Item(thirdAttachments.tacticalID, false, player.equipment.state[14]);
+				item = new Item(thirdAttachments.tacticalAsset, false, player.equipment.state[14]);
 			}
 
 			if (page != 255)
@@ -2498,7 +2530,7 @@ namespace SDG.Unturned
 					if (changeTacticalRequested(item, jar) == false)
 						return;
 
-					System.Buffer.BlockCopy(System.BitConverter.GetBytes(jar.item.id), 0, player.equipment.state, 2, 2);
+					System.Buffer.BlockCopy(System.BitConverter.GetBytes(NetItemIdRegistry.GetId(jar.item.guid).DynamicId), 0, player.equipment.state, 2, 2);
 					player.equipment.state[14] = jar.item.quality;
 
 					player.inventory.removeItem(page, index);
@@ -2571,7 +2603,7 @@ namespace SDG.Unturned
 
 			if (thirdAttachments.gripAsset != null)
 			{
-				item = new Item(thirdAttachments.gripID, false, player.equipment.state[15]);
+				item = new Item(thirdAttachments.gripAsset, false, player.equipment.state[15]);
 			}
 
 			if (page != 255)
@@ -2623,7 +2655,7 @@ namespace SDG.Unturned
 					if (changeGripRequested(item, jar) == false)
 						return;
 
-					System.Buffer.BlockCopy(System.BitConverter.GetBytes(jar.item.id), 0, player.equipment.state, 4, 2);
+					System.Buffer.BlockCopy(System.BitConverter.GetBytes(NetItemIdRegistry.GetId(jar.item.guid).DynamicId), 0, player.equipment.state, 4, 2);
 					player.equipment.state[15] = jar.item.quality;
 
 					player.inventory.removeItem(page, index);
@@ -2696,7 +2728,7 @@ namespace SDG.Unturned
 
 			if (thirdAttachments.barrelAsset != null)
 			{
-				item = new Item(thirdAttachments.barrelID, false, player.equipment.state[16]);
+				item = new Item(thirdAttachments.barrelAsset, false, player.equipment.state[16]);
 			}
 
 			if (page != 255)
@@ -2748,7 +2780,7 @@ namespace SDG.Unturned
 					if (changeBarrelRequested(item, jar) == false)
 						return;
 
-					System.Buffer.BlockCopy(System.BitConverter.GetBytes(jar.item.id), 0, player.equipment.state, 6, 2);
+					System.Buffer.BlockCopy(System.BitConverter.GetBytes(NetItemIdRegistry.GetId(jar.item.guid).DynamicId), 0, player.equipment.state, 6, 2);
 					player.equipment.state[16] = jar.item.quality;
 
 					player.inventory.removeItem(page, index);
@@ -2782,7 +2814,7 @@ namespace SDG.Unturned
 			EffectManager.TriggerFiremodeEffect(transform.position);
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal. Has no implementation.")]
 		public void askAttachMagazine(CSteamID steamID, byte page, byte x, byte y, byte[] hash)
 		{
 		}
@@ -2832,7 +2864,7 @@ namespace SDG.Unturned
 					detachAmount = thirdAttachments.magazineAsset.MaxAmountAsByte;
 				}
 
-				item = new Item(thirdAttachments.magazineID, detachAmount, player.equipment.state[17]);
+				item = new Item(thirdAttachments.magazineAsset, detachAmount, player.equipment.state[17]);
 			}
 
 			if (page != 255)
@@ -2907,7 +2939,7 @@ namespace SDG.Unturned
 					}
 					ammo = jar.item.amount;
 
-					System.Buffer.BlockCopy(System.BitConverter.GetBytes(jar.item.id), 0, player.equipment.state, 8, 2);
+					System.Buffer.BlockCopy(System.BitConverter.GetBytes(NetItemIdRegistry.GetId(jar.item.guid).DynamicId), 0, player.equipment.state, 8, 2);
 					player.equipment.state[10] = jar.item.amount;
 					player.equipment.state[17] = jar.item.quality;
 

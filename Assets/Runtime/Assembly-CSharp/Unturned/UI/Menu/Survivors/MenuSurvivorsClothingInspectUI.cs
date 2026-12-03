@@ -147,7 +147,7 @@ namespace SDG.Unturned
 				if (vehicleAsset != null)
 				{
 					// TODO
-					model = VehicleTool.getVehicle(vehicleAsset.id, skinAsset.id, mythicAsset.id, vehicleAsset, skinAsset);
+					model = VehicleTool.getVehicle(vehicleAsset.id, skinAsset.id, mythicAsset?.id ?? 0, vehicleAsset, skinAsset);
 				}
 				else
 				{
