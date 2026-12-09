@@ -20,7 +20,7 @@ namespace SDG.Unturned
 #endif // !DEDICATED_SERVER
 			if (placementPreviewTransform == null)
 			{
-				placementPreviewTransform = StructureTool.getStructure(asset.id, 0);
+				placementPreviewTransform = StructureTool.GetStructure(asset, 0);
 			}
 			placementPreviewTransform.position = Vector3.zero;
 			placementPreviewTransform.rotation = Quaternion.Euler(-90, 0, 0);

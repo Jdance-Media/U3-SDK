@@ -1465,9 +1465,12 @@ namespace SDG.Unturned
 			{
 				foreach (ArenaLoadout loadout in Level.info.configData.Spawn_Loadouts)
 				{
+					CachingBcAssetRef spawnRef = new CachingBcAssetRef(loadout.Table_Guid, EAssetType.SPAWN, loadout.Table_ID);
+					if (!spawnRef.IsAssigned)
+						continue;
 					for (ushort amount = 0; amount < loadout.Amount; amount++)
 					{
-						ItemAsset itemAsset = SpawnTableTool.Resolve(loadout.Table_ID, EAssetType.ITEM, OnGetSpawnLoadoutErrorContext) as ItemAsset;
+						ItemAsset itemAsset = SpawnTableTool.Resolve(spawnRef.Get<SpawnAsset>(), EAssetType.ITEM, OnGetSpawnLoadoutErrorContext) as ItemAsset;
 						if (itemAsset != null)
 						{
 							tryAddItemAuto(new Item(itemAsset, true), true, false, true, false);

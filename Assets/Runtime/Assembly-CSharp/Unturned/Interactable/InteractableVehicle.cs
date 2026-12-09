@@ -169,8 +169,9 @@ namespace SDG.Unturned
 		public uint instanceID;
 
 		/// <summary>
-		/// Asset ID. Essentially obsolete at this point.
+		/// Asset ID. Essentially obsolete at this point. Use <see cref="asset"/>.
 		/// </summary>
+		[Obsolete("Marked for removal. Use asset.")]
 		public ushort id;
 
 		public Items trunkItems;
@@ -1730,7 +1731,8 @@ namespace SDG.Unturned
 			{
 				VehicleAsset sharedVehicleAsset = asset.FindSharedSkinVehicleAsset();
 
-				if (mythicID != 0)
+				MythicAsset mythicAsset = mythicRef.Get<MythicAsset>();
+				if (mythicAsset != null)
 				{
 					if (effectSlotsRoot == null)
 					{
@@ -1754,7 +1756,7 @@ namespace SDG.Unturned
 						effectSystems = new MythicalEffectController[effectSlots.Length];
 					}
 
-					ItemTool.ApplyMythicalEffectToMultipleTransforms(effectSlots, effectSystems, mythicID, EEffectType.AREA);
+					ItemTool.ApplyMythicalEffectToMultipleTransforms(effectSlots, effectSystems, mythicAsset, EEffectType.AREA);
 				}
 
 				if (skinAsset.overrideMeshes != null && skinAsset.overrideMeshes.Count > 0)
@@ -2259,7 +2261,7 @@ namespace SDG.Unturned
 		private bool hasDroppedScrapItemsAlready;
 		private void DropScrapItems()
 		{
-			if (!hasDroppedScrapItemsAlready && asset.dropsTableId > 0)
+			if (!hasDroppedScrapItemsAlready && asset.dropsTableSpawnRef.IsAssigned)
 			{
 				hasDroppedScrapItemsAlready = true;
 
@@ -2269,7 +2271,7 @@ namespace SDG.Unturned
 				for (int step = 0; step < drops; step++)
 				{
 					float angle = Random.Range(0, Mathf.PI * 2);
-					ItemAsset itemAsset = SpawnTableTool.Resolve(asset.dropsTableId, EAssetType.ITEM, OnGetDropsSpawnTableErrorContext) as ItemAsset;
+					ItemAsset itemAsset = SpawnTableTool.Resolve(asset.dropsTableSpawnRef.Get<SpawnAsset>(), EAssetType.ITEM, OnGetDropsSpawnTableErrorContext) as ItemAsset;
 					if (itemAsset == null)
 						continue;
 
@@ -5442,7 +5444,7 @@ namespace SDG.Unturned
 
 				foreach (LevelTrainAssociation train in Level.info.configData.Trains)
 				{
-					if (train.VehicleID == id)
+					if (train.GetVehicleRef().IsReferenceTo(asset))
 					{
 						roadIndex = train.RoadIndex;
 						break;

@@ -42,7 +42,7 @@ namespace SDG.Unturned
 		public SkinAsset GetDisplaySkinAsset() => displaySkinAsset;
 		internal SkinAsset displaySkinAsset;
 
-		[Obsolete("Marked for removal. Use GetDisplaySkinAsset.")]
+		[Obsolete("Marked for removal. Use GetDisplayMythicAsset.")]
 		public ushort displayMythic;
 
 		public MythicAsset GetDisplayMythicAsset() => displayMythicAsset;

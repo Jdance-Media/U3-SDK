@@ -1663,11 +1663,13 @@ namespace SDG.Unturned
 		/// <summary>
 		/// Spawn table to drop items from on death.
 		/// </summary>
+		[System.Obsolete("Marked for removal. Use dropsTableSpawnRef instead.")]
 		public ushort dropsTableId
 		{
-			get;
-			protected set;
+			get => dropsTableSpawnRef.LegacyId;
 		}
+
+		public CachingBcAssetRef dropsTableSpawnRef { get; protected set; }
 
 		/// <summary>
 		/// Minimum number of items to drop on death.
@@ -2442,7 +2444,9 @@ namespace SDG.Unturned
 			trunkStorage_X = p.data.ParseUInt8("Trunk_Storage_X");
 			trunkStorage_Y = p.data.ParseUInt8("Trunk_Storage_Y");
 
-			dropsTableId = p.data.ParseUInt16("Drops_Table_ID", defaultValue: 962); // Destroyed_Vehicle_Default
+			dropsTableSpawnRef = p.data.ContainsKey("Drops_Table_ID")
+				? p.data.ParseGuidOrLegacyIdV2("Drops_Table_ID", EAssetType.SPAWN)
+				: new CachingBcAssetRef(VANILLA_DESTROYED_VEHICLE_DEFAULT_SPAWN);
 			dropsMin = p.data.ParseUInt8("Drops_Min", defaultValue: 3);
 			dropsMax = p.data.ParseUInt8("Drops_Max", defaultValue: 7);
 
@@ -2785,6 +2789,8 @@ namespace SDG.Unturned
 		private static readonly System.Guid VANILLA_BATTERY_ITEM = new System.Guid("098b13be34a7411db7736b7f866ada69");
 
 		private static readonly System.Guid VANILLA_TIRE_ITEM = new System.Guid("5a59fbb525e6414e8b05be253e461ed5");
+
+		private static readonly System.Guid VANILLA_DESTROYED_VEHICLE_DEFAULT_SPAWN = new System.Guid("a89e4c12cfbd4817acf7f0789013fb95");
 
 		#region Obsolete
 		/// <summary>

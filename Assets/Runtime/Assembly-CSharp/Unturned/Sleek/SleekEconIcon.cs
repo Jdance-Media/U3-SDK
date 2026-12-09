@@ -41,7 +41,7 @@ namespace SDG.Unturned
 					// Nelson 2024-12-13: If adjusting OnIconReady behavior please carefully consider whether the
 					// texture needs to be destroyed. Currently, skin and vehicle icons are not cached.
 					// TODO: Replace with VehicleTool method that takes the assets
-					expectingIconReadyCallbackHandle = VehicleTool.getIcon(targetVehicleAsset.id, skinAsset.id, targetVehicleAsset, skinAsset, 400, 400, readableOnCPU, OnIconReady);
+					expectingIconReadyCallbackHandle = VehicleTool.GetIcon(targetVehicleAsset, skinAsset, 400, 400, readableOnCPU, OnIconReady);
 					isExpectingIconReadyCallback = true;
 					return;
 				}

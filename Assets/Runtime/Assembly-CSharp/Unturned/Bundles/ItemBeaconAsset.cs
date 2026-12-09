@@ -2,6 +2,8 @@
 // This file is part of the U3 SDK: https://github.com/smartlydressedgames/u3-sdk/    //
 // Please refer to the included LICENSE.txt for copyright notice and license details. //
 ////////////////////////////////////////////////////////////////////////////////////////
+using System;
+
 namespace SDG.Unturned
 {
 	public class ItemBeaconAsset : ItemBarricadeAsset
@@ -12,8 +14,10 @@ namespace SDG.Unturned
 		private byte _rewards;
 		public byte rewards => _rewards;
 
-		private ushort _rewardID;
-		public ushort rewardID => _rewardID;
+		[Obsolete("Marked for removal. Use rewardSpawnRef. Will be zero if using GUID.")]
+		public ushort rewardID => rewardSpawnRef.LegacyId;
+
+		public CachingBcAssetRef rewardSpawnRef { get; protected set; }
 
 		public bool ShouldScaleWithNumberOfParticipants
 		{
@@ -27,7 +31,7 @@ namespace SDG.Unturned
 
 			_wave = p.data.ParseUInt16("Wave");
 			_rewards = p.data.ParseUInt8("Rewards");
-			_rewardID = p.data.ParseUInt16("Reward_ID");
+			rewardSpawnRef = p.data.ParseGuidOrLegacyIdV2("Reward_ID", EAssetType.SPAWN);
 			ShouldScaleWithNumberOfParticipants = p.data.ParseBool("Enable_Participant_Scaling", defaultValue: true);
 		}
 

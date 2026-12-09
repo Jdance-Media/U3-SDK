@@ -1891,8 +1891,14 @@ namespace SDG.Unturned
 
 	public class ArenaLoadout
 	{
+		[System.Obsolete("Use Table_Guid.")]
 		public ushort Table_ID;
+		/// <summary>
+		/// GUID associated with a SpawnAsset. Will break Config.json if typed incorrectly.
+		/// </summary>
+		public System.Guid Table_Guid;
 		public ushort Amount;
+
 	}
 
 	public class EventsConfigData

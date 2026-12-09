@@ -2,6 +2,7 @@
 // This file is part of the U3 SDK: https://github.com/smartlydressedgames/u3-sdk/    //
 // Please refer to the included LICENSE.txt for copyright notice and license details. //
 ////////////////////////////////////////////////////////////////////////////////////////
+using System;
 using UnityEngine;
 
 namespace SDG.Unturned
@@ -190,8 +191,10 @@ namespace SDG.Unturned
 		//	get { return _durability; }
 		//}
 
-		private ushort _rewardID;
-		public ushort rewardID => _rewardID;
+		[Obsolete("Marked for removal. Use rewardSpawnRef. Will be zero if using GUID.")]
+		public ushort rewardID => rewardSpawnRef.LegacyId;
+
+		public CachingBcAssetRef rewardSpawnRef { get; protected set; }
 
 		//public override bool showQuality
 		//{
@@ -325,7 +328,7 @@ namespace SDG.Unturned
 
 			//_durability = data.readByte("Durability");
 
-			_rewardID = p.data.ParseUInt16("Reward_ID");
+			rewardSpawnRef = p.data.ParseGuidOrLegacyIdV2("Reward_ID", EAssetType.SPAWN);
 
 			rewardExperienceMin = p.data.ParseInt32("Reward_Experience_Min", defaultValue: 3);
 			rewardExperienceMax = p.data.ParseInt32("Reward_Experience_Max", defaultValue: 3);

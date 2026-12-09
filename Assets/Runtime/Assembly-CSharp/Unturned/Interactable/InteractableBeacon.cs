@@ -245,13 +245,16 @@ namespace SDG.Unturned
 			// the drops multiplier option.
 			rewardItemDropsCount = Mathf.Min(rewardItemDropsCount, 256);
 
-			for (int drop = 0; drop < rewardItemDropsCount; drop++)
+			if (asset.rewardSpawnRef.IsAssigned)
 			{
-				ItemAsset itemAsset = SpawnTableTool.Resolve(asset.rewardID, EAssetType.ITEM, OnGetRewardErrorContext) as ItemAsset;
-
-				if (itemAsset != null)
+				for (int drop = 0; drop < rewardItemDropsCount; drop++)
 				{
-					ItemManager.dropItem(new Item(itemAsset, EItemOrigin.NATURE), transform.position, false, true, true);
+					ItemAsset itemAsset = SpawnTableTool.Resolve(asset.rewardSpawnRef.Get<SpawnAsset>(), EAssetType.ITEM, OnGetRewardErrorContext) as ItemAsset;
+
+					if (itemAsset != null)
+					{
+						ItemManager.dropItem(new Item(itemAsset, EItemOrigin.NATURE), transform.position, false, true, true);
+					}
 				}
 			}
 		}

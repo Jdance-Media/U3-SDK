@@ -172,6 +172,7 @@ namespace SDG.Unturned
 					AirdropDevkitNode component = nodeGameObject.AddComponent<AirdropDevkitNode>();
 #pragma warning disable
 					component.id = airdropNode.id;
+					component.CargoSpawnTableRef = new CachingBcAssetRef(EAssetType.SPAWN, airdropNode.id);
 #pragma warning restore
 					SDG.Framework.Devkit.LevelHierarchy.AssignInstanceIdAndMarkDirty(component);
 				}
@@ -368,22 +369,10 @@ namespace SDG.Unturned
 
 							ushort id = river.readUInt16();
 
-							// Nelson 2025-03-10: Previously, this logged a warning if the returned ID was zero. This is
-							// problematic now when (for example) referencing redirector asset that points to an asset
-							// without a legacy ID.
-							Asset test = SpawnTableTool.Resolve(id, EAssetType.ITEM, OnGetTestAirdropSpawnTableErrorContext);
-							if (test == null && Assets.shouldLoadAnyAssets)
-							{
-								byte x;
-								byte y;
-
-								if (Regions.tryGetCoordinate(point, out x, out y))
-								{
-									Assets.reportError(Level.info.name + " airdrop references invalid spawn table " + id + " at (" + x + ", " + y + ")!");
-								}
-							}
-
 							_nodes.Add(new AirdropNode(point, id));
+
+							// Jdance 2026-12-08: Removed spawntable validation because it used obsolete
+							// SpawnTableTool method. The error can technically be wrong sometimes.
 						}
 						else if (type == ENodeType.EFFECT)
 						{
@@ -493,11 +482,6 @@ namespace SDG.Unturned
 			}
 
 			river.closeRiver();
-		}
-
-		private static string OnGetTestAirdropSpawnTableErrorContext()
-		{
-			return "level nodes airdrop test";
 		}
 	}
 }

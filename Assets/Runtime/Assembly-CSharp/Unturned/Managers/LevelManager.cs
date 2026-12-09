@@ -566,11 +566,15 @@ namespace SDG.Unturned
 				arenaPlayer.steamPlayer.player.teleportToLocationUnsafe(playerSpawn.point, playerSpawn.angle);
 				arenaPlayers.Add(arenaPlayer);
 
+
 				foreach (ArenaLoadout loadout in Level.info.configData.Arena_Loadouts)
 				{
+					CachingBcAssetRef tableRef = new CachingBcAssetRef(loadout.Table_Guid, EAssetType.SPAWN, loadout.Table_ID);
+					if (!tableRef.IsAssigned)
+						continue;
 					for (ushort amount = 0; amount < loadout.Amount; amount++)
 					{
-						ItemAsset itemAsset = SpawnTableTool.Resolve(loadout.Table_ID, EAssetType.ITEM, OnGetArenaLoadoutsSpawnTableErrorContext) as ItemAsset;
+						ItemAsset itemAsset = SpawnTableTool.Resolve(tableRef.Get<SpawnAsset>(), EAssetType.ITEM, OnGetArenaLoadoutsSpawnTableErrorContext) as ItemAsset;
 						if (itemAsset != null)
 						{
 							arenaPlayer.steamPlayer.player.inventory.forceAddItemAuto(new Item(itemAsset, true), true, false, true, false);

@@ -158,7 +158,7 @@ namespace SDG.Unturned
 			}
 			else
 			{
-				purchaseAsset = Assets.find(EAssetType.ITEM, node.id) as ItemAsset;
+				purchaseAsset = node.itemRef.Get<ItemAsset>();
 			}
 		}
 

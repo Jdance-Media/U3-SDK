@@ -381,7 +381,7 @@ namespace SDG.Unturned
 				}
 			}
 
-			if (Provider.isServer && dropTransform != null && asset.rubbleRewardID != 0 && playEffect && allDead)
+			if (Provider.isServer && dropTransform != null && asset.rubbleRewardSpawnRef.IsAssigned && playEffect && allDead)
 			{
 				if (asset.holidayRestriction == ENPCHoliday.NONE || Provider.modeConfigData.Objects.Allow_Holiday_Drops)
 				{
@@ -392,7 +392,7 @@ namespace SDG.Unturned
 						numDrops = Mathf.Clamp(numDrops, 0, 100);
 						for (int dropIndex = 0; dropIndex < numDrops; dropIndex++)
 						{
-							ItemAsset itemAsset = SpawnTableTool.Resolve(asset.rubbleRewardID, EAssetType.ITEM, OnGetSpawnTableErrorContext) as ItemAsset;
+							ItemAsset itemAsset = SpawnTableTool.Resolve(asset.rubbleRewardSpawnRef.Get<SpawnAsset>(), EAssetType.ITEM, OnGetSpawnTableErrorContext) as ItemAsset;
 							if (itemAsset == null)
 								continue;
 

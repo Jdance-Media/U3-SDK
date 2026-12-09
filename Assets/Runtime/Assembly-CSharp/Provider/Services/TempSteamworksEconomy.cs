@@ -479,6 +479,7 @@ namespace SDG.Provider
 			return details.getRagdollEffect(out effect);
 		}
 
+		[Obsolete("Marked for removal. Use GetInventoryParticleEffectAsset.")]
 		public ushort getInventoryParticleEffect(ulong instance)
 		{
 			DynamicEconDetails details;

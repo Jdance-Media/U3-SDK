@@ -148,7 +148,15 @@ namespace SDG.Unturned
 					int magazine = p.data.ParseInt32("Selling_" + sellingIndex + "_Magazine", defaultValue: -1);
 					int ammo = p.data.ParseInt32("Selling_" + sellingIndex + "_Ammo", defaultValue: -1);
 
-					selling[sellingIndex] = new VendorSellingItem(this, sellingIndex, sellingGuid, sellingLegacyId, sellingCost, sellingConditionsList, sellingRewardsList, sellingDescription, sight, tactical, grip, barrel, magazine, ammo);
+					CachingBcAssetRef sightRef = p.data.ParseGuidOrLegacyIdV2("Selling_" + sellingIndex + "_Sight", EAssetType.ITEM);
+					CachingBcAssetRef tacticalRef = p.data.ParseGuidOrLegacyIdV2("Selling_" + sellingIndex + "_Tactical", EAssetType.ITEM);
+					CachingBcAssetRef gripRef = p.data.ParseGuidOrLegacyIdV2("Selling_" + sellingIndex + "_Grip", EAssetType.ITEM);
+					CachingBcAssetRef barrelRef = p.data.ParseGuidOrLegacyIdV2("Selling_" + sellingIndex + "_Barrel", EAssetType.ITEM);
+					CachingBcAssetRef magazineRef = p.data.ParseGuidOrLegacyIdV2("Selling_" + sellingIndex + "_Magazine", EAssetType.ITEM);
+
+					VendorSellingItem sellingItem = new VendorSellingItem(this, sellingIndex, sellingGuid, sellingLegacyId, sellingCost, sellingConditionsList, sellingRewardsList, sellingDescription, sight, tactical, grip, barrel, magazine, ammo);
+					sellingItem.ApplyAttachmentRefs(sightRef, tacticalRef, gripRef, barrelRef, magazineRef);
+					selling[sellingIndex] = sellingItem;
 				}
 				else if (sellingType.Equals("Vehicle", System.StringComparison.InvariantCultureIgnoreCase))
 				{

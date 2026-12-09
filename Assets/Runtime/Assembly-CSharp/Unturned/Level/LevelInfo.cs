@@ -24,6 +24,14 @@ namespace SDG.Unturned
 	public class LevelTrainAssociation
 	{
 		public ushort VehicleID;
+		public System.Guid VehicleGuid;
+
+		public CachingBcAssetRef GetVehicleRef()
+		{
+			return VehicleGuid != System.Guid.Empty
+				? new CachingBcAssetRef(VehicleGuid)
+				: new CachingBcAssetRef(EAssetType.VEHICLE, VehicleID);
+		}
 		public ushort RoadIndex;
 		public float Min_Spawn_Placement = 0.1f;
 		public float Max_Spawn_Placement = 0.9f;

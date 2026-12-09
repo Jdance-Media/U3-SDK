@@ -324,13 +324,6 @@ namespace SDG.Unturned
 			return InstantiateItem(quality, state, viewmodel, itemAsset, skinAsset, /*shouldDestroyColliders*/ false, /*outTempMeshes*/ null, out tempMaterial, statTrackerCallback);
 		}
 
-		public static Transform GetItem(ushort skin, byte quality, byte[] state, bool viewmodel, ItemAsset itemAsset, GetStatTrackerValueHandler statTrackerCallback)
-		{
-			SkinAsset skinAsset = Assets.find(EAssetType.SKIN, skin) as SkinAsset;
-			Material tempMaterial;
-			return InstantiateItem(quality, state, viewmodel, itemAsset, skinAsset, /*shouldDestroyColliders*/ false, /*outTempMeshes*/ null, out tempMaterial, statTrackerCallback);
-		}
-
 		[Obsolete("Marked for removal. Do not use legacy IDs to resolve assets. Use without legacy ID.")]
 		public static Transform getItem(ushort id, ushort skin, byte quality, byte[] state, bool viewmodel, ItemAsset itemAsset, bool shouldDestroyColliders, GetStatTrackerValueHandler statTrackerCallback)
 		{
@@ -657,30 +650,7 @@ namespace SDG.Unturned
 		[Obsolete("Marked for removal. Do not use legacy IDs for resolving assets.")]
 		public static int getIcon(ushort id, byte quality, byte[] state, ItemAsset itemAsset, int x, int y, ItemIconReady callback)
 		{
-			ushort skinID = 0;
-			SkinAsset skinAsset = null;
-			string tags = string.Empty;
-			string dynamic_props = string.Empty;
-			if (Player.LocalPlayer != null)
-			{
-				bool isSharedSkin = itemAsset != null && !itemAsset.sharedSkinLookupRef.IsReferenceTo(itemAsset);
-				Asset lookupAsset = isSharedSkin ? itemAsset.sharedSkinLookupRef.Get() : itemAsset;
-				int item;
-				if (Player.LocalPlayer.channel.owner.GetItemSkinItemDefID(lookupAsset, out item))
-				{
-					if (item != 0)
-					{
-						if (!isSharedSkin || itemAsset.SharedSkinShouldApplyVisuals)
-						{
-							skinID = Provider.provider.economyService.getInventorySkinID(item);
-							skinAsset = Assets.find(EAssetType.SKIN, skinID) as SkinAsset;
-						}
-						Player.LocalPlayer.channel.owner.getTagsAndDynamicPropsForItem(item, out tags, out dynamic_props);
-					}
-				}
-			}
-
-			return GetIcon(quality, state, itemAsset, skinAsset, tags, dynamic_props, x, y, false, false, callback);
+			return GetIcon(itemAsset, quality, state, x, y, callback);
 		}
 
 		private static Queue<ItemIconInfo> icons;

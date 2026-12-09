@@ -16,15 +16,30 @@ namespace SDG.Unturned
 			return menu;
 		}
 
+		[System.Obsolete("Marked for removal. Use itemRef.")]
 		public ushort id;
+		internal System.Guid _itemGuid;
 		public uint cost;
+
+		public CachingBcAssetRef itemRef
+		{
+			get => new CachingBcAssetRef(_itemGuid, EAssetType.ITEM, id);
+			set
+			{
+				id = value.LegacyId;
+				_itemGuid = value.Guid;
+			}
+		}
 
 		protected override void readHierarchyItem(IFormattedFileReader reader)
 		{
 			base.readHierarchyItem(reader);
 
 			if (reader.containsKey("Item_ID"))
-				id = reader.readValue<ushort>("Item_ID");
+			{
+				CachingBcAssetRef.TryParse(reader.readValue("Item_ID"), EAssetType.ITEM, out CachingBcAssetRef parsedItemRef);
+				itemRef = parsedItemRef;
+			}
 
 			if (reader.containsKey("Cost"))
 				cost = reader.readValue<uint>("Cost");
@@ -34,7 +49,10 @@ namespace SDG.Unturned
 		{
 			base.writeHierarchyItem(writer);
 
-			writer.writeValue("Item_ID", id);
+			if (_itemGuid != System.Guid.Empty)
+				writer.writeValue("Item_ID", _itemGuid);
+			else
+				writer.writeValue("Item_ID", id);
 			writer.writeValue("Cost", cost);
 		}
 
@@ -45,18 +63,18 @@ namespace SDG.Unturned
 				this.volume = volume;
 
 				SizeOffset_X = 400;
-				SizeOffset_Y = 70;
+				SizeOffset_Y = 100;
 
-				ISleekUInt16Field idField = Glazier.Get().CreateUInt16Field();
+				SleekBcAssetField idField = new SleekBcAssetField(EAssetType.ITEM);
 				idField.SizeOffset_X = 200;
-				idField.SizeOffset_Y = 30;
-				idField.Value = volume.id;
-				idField.AddLabel("Item ID", ESleekSide.RIGHT);
+				idField.SizeOffset_Y = 60;
+				idField.Value = volume.itemRef;
+				idField.AddLabel("Item GUID/ID", ESleekSide.RIGHT);
 				idField.OnValueChanged += OnIdChanged;
 				AddChild(idField);
 
 				ISleekUInt32Field costField = Glazier.Get().CreateUInt32Field();
-				costField.PositionOffset_Y = 40;
+				costField.PositionOffset_Y = 70;
 				costField.SizeOffset_X = 200;
 				costField.SizeOffset_Y = 30;
 				costField.Value = volume.cost;
@@ -65,9 +83,9 @@ namespace SDG.Unturned
 				AddChild(costField);
 			}
 
-			private void OnIdChanged(ISleekUInt16Field field, ushort state)
+			private void OnIdChanged(SleekBcAssetField field)
 			{
-				volume.id = state;
+				volume.itemRef = field.Value;
 				SDG.Framework.Devkit.LevelHierarchy.MarkDirty();
 			}
 

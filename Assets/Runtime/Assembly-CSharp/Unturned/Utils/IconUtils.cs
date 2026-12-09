@@ -207,14 +207,14 @@ namespace SDG.Unturned
 				if (vehicleAsset != null)
 				{
 					const bool readableOnCPU = true;
-					VehicleTool.getIcon(vehicleAsset.id, skinAsset.id, vehicleAsset, skinAsset, 200, 200, readableOnCPU, info.onSmallItemIconReady);
-					VehicleTool.getIcon(vehicleAsset.id, skinAsset.id, vehicleAsset, skinAsset, 400, 400, readableOnCPU, info.onLargeItemIconReady);
+					VehicleTool.GetIcon(vehicleAsset, skinAsset, 200, 200, readableOnCPU, info.onSmallItemIconReady);
+					VehicleTool.GetIcon(vehicleAsset, skinAsset, 400, 400, readableOnCPU, info.onLargeItemIconReady);
 				}
 				else
 				{
 					const bool readableOnCPU = true;
-					ItemTool.getIcon(itemAsset.id, skinAsset.id, 100, itemAsset.getState(), itemAsset, skinAsset, string.Empty, string.Empty, 200, 200, true, readableOnCPU, info.onSmallItemIconReady);
-					ItemTool.getIcon(itemAsset.id, skinAsset.id, 100, itemAsset.getState(), itemAsset, skinAsset, string.Empty, string.Empty, 400, 400, true, readableOnCPU, info.onLargeItemIconReady);
+					ItemTool.GetIcon(100, itemAsset.getState(), itemAsset, skinAsset, string.Empty, string.Empty, 200, 200, true, readableOnCPU, info.onSmallItemIconReady);
+					ItemTool.GetIcon(100, itemAsset.getState(), itemAsset, skinAsset, string.Empty, string.Empty, 400, 400, true, readableOnCPU, info.onLargeItemIconReady);
 				}
 			}
 			else
@@ -230,12 +230,12 @@ namespace SDG.Unturned
 				info.gameResourcePath = Application.dataPath + "/Resources/Economy" + itemAsset.proPath;
 				info.assetImporterPath = "Assets/Resources/Economy" + itemAsset.proPath;
 #endif // UNITY_EDITOR
-				info.extraPath = ReadWrite.PATH + "/Extras/Econ/" + itemAsset.name + "_" + itemAsset.id;
+				info.extraPath = ReadWrite.PATH + "/Extras/Econ/" + itemAsset.name + "_" + (itemAsset.id > 0 ? itemAsset.id.ToString() : itemAsset.GUID.ToString());
 
 				//UnturnedLog.info(itemAsset.name);
 				const bool readableOnCPU = true;
-				ItemTool.getIcon(itemAsset.id, 0, 100, itemAsset.getState(), itemAsset, null, string.Empty, string.Empty, 200, 200, true, readableOnCPU, info.onSmallItemIconReady);
-				ItemTool.getIcon(itemAsset.id, 0, 100, itemAsset.getState(), itemAsset, null, string.Empty, string.Empty, 400, 400, true, readableOnCPU, info.onLargeItemIconReady);
+				ItemTool.GetIcon(100, itemAsset.getState(), itemAsset, null, string.Empty, string.Empty, 200, 200, true, readableOnCPU, info.onSmallItemIconReady);
+				ItemTool.GetIcon(100, itemAsset.getState(), itemAsset, null, string.Empty, string.Empty, 400, 400, true, readableOnCPU, info.onLargeItemIconReady);
 			}
 
 			icons.Add(info);
@@ -252,7 +252,7 @@ namespace SDG.Unturned
 			ExtraItemIconInfo info = new ExtraItemIconInfo();
 			info.extraPath = ReadWrite.PATH + "/Extras/Icons/" + itemAsset.name + "_" + itemAsset.id;
 			const bool readableOnCPU = true;
-			ItemTool.getIcon(itemAsset.id, 0, 100, itemAsset.getState(), itemAsset, null, string.Empty, string.Empty, itemAsset.size_x * 512, itemAsset.size_y * 512, false, readableOnCPU, info.onItemIconReady);
+			ItemTool.GetIcon(100, itemAsset.getState(), itemAsset, null, string.Empty, string.Empty, itemAsset.size_x * 512, itemAsset.size_y * 512, false, readableOnCPU, info.onItemIconReady);
 
 			extraIcons.Add(info);
 		}

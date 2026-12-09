@@ -8,24 +8,36 @@ namespace SDG.Unturned
 {
 	public class StructureTool : MonoBehaviour
 	{
+		[System.Obsolete("Marked for removal. Use version that takes ItemStructureAsset.")]
 		public static Transform getStructure(ushort id, byte hp)
 		{
 			ItemStructureAsset asset = Assets.find(EAssetType.ITEM, id) as ItemStructureAsset;
 
-			return getStructure(id, hp, 0, 0, asset);
+			return GetStructure(asset, hp, 0, 0);
 		}
 
-		private static Transform getEmptyStructure(ushort id)
+		public static Transform GetStructure(ItemStructureAsset asset, byte hp)
+		{
+			return GetStructure(asset, hp, 0, 0);
+		}
+
+		private static Transform GetEmptyStructure(ItemStructureAsset asset)
 		{
 			Transform structure = new GameObject().transform;
-			structure.name = id.ToString();
+			structure.name = asset?.id.ToString() ?? "0";
 			structure.tag = "Structure";
 			structure.gameObject.layer = LayerMasks.STRUCTURE;
 
 			return structure;
 		}
 
+		[System.Obsolete("Marked for removal. Use version without legacy ushort ID.")]
 		public static Transform getStructure(ushort id, byte hp, ulong owner, ulong group, ItemStructureAsset asset)
+		{
+			return GetStructure(asset, hp, owner, group);
+		}
+
+		public static Transform GetStructure(ItemStructureAsset asset, byte hp, ulong owner, ulong group)
 		{
 			if (asset != null)
 			{
@@ -38,10 +50,10 @@ namespace SDG.Unturned
 				if (structure == null)
 				{
 					// Assets log errors for missing game objects, so we return an empty one
-					structure = getEmptyStructure(id);
+					structure = GetEmptyStructure(asset);
 				}
 
-				structure.name = id.ToString();
+				structure.name = asset.id.ToString();
 
 				if (Provider.isServer && asset.nav != null)
 				{
@@ -68,7 +80,7 @@ namespace SDG.Unturned
 			}
 			else
 			{
-				return getEmptyStructure(id);
+				return GetEmptyStructure(asset);
 			}
 		}
 	}

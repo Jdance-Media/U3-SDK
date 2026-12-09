@@ -954,7 +954,9 @@ namespace SDG.Unturned
 						}
 						else
 						{
-							rewardAsset = SpawnTableTool.Resolve<ItemAsset>(fisherAsset.rewardID, EAssetType.ITEM, OnGetRewardErrorContext);
+							rewardAsset = fisherAsset.rewardSpawnRef.IsAssigned
+								? SpawnTableTool.Resolve<ItemAsset>(fisherAsset.rewardSpawnRef.Get<SpawnAsset>(), EAssetType.ITEM, OnGetRewardErrorContext)
+								: null;
 						}
 						nextRewardItem = rewardAsset;
 

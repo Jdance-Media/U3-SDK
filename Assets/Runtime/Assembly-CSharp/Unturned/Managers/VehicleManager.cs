@@ -257,6 +257,7 @@ namespace SDG.Unturned
 		/// <summary>
 		/// Supports redirects by VehicleRedirectorAsset. If redirector's SpawnPaintColor is set, that color is used.
 		/// </summary>
+		[Obsolete("Marked for removal.")]
 		public static InteractableVehicle spawnVehicleV2(ushort id, Vector3 point, Quaternion angle)
 		{
 			Asset asset = Assets.find(EAssetType.VEHICLE, id);
@@ -267,6 +268,7 @@ namespace SDG.Unturned
 		/// Supports redirects by VehicleRedirectorAsset. If paintColor is set that takes priority, otherwise if
 		/// redirector's SpawnPaintColor is set, that color is used,
 		/// </summary>
+		[Obsolete("Marked for removal.")]
 		public static InteractableVehicle spawnVehicleV2(ushort id, Vector3 point, Quaternion angle, Color32? paintColor)
 		{
 			Asset asset = Assets.find(EAssetType.VEHICLE, id);
@@ -276,6 +278,7 @@ namespace SDG.Unturned
 		/// <summary>
 		/// Supports redirects by VehicleRedirectorAsset. If redirector's SpawnPaintColor is set, that color is used.
 		/// </summary>
+		[Obsolete("Marked for removal.")]
 		public static InteractableVehicle spawnLockedVehicleForPlayerV2(ushort id, Vector3 point, Quaternion angle, Player player)
 		{
 			if (player == null)
@@ -291,6 +294,7 @@ namespace SDG.Unturned
 		/// Supports redirects by VehicleRedirectorAsset. If paintColor is set that takes priority, otherwise if
 		/// redirector's SpawnPaintColor is set, that color is used,
 		/// </summary>
+		[Obsolete("Marked for removal.")]
 		public static InteractableVehicle spawnLockedVehicleForPlayerV2(ushort id, Vector3 point, Quaternion angle, Player player, Color32? paintColor)
 		{
 			if (player == null)
@@ -2615,7 +2619,7 @@ namespace SDG.Unturned
 							bool alreadySpawned = false;
 							foreach (InteractableVehicle vehicle in vehicles)
 							{
-								if (vehicle.id == train.VehicleID)
+								if (train.GetVehicleRef().IsReferenceTo(vehicle.asset))
 								{
 									alreadySpawned = true;
 									break;
@@ -2640,7 +2644,7 @@ namespace SDG.Unturned
 							float time = Random.Range(train.Min_Spawn_Placement, train.Max_Spawn_Placement);
 							float roadPosition = length * time;
 
-							VehicleAsset asset = Assets.find(EAssetType.VEHICLE, train.VehicleID) as VehicleAsset;
+							VehicleAsset asset = train.GetVehicleRef().Get<VehicleAsset>();
 							if (asset != null)
 							{
 								NetId netId = NetIdRegistry.ClaimBlock(NETIDS_PER_VEHICLE);
@@ -3707,13 +3711,13 @@ namespace SDG.Unturned
 		public void sendVehicle(InteractableVehicle vehicle)
 		{ }
 
-		[System.Obsolete("spawnVehicleV2 returns the spawned instance")]
+		[System.Obsolete("Marked for removal. spawnVehicleV2 returns the spawned instance")]
 		public static void spawnVehicle(ushort id, Vector3 point, Quaternion angle)
 		{
 			spawnVehicleV2(id, point, angle);
 		}
 
-		[System.Obsolete("spawnLockedVehicleForPlayerV2 returns the spawned instance")]
+		[System.Obsolete("Marked for removal. spawnLockedVehicleForPlayerV2 returns the spawned instance")]
 		public static void spawnLockedVehicleForPlayer(ushort id, Vector3 point, Quaternion angle, Player player)
 		{
 			spawnLockedVehicleForPlayerV2(id, point, angle, player);

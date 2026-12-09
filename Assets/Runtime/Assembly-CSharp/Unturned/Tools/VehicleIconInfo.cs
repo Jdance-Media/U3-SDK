@@ -2,6 +2,7 @@
 // This file is part of the U3 SDK: https://github.com/smartlydressedgames/u3-sdk/    //
 // Please refer to the included LICENSE.txt for copyright notice and license details. //
 ////////////////////////////////////////////////////////////////////////////////////////
+using System;
 using UnityEngine;
 
 namespace SDG.Unturned
@@ -11,7 +12,9 @@ namespace SDG.Unturned
 
 	public class VehicleIconInfo
 	{
+		[Obsolete("Marked for removal.")]
 		public ushort id;
+		[Obsolete("Marked for removal.")]
 		public ushort skin;
 		public VehicleAsset vehicleAsset;
 		public SkinAsset skinAsset;

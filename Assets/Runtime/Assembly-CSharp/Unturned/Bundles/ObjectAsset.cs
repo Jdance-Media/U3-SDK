@@ -5,6 +5,10 @@
 using System.Collections.Generic;
 using UnityEngine;
 using Unturned.SystemEx;
+using System;
+using Object = UnityEngine.Object;
+
+
 
 #if UNITY_EDITOR
 using UnityEditor; // Fix some import settings when running from the editor.
@@ -425,8 +429,10 @@ namespace SDG.Unturned
 
 		public ushort[] interactabilityDrops;
 
-
+		[Obsolete("Marked for removal. Setting is not expected to update! Use interactabilityRewardSpawnRef instead.")]
 		public ushort interactabilityRewardID;
+
+		public CachingBcAssetRef interactabilityRewardSpawnRef { get; protected set; }
 		public EItemOrigin interactabilityRewardItemOrigin;
 
 		public System.Guid interactabilityEffectGuid;
@@ -520,8 +526,10 @@ namespace SDG.Unturned
 
 		public EObjectRubbleEditor rubbleEditor;
 
-
+		[Obsolete("Marked for removal. Setting is not expected to update! Use rubbleRewardSpawnRef instead.")]
 		public ushort rubbleRewardID;
+
+		public CachingBcAssetRef rubbleRewardSpawnRef { get; protected set; }
 
 		/// <summary>
 		/// Weapon must have matching blade ID to damage object.
@@ -1037,7 +1045,8 @@ namespace SDG.Unturned
 						interactabilityDrops[index] = p.data.ParseUInt16("Interactability_Drop_" + index);
 					}
 
-					interactabilityRewardID = p.data.ParseUInt16("Interactability_Reward_ID");
+					interactabilityRewardSpawnRef = p.data.ParseGuidOrLegacyIdV2("Interactability_Reward_ID", EAssetType.SPAWN);
+					interactabilityRewardID = interactabilityRewardSpawnRef.LegacyId;
 					interactabilityRewardItemOrigin = p.data.ParseEnum("Interactability_RewardItem_Origin", EItemOrigin.NATURE);
 #pragma warning disable
 					interactabilityEffect = p.data.ParseGuidOrLegacyId("Interactability_Effect", out interactabilityEffectGuid);
@@ -1079,8 +1088,9 @@ namespace SDG.Unturned
 #pragma warning disable
 					rubbleEffect = p.data.ParseGuidOrLegacyId("Interactability_Effect", out rubbleEffectGuid);
 					rubbleFinale = p.data.ParseGuidOrLegacyId("Interactability_Finale", out rubbleFinaleGuid);
+					rubbleRewardSpawnRef = p.data.ParseGuidOrLegacyIdV2("Interactability_Reward_ID", EAssetType.SPAWN);
+					rubbleRewardID = rubbleRewardSpawnRef.LegacyId;
 #pragma warning restore
-					rubbleRewardID = p.data.ParseUInt16("Interactability_Reward_ID");
 					rubbleBladeID = p.data.ParseUInt8("Interactability_Blade_ID");
 					rubbleRewardProbability = p.data.ParseFloat("Interactability_Reward_Probability", defaultValue: 1f);
 					rubbleRewardsMin = p.data.ParseUInt8("Interactability_Rewards_Min", defaultValue: 1);
@@ -1103,8 +1113,9 @@ namespace SDG.Unturned
 #pragma warning disable
 					rubbleEffect = p.data.ParseGuidOrLegacyId("Rubble_Effect", out rubbleEffectGuid);
 					rubbleFinale = p.data.ParseGuidOrLegacyId("Rubble_Finale", out rubbleFinaleGuid);
+					rubbleRewardSpawnRef = p.data.ParseGuidOrLegacyIdV2("Rubble_Reward_ID", EAssetType.SPAWN);
+					rubbleRewardID = rubbleRewardSpawnRef.LegacyId;
 #pragma warning restore
-					rubbleRewardID = p.data.ParseUInt16("Rubble_Reward_ID");
 					rubbleBladeID = p.data.ParseUInt8("Rubble_Blade_ID");
 					rubbleRewardProbability = p.data.ParseFloat("Rubble_Reward_Probability", defaultValue: 1f);
 					rubbleRewardsMin = p.data.ParseUInt8("Rubble_Rewards_Min", defaultValue: 1);

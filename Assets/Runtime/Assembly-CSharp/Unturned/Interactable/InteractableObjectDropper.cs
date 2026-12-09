@@ -22,7 +22,7 @@ namespace SDG.Unturned
 		private float lastUsed = -9999;
 
 		private ushort[] interactabilityDrops;
-		private ushort interactabilityRewardID;
+		private CachingBcAssetRef interactabilityRewardSpawnRef { get; set; }
 
 		private AudioSource audioSourceComponent;
 
@@ -54,7 +54,7 @@ namespace SDG.Unturned
 			base.updateState(asset, state);
 
 			interactabilityDrops = ((ObjectAsset) asset).interactabilityDrops;
-			interactabilityRewardID = ((ObjectAsset) asset).interactabilityRewardID;
+			interactabilityRewardSpawnRef = ((ObjectAsset) asset).interactabilityRewardSpawnRef;
 
 			initAudioSourceComponent();
 			initDropTransform();
@@ -71,9 +71,9 @@ namespace SDG.Unturned
 
 			if (objectAsset.holidayRestriction == ENPCHoliday.NONE || Provider.modeConfigData.Objects.Allow_Holiday_Drops)
 			{
-				if (interactabilityRewardID != 0)
+				if (interactabilityRewardSpawnRef.IsAssigned)
 				{
-					ItemAsset itemAsset = SpawnTableTool.Resolve(interactabilityRewardID, EAssetType.ITEM, OnGetDropSpawnTableErrorContext) as ItemAsset;
+					ItemAsset itemAsset = SpawnTableTool.Resolve(interactabilityRewardSpawnRef.Get<SpawnAsset>(), EAssetType.ITEM, OnGetDropSpawnTableErrorContext) as ItemAsset;
 
 					if (itemAsset != null)
 					{

@@ -164,6 +164,7 @@ namespace SDG.Unturned
 			return Resolve(spawnAsset, legacyTargetAssetType, errorContextCallback);
 		}
 
+		[Obsolete("Marked for removal.")]
 		public static TAsset Resolve<TAsset>(ushort spawnAssetLegacyId, EAssetType legacyTargetAssetType, System.Func<string> errorContextCallback)
 			where TAsset : Asset
 		{

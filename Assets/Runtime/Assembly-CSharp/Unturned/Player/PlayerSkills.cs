@@ -690,7 +690,7 @@ namespace SDG.Unturned
 
 				SendExperience.Invoke(GetNetId(), ENetReliability.Reliable, channel.GetOwnerTransportConnection(), experience);
 
-				ItemAsset purchaseAsset = Assets.find(EAssetType.ITEM, node.id) as ItemAsset;
+				ItemAsset purchaseAsset = node.itemRef.Get<ItemAsset>();
 				if (purchaseAsset.type == EItemType.GUN && player.inventory.HasItemByAsset(purchaseAsset))
 				{
 					player.inventory.tryAddItem(new Item(((ItemGunAsset) purchaseAsset).SelectDefaultMagazine(), EItemOrigin.ADMIN), true);

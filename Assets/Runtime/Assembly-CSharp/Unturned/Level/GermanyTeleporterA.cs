@@ -18,6 +18,9 @@ namespace SDG.Unturned
 		public float sqrRadius;
 		public string eventID;
 
+		/// <summary>
+		/// This is unfortunately a legacy ID usage that cannot be removed yet.
+		/// </summary>
 		public ushort teleportEffect;
 
 		private float lastTeleport;

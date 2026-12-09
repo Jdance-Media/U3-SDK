@@ -26,7 +26,8 @@ namespace SDG.Unturned
 		private const byte SAVEDATA_VERSION_ADDED_PER_OBJECT_CULLING_OVERRIDES = 12;
 
 		private const byte SAVEDATA_VERSION_ADDED_BUILDABLE_GUID = 13;
-		private const byte SAVEDATA_VERSION_NEWEST = SAVEDATA_VERSION_ADDED_BUILDABLE_GUID;
+		private const byte SAVEDATA_VERSION_NEWEST = SAVEDATA_VERSION_ADDED_PER_OBJECT_CULLING_OVERRIDES;
+		private const byte BUILDABLES_SAVEDATA_VERSION_ADDED_GUID = 13;
 		public static readonly byte SAVEDATA_VERSION = SAVEDATA_VERSION_NEWEST;
 
 #if BEAUTIFUL
@@ -990,7 +991,7 @@ namespace SDG.Unturned
 
 			{
 				River river = new River(Level.info.path + "/Level/Buildables.dat", false);
-				river.writeByte(SAVEDATA_VERSION);
+				river.writeByte(BUILDABLES_SAVEDATA_VERSION_ADDED_GUID);
 
 				for (byte x = 0; x < Regions.WORLD_SIZE; x++)
 				{

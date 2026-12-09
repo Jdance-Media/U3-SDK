@@ -3,6 +3,7 @@
 // Please refer to the included LICENSE.txt for copyright notice and license details. //
 ////////////////////////////////////////////////////////////////////////////////////////
 using SDG.Framework.Devkit;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -127,35 +128,55 @@ namespace SDG.Unturned
 			}
 		}
 
+		[Obsolete("Marked for removal. Will be -1 when using GUID.")]
 		public int sight
 		{
 			get;
 			protected set;
 		}
 
+		internal bool hasSightOverride;
+		internal CachingBcAssetRef sightRef;
+
+		[Obsolete("Marked for removal. Will be -1 when using GUID.")]
 		public int tactical
 		{
 			get;
 			protected set;
 		}
 
+		internal bool hasTacticalOverride;
+		internal CachingBcAssetRef tacticalRef;
+
+		[Obsolete("Marked for removal. Will be -1 when using GUID.")]
 		public int grip
 		{
 			get;
 			protected set;
 		}
 
+		internal bool hasGripOverride;
+		internal CachingBcAssetRef gripRef;
+
+		[Obsolete("Marked for removal. Will be -1 when using GUID.")]
 		public int barrel
 		{
 			get;
 			protected set;
 		}
 
+		internal bool hasBarrelOverride;
+		internal CachingBcAssetRef barrelRef;
+
+		[Obsolete("Marked for removal. Will be -1 when using GUID.")]
 		public int magazine
 		{
 			get;
 			protected set;
 		}
+
+		internal bool hasMagazineOverride;
+		internal CachingBcAssetRef magazineRef;
 
 		public int ammo
 		{
@@ -214,13 +235,17 @@ namespace SDG.Unturned
 		/// </summary>
 		internal byte[] GetGunStateOverride(ItemGunAsset gunAsset)
 		{
-			if (sight > -1 || tactical > -1 || grip > -1 || barrel > -1 || magazine > -1 || ammo > -1)
+			if (hasSightOverride || hasTacticalOverride || hasGripOverride || hasBarrelOverride || hasMagazineOverride || ammo > -1)
 			{
-				ItemSightAsset sightAsset = sight > -1 ? Assets.find(EAssetType.ITEM, MathfEx.ClampToUShort(sight)) as ItemSightAsset : gunAsset.SelectDefaultSight();
-				ItemTacticalAsset tacticalAsset = tactical > -1 ? Assets.find(EAssetType.ITEM, MathfEx.ClampToUShort(tactical)) as ItemTacticalAsset : gunAsset.SelectDefaultTactical();
-				ItemGripAsset gripAsset = grip > -1 ? Assets.find(EAssetType.ITEM, MathfEx.ClampToUShort(grip)) as ItemGripAsset : gunAsset.SelectDefaultGrip();
-				ItemBarrelAsset barrelAsset = barrel > -1 ? Assets.find(EAssetType.ITEM, MathfEx.ClampToUShort(barrel)) as ItemBarrelAsset : gunAsset.SelectDefaultBarrel();
-				ItemMagazineAsset magazineAsset = magazine > -1 ? Assets.find(EAssetType.ITEM, MathfEx.ClampToUShort(magazine)) as ItemMagazineAsset : gunAsset.SelectDefaultMagazine();
+				ItemSightAsset sightAsset = hasSightOverride ? sightRef.Get<ItemSightAsset>() : gunAsset.SelectDefaultSight();
+
+				ItemTacticalAsset tacticalAsset = hasTacticalOverride ? tacticalRef.Get<ItemTacticalAsset>() : gunAsset.SelectDefaultTactical();
+
+				ItemGripAsset gripAsset = hasGripOverride ? gripRef.Get<ItemGripAsset>() : gunAsset.SelectDefaultGrip();
+
+				ItemBarrelAsset barrelAsset = hasBarrelOverride ? barrelRef.Get<ItemBarrelAsset>() : gunAsset.SelectDefaultBarrel();
+
+				ItemMagazineAsset magazineAsset = hasMagazineOverride ? magazineRef.Get<ItemMagazineAsset>() : gunAsset.SelectDefaultMagazine();
 				byte spawnAmmo = ammo > -1 ? MathfEx.ClampToByte(ammo) : gunAsset.ammoMax;
 				byte[] state = gunAsset.GetState(sightAsset, tacticalAsset, gripAsset, barrelAsset, magazineAsset, spawnAmmo);
 				return state;
@@ -232,12 +257,63 @@ namespace SDG.Unturned
 		public VendorSellingItem(VendorAsset newOuterAsset, byte newIndex, System.Guid newTargetAssetGuid, ushort newTargetAssetLegacyId, uint newCost, NPCConditionsList newConditionsList, NPCRewardsList newRewardsList, string newDescriptionOverride, int newSight, int newTactical, int newGrip, int newBarrel, int newMagazine, int newAmmo)
 			: base(newOuterAsset, newIndex, newTargetAssetGuid, newTargetAssetLegacyId, newCost, newConditionsList, newRewardsList, newDescriptionOverride)
 		{
+#pragma warning disable
 			sight = newSight;
 			tactical = newTactical;
 			grip = newGrip;
 			barrel = newBarrel;
 			magazine = newMagazine;
+#pragma warning restore
+
+			sightRef = newSight > 0 ? new CachingBcAssetRef(EAssetType.ITEM, MathfEx.ClampToUShort(newSight)) : CachingBcAssetRef.Empty;
+			hasSightOverride = newSight > -1;
+
+			tacticalRef = newTactical > 0 ? new CachingBcAssetRef(EAssetType.ITEM, MathfEx.ClampToUShort(newTactical)) : CachingBcAssetRef.Empty;
+			hasTacticalOverride = newTactical > -1;
+
+			gripRef = newGrip > 0 ? new CachingBcAssetRef(EAssetType.ITEM, MathfEx.ClampToUShort(newGrip)) : CachingBcAssetRef.Empty;
+			hasGripOverride = newGrip > -1;
+
+			barrelRef = newBarrel > 0 ? new CachingBcAssetRef(EAssetType.ITEM, MathfEx.ClampToUShort(newBarrel)) : CachingBcAssetRef.Empty;
+			hasBarrelOverride = newBarrel > -1;
+
+			magazineRef = newMagazine > 0 ? new CachingBcAssetRef(EAssetType.ITEM, MathfEx.ClampToUShort(newMagazine)) : CachingBcAssetRef.Empty;
+			hasMagazineOverride = newMagazine > -1;
+
 			ammo = newAmmo;
+		}
+
+		internal void ApplyAttachmentRefs(CachingBcAssetRef newSight, CachingBcAssetRef newTactical, CachingBcAssetRef newGrip, CachingBcAssetRef newBarrel, CachingBcAssetRef newMagazine)
+		{
+			if (newSight.IsAssigned)
+			{
+				sightRef = newSight;
+				hasSightOverride = true;
+			}
+
+			if (newTactical.IsAssigned)
+			{
+				tacticalRef = newTactical;
+				hasTacticalOverride = true;
+			}
+
+			if (newGrip.IsAssigned)
+			{
+				gripRef = newGrip;
+				hasGripOverride = true;
+			}
+
+			if (newBarrel.IsAssigned)
+			{
+				barrelRef = newBarrel;
+				hasBarrelOverride = true;
+			}
+
+			if (newMagazine.IsAssigned)
+			{
+				magazineRef = newMagazine;
+				hasMagazineOverride = true;
+			}
 		}
 	}
 

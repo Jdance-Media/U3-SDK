@@ -146,8 +146,7 @@ namespace SDG.Unturned
 			{
 				if (vehicleAsset != null)
 				{
-					// TODO
-					model = VehicleTool.getVehicle(vehicleAsset.id, skinAsset.id, mythicAsset?.id ?? 0, vehicleAsset, skinAsset);
+					model = VehicleTool.GetVehicle(vehicleAsset, skinAsset, mythicAsset);
 				}
 				else
 				{
@@ -170,7 +169,7 @@ namespace SDG.Unturned
 						case EItemType.SHIRT:
 						{
 							// Orange Hoodie
-							model = ItemTool.getItem(3, 0, 100, itemAsset.getState(), false, getInspectedItemStatTrackerValue);
+							model = ItemTool.GetItem(100, itemAsset.getState(), false, OrangeHoodieRef.Find(), null, getInspectedItemStatTrackerValue);
 							ItemShirtAsset shirtAsset = (ItemShirtAsset) itemAsset;
 							Material shirtMaterial = new Material(Shader.Find("Standard"));
 							shirtMaterial.mainTexture = shirtAsset.shirt;
@@ -203,7 +202,7 @@ namespace SDG.Unturned
 						case EItemType.PANTS:
 						{
 							// Work Jeans
-							model = ItemTool.getItem(2, 0, 100, itemAsset.getState(), false, getInspectedItemStatTrackerValue);
+							model = ItemTool.GetItem(100, itemAsset.getState(), false, WorkJeansRef.Find(), null, getInspectedItemStatTrackerValue);
 
 							ItemPantsAsset pantsAsset = (ItemPantsAsset) itemAsset;
 							Material pantsMaterial = new Material(Shader.Find("Standard"));
@@ -253,7 +252,7 @@ namespace SDG.Unturned
 
 				if (model == null)
 				{
-					model = ItemTool.GetItem(0, 100, itemAsset.getState(), false, itemAsset, getInspectedItemStatTrackerValue);
+					model = ItemTool.GetItem(100, itemAsset.getState(), false, itemAsset, null, getInspectedItemStatTrackerValue);
 				}
 
 				if (mythicAsset != null)
@@ -391,5 +390,8 @@ namespace SDG.Unturned
 			backButton.iconColor = ESleekTint.FOREGROUND;
 			container.AddChild(backButton);
 		}
+
+		private static readonly AssetReference<ItemAsset> OrangeHoodieRef = new AssetReference<ItemAsset>("67c76cdf16024bf68b6e5d14d4c617ab");
+		private static readonly AssetReference<ItemAsset> WorkJeansRef = new AssetReference<ItemAsset>("67a6ec52e4b24ffd89f75ceee0eb5179");
 	}
 }

@@ -32,11 +32,17 @@ namespace SDG.Unturned
 			protected set;
 		}
 
+		internal bool hasSightOverride;
+		internal CachingBcAssetRef sightRef;
+
 		public int tactical
 		{
 			get;
 			protected set;
 		}
+
+		internal bool hasTacticalOverride;
+		internal CachingBcAssetRef tacticalRef;
 
 		public int grip
 		{
@@ -44,17 +50,26 @@ namespace SDG.Unturned
 			protected set;
 		}
 
+		internal bool hasGripOverride;
+		internal CachingBcAssetRef gripRef;
+
 		public int barrel
 		{
 			get;
 			protected set;
 		}
 
+		internal bool hasBarrelOverride;
+		internal CachingBcAssetRef barrelRef;
+
 		public int magazine
 		{
 			get;
 			protected set;
 		}
+
+		internal bool hasMagazineOverride;
+		internal CachingBcAssetRef magazineRef;
 
 		public int ammo
 		{
@@ -84,16 +99,21 @@ namespace SDG.Unturned
 			for (byte number = 0; number < amount; number++)
 			{
 				Item item;
-				if (sight > -1 || tactical > -1 || grip > -1 || barrel > -1 || magazine > -1 || ammo > -1)
+				if (hasSightOverride || hasTacticalOverride || hasGripOverride || hasBarrelOverride || hasMagazineOverride || ammo > -1)
 				{
 					ItemGunAsset gunAsset = asset as ItemGunAsset;
 					if (gunAsset != null)
 					{
-						ItemSightAsset sightAsset = sight > -1 ? Assets.find(EAssetType.ITEM, MathfEx.ClampToUShort(sight)) as ItemSightAsset : gunAsset.SelectDefaultSight();
-						ItemTacticalAsset tacticalAsset = tactical > -1 ? Assets.find(EAssetType.ITEM, MathfEx.ClampToUShort(tactical)) as ItemTacticalAsset : gunAsset.SelectDefaultTactical();
-						ItemGripAsset gripAsset = grip > -1 ? Assets.find(EAssetType.ITEM, MathfEx.ClampToUShort(grip)) as ItemGripAsset : gunAsset.SelectDefaultGrip();
-						ItemBarrelAsset barrelAsset = barrel > -1 ? Assets.find(EAssetType.ITEM, MathfEx.ClampToUShort(barrel)) as ItemBarrelAsset : gunAsset.SelectDefaultBarrel();
-						ItemMagazineAsset magazineAsset = magazine > -1 ? Assets.find(EAssetType.ITEM, MathfEx.ClampToUShort(magazine)) as ItemMagazineAsset : gunAsset.SelectDefaultMagazine();
+						ItemSightAsset sightAsset = hasSightOverride ? sightRef.Get<ItemSightAsset>() : gunAsset.SelectDefaultSight();
+
+						ItemTacticalAsset tacticalAsset = hasTacticalOverride ? tacticalRef.Get<ItemTacticalAsset>() : gunAsset.SelectDefaultTactical();
+
+						ItemGripAsset gripAsset = hasGripOverride ? gripRef.Get<ItemGripAsset>() : gunAsset.SelectDefaultGrip();
+
+						ItemBarrelAsset barrelAsset = hasBarrelOverride ? barrelRef.Get<ItemBarrelAsset>() : gunAsset.SelectDefaultBarrel();
+
+						ItemMagazineAsset magazineAsset = hasMagazineOverride ? magazineRef.Get<ItemMagazineAsset>() : gunAsset.SelectDefaultMagazine();
+
 						byte spawnAmmo = ammo > -1 ? MathfEx.ClampToByte(ammo) : gunAsset.ammoMax;
 						byte[] state = gunAsset.GetState(sightAsset, tacticalAsset, gripAsset, barrelAsset, magazineAsset, spawnAmmo);
 						item = new Item(asset, 1, 100, state);
@@ -221,10 +241,25 @@ namespace SDG.Unturned
 			origin = p.data.ParseEnum("Origin", EItemOrigin.CRAFT);
 
 			sight = p.data.ParseInt32("Sight", defaultValue: -1);
+			sightRef = p.data.ParseGuidOrLegacyIdV2("Sight", EAssetType.ITEM);
+			hasSightOverride = sight > -1 || sightRef.IsAssigned;
+
 			tactical = p.data.ParseInt32("Tactical", defaultValue: -1);
+			tacticalRef = p.data.ParseGuidOrLegacyIdV2("Tactical", EAssetType.ITEM);
+			hasTacticalOverride = tactical > -1 || tacticalRef.IsAssigned;
+
 			grip = p.data.ParseInt32("Grip", defaultValue: -1);
+			gripRef = p.data.ParseGuidOrLegacyIdV2("Grip", EAssetType.ITEM);
+			hasGripOverride = grip > -1 || gripRef.IsAssigned;
+
 			barrel = p.data.ParseInt32("Barrel", defaultValue: -1);
+			barrelRef = p.data.ParseGuidOrLegacyIdV2("Barrel", EAssetType.ITEM);
+			hasBarrelOverride = barrel > -1 || barrelRef.IsAssigned;
+
 			magazine = p.data.ParseInt32("Magazine", defaultValue: -1);
+			magazineRef = p.data.ParseGuidOrLegacyIdV2("Magazine", EAssetType.ITEM);
+			hasMagazineOverride = magazine > -1 || magazineRef.IsAssigned;
+
 			ammo = p.data.ParseInt32("Ammo", defaultValue: -1);
 		}
 
@@ -250,10 +285,25 @@ namespace SDG.Unturned
 			origin = p.data.ParseEnum(p.legacyPrefix + "_Origin", EItemOrigin.CRAFT);
 
 			sight = p.data.ParseInt32(p.legacyPrefix + "_Sight", defaultValue: -1);
+			sightRef = p.data.ParseGuidOrLegacyIdV2(p.legacyPrefix + "_Sight", EAssetType.ITEM);
+			hasSightOverride = sight > -1 || sightRef.IsAssigned;
+
 			tactical = p.data.ParseInt32(p.legacyPrefix + "_Tactical", defaultValue: -1);
+			tacticalRef = p.data.ParseGuidOrLegacyIdV2(p.legacyPrefix + "_Tactical", EAssetType.ITEM);
+			hasTacticalOverride = tactical > -1 || tacticalRef.IsAssigned;
+
 			grip = p.data.ParseInt32(p.legacyPrefix + "_Grip", defaultValue: -1);
+			gripRef = p.data.ParseGuidOrLegacyIdV2(p.legacyPrefix + "_Grip", EAssetType.ITEM);
+			hasGripOverride = grip > -1 || gripRef.IsAssigned;
+
 			barrel = p.data.ParseInt32(p.legacyPrefix + "_Barrel", defaultValue: -1);
+			barrelRef = p.data.ParseGuidOrLegacyIdV2(p.legacyPrefix + "_Barrel", EAssetType.ITEM);
+			hasBarrelOverride = barrel > -1 || barrelRef.IsAssigned;
+
 			magazine = p.data.ParseInt32(p.legacyPrefix + "_Magazine", defaultValue: -1);
+			magazineRef = p.data.ParseGuidOrLegacyIdV2(p.legacyPrefix + "_Magazine", EAssetType.ITEM);
+			hasMagazineOverride = magazine > -1 || magazineRef.IsAssigned;
+
 			ammo = p.data.ParseInt32(p.legacyPrefix + "_Ammo", defaultValue: -1);
 		}
 
@@ -267,10 +317,25 @@ namespace SDG.Unturned
 			shouldAutoEquip = newShouldAutoEquip;
 
 			sight = newSight;
+			sightRef = newSight > 0 ? new CachingBcAssetRef(EAssetType.ITEM, MathfEx.ClampToUShort(newSight)) : CachingBcAssetRef.Empty;
+			hasSightOverride = newSight > -1;
+
 			tactical = newTactical;
+			tacticalRef = newTactical > 0 ? new CachingBcAssetRef(EAssetType.ITEM, MathfEx.ClampToUShort(newTactical)) : CachingBcAssetRef.Empty;
+			hasTacticalOverride = newTactical > -1;
+
 			grip = newGrip;
+			gripRef = newGrip > 0 ? new CachingBcAssetRef(EAssetType.ITEM, MathfEx.ClampToUShort(newGrip)) : CachingBcAssetRef.Empty;
+			hasGripOverride = newGrip > -1;
+
 			barrel = newBarrel;
+			barrelRef = newBarrel > 0 ? new CachingBcAssetRef(EAssetType.ITEM, MathfEx.ClampToUShort(newBarrel)) : CachingBcAssetRef.Empty;
+			hasBarrelOverride = newBarrel > -1;
+
 			magazine = newMagazine;
+			magazineRef = newMagazine > 0 ? new CachingBcAssetRef(EAssetType.ITEM, MathfEx.ClampToUShort(newMagazine)) : CachingBcAssetRef.Empty;
+			hasMagazineOverride = newMagazine > -1;
+
 			ammo = newAmmo;
 			this.origin = origin;
 		}

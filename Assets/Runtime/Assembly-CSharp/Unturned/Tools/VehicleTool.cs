@@ -201,6 +201,7 @@ namespace SDG.Unturned
 			}
 		}
 
+		[Obsolete("Marked for removal. Use GetIcon without ushort parameters.")]
 		public static int getIcon(ushort id, ushort skin, VehicleAsset vehicleAsset, SkinAsset skinAsset, int x, int y, bool readableOnCPU, VehicleIconReady callback)
 		{
 			if (vehicleAsset != null)
@@ -222,6 +223,27 @@ namespace SDG.Unturned
 			VehicleIconInfo info = new VehicleIconInfo();
 			info.id = id;
 			info.skin = skin;
+			info.vehicleAsset = vehicleAsset;
+			info.skinAsset = skinAsset;
+			info.x = x;
+			info.y = y;
+			info.readableOnCPU = readableOnCPU;
+			info.callback = callback;
+			info.handle = handleCounter;
+			icons.Enqueue(info);
+			++handleCounter;
+			return info.handle;
+		}
+
+		public static int GetIcon(VehicleAsset vehicleAsset, SkinAsset skinAsset, int x, int y, bool readableOnCPU, VehicleIconReady callback)
+		{
+			if (vehicleAsset == null)
+			{
+				UnturnedLog.warn("GetIcon called with null vehicle.");
+				return -1;
+			}
+
+			VehicleIconInfo info = new VehicleIconInfo();
 			info.vehicleAsset = vehicleAsset;
 			info.skinAsset = skinAsset;
 			info.x = x;
@@ -264,9 +286,10 @@ namespace SDG.Unturned
 		}
 
 		/// <summary>
-		/// Supports redirects by VehicleRedirectorAsset. If redirector's SpawnPaintColor is set, that color is used.
+		/// Deprecated. Supports redirects by VehicleRedirectorAsset. If redirector's SpawnPaintColor is set, that color is used. Use <see cref="SpawnVehicleForPlayer(Player, Asset)"/>
 		/// </summary>
 		/// <returns>true if matching vehicle asset was found. (Not necessarily whether vehicle was spawned.)</returns>
+		[Obsolete("Marked for removal. Use SpawnVehicleForPlayer instead.")]
 		public static bool giveVehicle(Player player, ushort id)
 		{
 			// We only use this asset to check it exists. Actual redirect is handled by vehicle spawning.
@@ -301,7 +324,7 @@ namespace SDG.Unturned
 				return;
 			}
 
-			Transform vehicle = getVehicle(info.id, info.skin, 0, info.vehicleAsset, info.skinAsset);
+			Transform vehicle = GetVehicle(info.vehicleAsset, info.skinAsset, null);
 			vehicle.position = new Vector3(-256, -256, 0);
 
 			Transform icon = vehicle.Find("Icon2");
