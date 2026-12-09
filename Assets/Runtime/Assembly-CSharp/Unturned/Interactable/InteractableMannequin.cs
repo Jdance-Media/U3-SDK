@@ -604,7 +604,7 @@ namespace SDG.Unturned
 						clearClothes();
 						break;
 					case EMannequinUpdateMode.ADD:
-						if (!player.equipment.HasValidUseable || !player.equipment.IsEquipAnimationFinished || player.equipment.isBusy || player.equipment.itemAsset == null || !(player.equipment.useable is UseableClothing))
+						if (!player.equipment.HasValidUseable || !player.equipment.IsEquipAnimationFinished || player.equipment.isBusy || player.equipment.asset == null || !(player.equipment.useable is UseableClothing))
 						{
 							return;
 						}
@@ -617,7 +617,7 @@ namespace SDG.Unturned
 
 						clearVisuals();
 
-						switch (player.equipment.itemAsset.type)
+						switch (player.equipment.asset.type)
 						{
 							case EItemType.SHIRT:
 								if (shirtAsset != null)
@@ -753,7 +753,7 @@ namespace SDG.Unturned
 						byte newGlassesQuality = player.clothing.glassesQuality;
 						byte[] newGlassesState = player.clothing.glassesState;
 
-						player.clothing.updateClothes(shirt, shirtQuality, shirtState, pants, pantsQuality, pantsState, hat, hatQuality, hatState, backpack, backpackQuality, backpackState, vest, vestQuality, vestState, mask, maskQuality, maskState, glasses, glassesQuality, glassesState);
+						player.clothing.UpdateClothes(shirtAsset, shirtQuality, shirtState, pantsAsset, pantsQuality, pantsState, hatAsset, hatQuality, hatState, backpackAsset, backpackQuality, backpackState, vestAsset, vestQuality, vestState, maskAsset, maskQuality, maskState, glassesAsset, glassesQuality, glassesState);
 						UpdateClothes(newShirt, newShirtQuality, newShirtState, newPants, newPantsQuality, newPantsState, newHat, newHatQuality, newHatState, newBackpack, newBackpackQuality, newBackpackState, newVest, newVestQuality, newVestState, newMask, newMaskQuality, newMaskState, newGlasses, newGlassesQuality, newGlassesState);
 						break;
 					default:

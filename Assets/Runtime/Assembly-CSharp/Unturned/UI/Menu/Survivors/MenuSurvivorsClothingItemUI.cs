@@ -251,7 +251,7 @@ namespace SDG.Unturned
 
 		private static void onClickedScrapButton(ISleekElement button)
 		{
-			if (Provider.provider.economyService.getInventoryMythicID(item) != 0 || !InputEx.GetKey(ControlsSettings.other))
+			if (Provider.provider.economyService.GetInventoryMythicAsset(item) != null || !InputEx.GetKey(ControlsSettings.other))
 			{
 				MenuSurvivorsClothingDeleteUI.viewItem(item, instance, quantity, EDeleteMode.SALVAGE, 0);
 				MenuSurvivorsClothingDeleteUI.open();

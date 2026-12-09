@@ -6,12 +6,27 @@ namespace SDG.Unturned
 {
 	public class ZombieCloth
 	{
-		private ushort _item;
-		public ushort item => _item;
+		[System.Obsolete("Marked for removal. Use itemRef.")]
+		public ushort item => _itemRef.LegacyId != 0 ? _itemRef.LegacyId : GetAsset()?.id ?? 0;
 
+		private CachingBcAssetRef _itemRef;
+
+		public CachingBcAssetRef itemRef => _itemRef;
+
+		[System.Obsolete("Marked for removal. Use version that takes CachingBcAssetRef.")]
 		public ZombieCloth(ushort newItem)
 		{
-			_item = newItem;
+			_itemRef = new CachingBcAssetRef(EAssetType.ITEM, newItem);
+		}
+
+		public ZombieCloth(CachingBcAssetRef newItemRef)
+		{
+			_itemRef = newItemRef;
+		}
+
+		public ItemAsset GetAsset()
+		{
+			return _itemRef.Get<ItemAsset>();
 		}
 	}
 }

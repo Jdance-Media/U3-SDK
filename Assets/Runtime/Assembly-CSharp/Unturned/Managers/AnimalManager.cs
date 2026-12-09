@@ -159,9 +159,16 @@ namespace SDG.Unturned
 			}
 		}
 
+		[Obsolete("Marked for removal. Use GiveAnimal(Player, AnimalAsset).")]
 		public static bool giveAnimal(Player player, ushort id)
 		{
 			AnimalAsset asset = Assets.find(EAssetType.ANIMAL, id) as AnimalAsset;
+
+			return GiveAnimal(player, asset);
+		}
+
+		public static bool GiveAnimal(Player player, AnimalAsset asset)
+		{
 
 			if (asset != null)
 			{
@@ -175,7 +182,7 @@ namespace SDG.Unturned
 					point = hit.point;
 				}
 
-				spawnAnimal(id, point, player.transform.rotation);
+				SpawnAnimal(asset, point, player.transform.rotation);
 
 				return true;
 			}
@@ -183,12 +190,23 @@ namespace SDG.Unturned
 			return false;
 		}
 
+		[Obsolete("Marked for removal. Use SpawnAnimal(AnimalAsset, Vector3, Quaternion).")]
 		public static void spawnAnimal(ushort id, Vector3 point, Quaternion angle)
 		{
+			AnimalAsset asset = Assets.find(EAssetType.ANIMAL, id) as AnimalAsset;
+
+			SpawnAnimal(asset, point, angle);
+		}
+
+		public static void SpawnAnimal(AnimalAsset asset, Vector3 point, Quaternion angle)
+		{
+			if (asset == null)
+				return;
+
 			// Try to find a dead animal with the same ID and just respawn that
 			foreach (Animal existingAnimal in animals)
 			{
-				if (existingAnimal.id == id && existingAnimal.isDead)
+				if (asset.GUID == existingAnimal.asset.GUID && existingAnimal.isDead)
 				{
 					existingAnimal.sendRevive(point, Random.Range(0, 360f));
 					return;
@@ -196,20 +214,18 @@ namespace SDG.Unturned
 			}
 
 			// Didn't find a dead animal, so spawn a new one
-			AnimalAsset asset = Assets.find(EAssetType.ANIMAL, id) as AnimalAsset;
-			if (asset != null)
-			{
-				Animal animal = manager.addAnimal(id, point, angle.eulerAngles.y, false);
-				AnimalSpawnpoint spawnpoint = new AnimalSpawnpoint(0, point); // Temporary hack to fix packs, but not priority to fix because it's only for testing.
 
-				PackInfo animalPack = new PackInfo();
-				animal.pack = animalPack;
-				animalPack.animals.Add(animal);
-				animalPack.spawns.Add(spawnpoint);
-				packs.Add(animalPack);
+			Animal animal = manager.AddAnimal(asset, point, angle.eulerAngles.y, false);
+			AnimalSpawnpoint spawnpoint = new AnimalSpawnpoint(0, point); // Temporary hack to fix packs, but not priority to fix because it's only for testing.
 
-				SendSingleAnimal.Invoke(ENetReliability.Reliable, Provider.GatherRemoteClientConnections(), WriteSingleAnimal, animal);
-			}
+			PackInfo animalPack = new PackInfo();
+			animal.pack = animalPack;
+			animalPack.animals.Add(animal);
+			animalPack.spawns.Add(spawnpoint);
+			packs.Add(animalPack);
+
+			SendSingleAnimal.Invoke(ENetReliability.Reliable, Provider.GatherRemoteClientConnections(), WriteSingleAnimal, animal);
+			
 		}
 
 		public static void getAnimalsInRadius(Vector3 center, float sqrRadius, List<Animal> result)
@@ -231,7 +247,7 @@ namespace SDG.Unturned
 			}
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void tellAnimalAlive(CSteamID steamID, ushort index, Vector3 newPosition, byte newAngle)
 		{
 			ReceiveAnimalAlive(index, newPosition, newAngle);
@@ -249,7 +265,7 @@ namespace SDG.Unturned
 			animals[index].tellAlive(newPosition, newAngle);
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void tellAnimalDead(CSteamID steamID, ushort index, Vector3 newRagdoll, byte newRagdollEffect)
 		{
 			ReceiveAnimalDead(index, newRagdoll, (ERagdollEffect) newRagdollEffect);
@@ -269,9 +285,10 @@ namespace SDG.Unturned
 
 		private static uint seq;
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal. Has no implementation.")]
 		public void tellAnimalStates(CSteamID steamID)
-		{ }
+		{
+		}
 
 		private static readonly ClientStaticMethod SendAnimalStates = ClientStaticMethod.Get(ReceiveAnimalStates);
 		[SteamCall(ESteamCallValidation.ONLY_FROM_SERVER)]
@@ -309,7 +326,7 @@ namespace SDG.Unturned
 			}
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void askAnimalStartle(CSteamID steamID, ushort index)
 		{
 			ReceiveAnimalStartle(index, 0);
@@ -327,7 +344,7 @@ namespace SDG.Unturned
 			animals[index].PlayStartleAnimation(animationIndex);
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void askAnimalAttack(CSteamID steamID, ushort index)
 		{
 			ReceiveAnimalAttack(index, 0);
@@ -363,7 +380,7 @@ namespace SDG.Unturned
 			animals[index].askPanic();
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal. Has no implementation.")]
 		public void tellAnimals(CSteamID steamID)
 		{ }
 
@@ -382,8 +399,8 @@ namespace SDG.Unturned
 
 		private static void ReadSingleAnimal(NetPakReader reader)
 		{
-			ushort assetId;
-			reader.ReadUInt16(out assetId);
+			AssetReference<AnimalAsset> assetRef;
+			reader.ReadAssetReference(out assetRef);
 			Vector3 position;
 			reader.ReadClampedVector3(out position);
 			float yaw;
@@ -391,10 +408,10 @@ namespace SDG.Unturned
 			bool isAlive;
 			reader.ReadBit(out isAlive);
 
-			manager.addAnimal(assetId, position, yaw, isAlive);
+			manager.AddAnimal(assetRef.Find(), position, yaw, isAlive);
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal. Has no implementation.")]
 		public void tellAnimal(CSteamID steamID)
 		{ }
 
@@ -405,7 +422,7 @@ namespace SDG.Unturned
 			ReadSingleAnimal(context.reader);
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal. Has no implementation.")]
 		public void askAnimals(CSteamID steamID)
 		{ }
 
@@ -424,13 +441,13 @@ namespace SDG.Unturned
 			}
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal. Has no implementation.")]
 		public void sendAnimal(Animal animal, NetPakWriter writer)
 		{ }
 
 		private static void WriteSingleAnimal(NetPakWriter writer, Animal animal)
 		{
-			writer.WriteUInt16(animal.id);
+			writer.WriteAssetReference<AnimalAsset>(animal.asset.ToReference());
 			writer.WriteClampedVector3(animal.transform.position);
 			writer.WriteDegrees(animal.transform.eulerAngles.y);
 			writer.WriteBit(animal.isDead);
@@ -466,14 +483,14 @@ namespace SDG.Unturned
 			if (animal == null || animal.asset == null || animal.transform == null)
 				return; // Silent because other exceptions have been thrown if it's this broken.
 
-			if (animal.asset.rewardID != 0)
+			if (animal.asset.rewardTableRef.IsAssigned)
 			{
 				int rewards = Random.Range(animal.asset.rewardMin, animal.asset.rewardMax + 1);
 				// Prevent players from crashing themselves with huge numbers of items.
 				rewards = Mathf.Clamp(rewards, 0, 100);
 				for (int reward = 0; reward < rewards; reward++)
 				{
-					ItemAsset itemAsset = SpawnTableTool.Resolve(animal.asset.rewardID, EAssetType.ITEM, animal.asset.OnGetRewardSpawnTableErrorContext) as ItemAsset;
+					ItemAsset itemAsset = SpawnTableTool.Resolve(animal.asset.rewardTableRef.Get<SpawnAsset>(), EAssetType.ITEM, animal.asset.OnGetRewardSpawnTableErrorContext) as ItemAsset;
 
 					if (itemAsset != null)
 					{
@@ -483,21 +500,21 @@ namespace SDG.Unturned
 			}
 			else
 			{
-				if (animal.asset.meat != 0 || animal.asset.meatGuid != Guid.Empty)
+				if (animal.asset.meatRef.IsAssigned)
 				{
 					int drops = Random.Range(2, 5);
 					for (int step = 0; step < drops; step++)
 					{
-						ItemManager.dropItem(new Item(Assets.FindByGuidOrLegacyId(animal.asset.meatGuid, EAssetType.ITEM, animal.asset.meat) as ItemAsset, EItemOrigin.NATURE), animal.transform.position, false, Dedicator.IsDedicatedServer, true);
+						ItemManager.dropItem(new Item(animal.asset.meatRef.Get<ItemAsset>(), EItemOrigin.NATURE), animal.transform.position, false, Dedicator.IsDedicatedServer, true);
 					}
 				}
 
-				if (animal.asset.pelt != 0 || animal.asset.peltGuid != Guid.Empty)
+				if (animal.asset.peltRef.IsAssigned)
 				{
 					int drops = Random.Range(2, 5);
 					for (int step = 0; step < drops; step++)
 					{
-						ItemManager.dropItem(new Item(Assets.FindByGuidOrLegacyId(animal.asset.peltGuid, EAssetType.ITEM, animal.asset.pelt) as ItemAsset, EItemOrigin.NATURE), animal.transform.position, false, Dedicator.IsDedicatedServer, true);
+						ItemManager.dropItem(new Item(animal.asset.peltRef.Get<ItemAsset>(), EItemOrigin.NATURE), animal.transform.position, false, Dedicator.IsDedicatedServer, true);
 					}
 				}
 			}
@@ -510,6 +527,7 @@ namespace SDG.Unturned
 		/// <param name="point">Position to spawn the animal.</param>
 		/// <param name="angle">Angle to spawn the animal.</param>
 		/// <param name="isDead">Whether the animal is dead or not.</param>
+		[System.Obsolete("Marked for removal. Use AddAnimal(AnimalAsset, Vector3, float, bool).")]
 		private Animal addAnimal(ushort id, Vector3 point, float angle, bool isDead)
 		{
 			ThreadUtil.ConditionalAssertIsGameThread();
@@ -517,6 +535,15 @@ namespace SDG.Unturned
 			Animal character = null;
 
 			AnimalAsset asset = Assets.find(EAssetType.ANIMAL, id) as AnimalAsset;
+			return AddAnimal(asset, point, angle, isDead);
+		}
+
+		private Animal AddAnimal(AnimalAsset asset, Vector3 point, float angle, bool isDead)
+		{
+			ThreadUtil.ConditionalAssertIsGameThread();
+
+			Animal character = null;
+
 			if (asset != null)
 			{
 				try
@@ -537,11 +564,12 @@ namespace SDG.Unturned
 
 					Quaternion rotation = Quaternion.Euler(0, angle, 0);
 					GameObject animalGameObject = Instantiate(animalPrefab, point, rotation);
-					animalGameObject.name = id.ToString(); // Older systems might rely on name.
+					animalGameObject.name = asset.id.ToString(); // Older systems might rely on name.
 
 					character = animalGameObject.AddComponent<Animal>();
 					character.index = (ushort) animals.Count;
-					character.id = id;
+					character.id = asset.id;
+					character.asset = asset;
 					character.isDead = isDead;
 					character.init();
 
@@ -804,17 +832,17 @@ namespace SDG.Unturned
 							Vector3 point = spawn.point;
 							point.y += 0.1f;
 
-							ushort id;
+							AnimalAsset animalAsset;
 							if (info.pack.animals.Count > 0)
 							{
-								id = info.pack.animals[0].id;
+								animalAsset = info.pack.animals[0].asset;
 							}
 							else
 							{
-								id = LevelAnimals.getAnimal(spawn);
+								animalAsset = LevelAnimals.GetAnimal(spawn);
 							}
 
-							Animal animal = addAnimal(id, point, Random.Range(0f, 360f), false);
+							Animal animal = AddAnimal(animalAsset, point, Random.Range(0f, 360f), false);
 							if (animal != null)
 							{
 								animal.pack = info.pack;

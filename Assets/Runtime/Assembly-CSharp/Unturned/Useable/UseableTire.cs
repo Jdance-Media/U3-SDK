@@ -34,7 +34,7 @@ namespace SDG.Unturned
 
 			if (!Dedicator.IsDedicatedServer)
 			{
-				player.playSound(((ItemToolAsset) player.equipment.itemAsset).use);
+				player.playSound(((ItemToolAsset) player.equipment.asset).use);
 			}
 
 			if (Provider.isServer)
@@ -71,15 +71,15 @@ namespace SDG.Unturned
 					return false;
 				}
 
-				if (((ItemTireAsset) player.equipment.itemAsset).mode == EUseableTireMode.ADD)
+				if (((ItemTireAsset) player.equipment.asset).mode == EUseableTireMode.ADD)
 				{
-					if (!info.vehicle.IsTireCompatible(player.equipment.itemAsset))
+					if (!info.vehicle.IsTireCompatible(player.equipment.asset))
 					{
 						return false;
 					}
 				}
 
-				int wheelIndex = info.vehicle.getClosestAliveTireIndex(info.point, ((ItemTireAsset) player.equipment.itemAsset).mode == EUseableTireMode.REMOVE);
+				int wheelIndex = info.vehicle.getClosestAliveTireIndex(info.point, ((ItemTireAsset) player.equipment.asset).mode == EUseableTireMode.REMOVE);
 				if (wheelIndex == -1)
 				{
 					return false;
@@ -117,15 +117,15 @@ namespace SDG.Unturned
 					return false;
 				}
 
-				if (((ItemTireAsset) player.equipment.itemAsset).mode == EUseableTireMode.ADD)
+				if (((ItemTireAsset) player.equipment.asset).mode == EUseableTireMode.ADD)
 				{
-					if (!info.vehicle.IsTireCompatible(player.equipment.itemAsset))
+					if (!info.vehicle.IsTireCompatible(player.equipment.asset))
 					{
 						return false;
 					}
 				}
 
-				int wheelIndex = info.vehicle.getClosestAliveTireIndex(info.point, ((ItemTireAsset) player.equipment.itemAsset).mode == EUseableTireMode.REMOVE);
+				int wheelIndex = info.vehicle.getClosestAliveTireIndex(info.point, ((ItemTireAsset) player.equipment.asset).mode == EUseableTireMode.REMOVE);
 				if (wheelIndex == -1)
 				{
 					return false;
@@ -193,7 +193,7 @@ namespace SDG.Unturned
 
 				if (vehicle != null && vehicle.isTireReplaceable && vehicleWheelIndex != -1)
 				{
-					if (((ItemTireAsset) player.equipment.itemAsset).mode == EUseableTireMode.ADD)
+					if (((ItemTireAsset) player.equipment.asset).mode == EUseableTireMode.ADD)
 					{
 						if (!vehicle.tires[vehicleWheelIndex].isAlive)
 						{
@@ -211,7 +211,7 @@ namespace SDG.Unturned
 							// Safe zone or plugin may have prevented it.
 							if (!vehicle.tires[vehicleWheelIndex].isAlive)
 							{
-								player.inventory.forceAddItem(new Item(Assets.FindByGuidOrLegacyId(vehicle.asset.tireGuid, EAssetType.ITEM, vehicle.asset.tireID) as ItemAsset, true), false);
+								player.inventory.forceAddItem(new Item(vehicle.asset.tireItemRef.Get<ItemAsset>(), true), false);
 							}
 						}
 					}
@@ -219,7 +219,7 @@ namespace SDG.Unturned
 					vehicle = null;
 				}
 
-				if (((ItemTireAsset) player.equipment.itemAsset).mode == EUseableTireMode.ADD)
+				if (((ItemTireAsset) player.equipment.asset).mode == EUseableTireMode.ADD)
 				{
 					if (Provider.isServer)
 					{
@@ -240,7 +240,7 @@ namespace SDG.Unturned
 				player.equipment.isBusy = false;
 				isUsing = false;
 
-				if (((ItemTireAsset) player.equipment.itemAsset).mode == EUseableTireMode.ADD)
+				if (((ItemTireAsset) player.equipment.asset).mode == EUseableTireMode.ADD)
 				{
 					if (Provider.isServer && wasSuccessfullyUsed)
 					{

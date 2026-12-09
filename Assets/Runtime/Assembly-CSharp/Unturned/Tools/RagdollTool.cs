@@ -207,7 +207,15 @@ namespace SDG.Unturned
 			applyRagdollEffect(model, effect);
 		}
 
+		[System.Obsolete("Marked for removal. Use version that takes ItemClothingAsset.")]
 		public static Transform ragdollZombie(Vector3 point, Quaternion rotation, Transform skeleton, Vector3 ragdoll, byte type, byte shirt, byte pants, byte hat, byte gear, ushort hatID, ushort gearID, bool isMega, ERagdollEffect effect)
+		{
+			ItemClothingAsset hatAsset = Assets.find(EAssetType.ITEM, hatID) as ItemClothingAsset;
+			ItemClothingAsset gearAsset = Assets.find(EAssetType.ITEM, gearID) as ItemClothingAsset;
+			return RagdollZombie(point, rotation, skeleton, ragdoll, type, shirt, pants, hat, gear, hatAsset, gearAsset, isMega, effect);
+		}
+
+		public static Transform RagdollZombie(Vector3 point, Quaternion rotation, Transform skeleton, Vector3 ragdoll, byte type, byte shirt, byte pants, byte hat, byte gear, ItemClothingAsset hatAsset, ItemClothingAsset gearAsset, bool isMega, ERagdollEffect effect)
 		{
 			if (!GraphicsSettings.ragdolls)
 			{
@@ -251,13 +259,20 @@ namespace SDG.Unturned
 
 			Transform attachmentModel_0;
 			Transform attachmentModel_1;
-			ZombieClothing.apply(model, clothingFlags, null, model.Find("Model_1").GetComponent<SkinnedMeshRenderer>(), type, shirt, pants, hat, gear, hatID, gearID, out attachmentModel_0, out attachmentModel_1);
+			ZombieClothing.Apply(model, clothingFlags, null, model.Find("Model_1").GetComponent<SkinnedMeshRenderer>(), type, shirt, pants, hat, gear, hatAsset, gearAsset, out attachmentModel_0, out attachmentModel_1);
 
 			applyRagdollEffect(model, effect);
 			return model;
 		}
 
+		[System.Obsolete("Marked for removal. Use version that takes AnimalAsset instead.")]
 		public static void ragdollAnimal(Vector3 point, Quaternion rotation, Transform skeleton, Vector3 ragdoll, ushort id, ERagdollEffect effect)
+		{
+			AnimalAsset animalAsset = Assets.find(EAssetType.ANIMAL, id) as AnimalAsset;
+			RagdollAnimal(point, rotation, skeleton, ragdoll, animalAsset, effect);
+		}
+
+		public static void RagdollAnimal(Vector3 point, Quaternion rotation, Transform skeleton, Vector3 ragdoll, AnimalAsset animalAsset, ERagdollEffect effect)
 		{
 			if (!GraphicsSettings.ragdolls)
 			{
@@ -269,14 +284,12 @@ namespace SDG.Unturned
 			ragdoll.z += Random.Range(-16f, 16f);
 			ragdoll *= Player.LocalPlayer != null && Player.LocalPlayer.skills.boost == EPlayerBoost.FLIGHT ? 256 : 32;
 
-			AnimalAsset asset = Assets.find(EAssetType.ANIMAL, id) as AnimalAsset;
-
-			if (asset == null)
+			if (animalAsset == null)
 			{
 				return;
 			}
 
-			Transform model = GameObject.Instantiate(asset.ragdoll, point + (Vector3.up * 0.1f), rotation * Quaternion.Euler(0, 90, 0)).transform;
+			Transform model = GameObject.Instantiate(animalAsset.ragdoll, point + (Vector3.up * 0.1f), rotation * Quaternion.Euler(0, 90, 0)).transform;
 			model.name = "Ragdoll";
 			EffectManager.RegisterDebris(model.gameObject);
 

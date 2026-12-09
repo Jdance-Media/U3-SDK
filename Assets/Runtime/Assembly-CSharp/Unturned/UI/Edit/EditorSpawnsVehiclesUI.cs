@@ -19,11 +19,11 @@ namespace SDG.Unturned
 		private static ISleekButton[] vehicleButtons;
 
 		private static SleekColorPicker tableColorPicker;
-		private static ISleekUInt16Field tableIDField;
+		private static ISleekField tableIDField;
 		private static ISleekField tierNameField;
 		private static SleekButtonIcon addTierButton;
 		private static SleekButtonIcon removeTierButton;
-		private static ISleekUInt16Field vehicleIDField;
+		private static ISleekField vehicleIDField;
 		private static SleekButtonIcon addVehicleButton;
 		private static SleekButtonIcon removeVehicleButton;
 
@@ -103,7 +103,7 @@ namespace SDG.Unturned
 
 				selectedBox.Text = table.name;
 				tableNameField.Text = table.name;
-				tableIDField.Value = table.tableID;
+				tableIDField.Text = EditorSpawns.FormatAssetRef(table.tableRef);
 				tableColorPicker.state = table.color;
 
 				if (tierButtons != null)
@@ -208,7 +208,7 @@ namespace SDG.Unturned
 			{
 				selectedBox.Text = "";
 				tableNameField.Text = "";
-				tableIDField.Value = 0;
+				tableIDField.Text = string.Empty;
 				tableColorPicker.state = Color.white;
 
 				if (tierButtons != null)
@@ -270,11 +270,12 @@ namespace SDG.Unturned
 			}
 		}
 
-		private static void onTableIDFieldTyped(ISleekUInt16Field field, ushort state)
+		private static void onTableIDFieldTyped(ISleekField field, string state)
 		{
 			if (EditorSpawns.selectedVehicle < LevelVehicles.tables.Count)
 			{
-				LevelVehicles.tables[EditorSpawns.selectedVehicle].tableID = state;
+				CachingBcAssetRef.TryParse(state, EAssetType.SPAWN, out CachingBcAssetRef assetRef);
+				LevelVehicles.tables[EditorSpawns.selectedVehicle].tableRef = assetRef;
 			}
 		}
 
@@ -406,17 +407,21 @@ namespace SDG.Unturned
 		{
 			if (EditorSpawns.selectedVehicle < LevelVehicles.tables.Count && selectedTier < LevelVehicles.tables[EditorSpawns.selectedVehicle].tiers.Count)
 			{
-				VehicleAsset asset = VehicleTool.FindVehicleByLegacyIdAndHandleRedirects(vehicleIDField.Value);
-
-				if (asset != null)
+				if (CachingBcAssetRef.TryParse(vehicleIDField.Text, EAssetType.VEHICLE, out CachingBcAssetRef assetRef))
 				{
-					LevelVehicles.tables[EditorSpawns.selectedVehicle].addVehicle(selectedTier, vehicleIDField.Value);
-					updateSelection();
+					Asset asset = assetRef.Get();
+					VehicleAsset vehicleAsset = asset is VehicleRedirectorAsset redirector ? redirector.TargetVehicle.Find() : asset as VehicleAsset;
 
-					spawnsScrollBox.ScrollToBottom();
+					if (vehicleAsset != null)
+					{
+						LevelVehicles.tables[EditorSpawns.selectedVehicle].AddVehicle(selectedTier, assetRef);
+						updateSelection();
+
+						spawnsScrollBox.ScrollToBottom();
+					}
 				}
 
-				vehicleIDField.Value = 0;
+				vehicleIDField.Text = string.Empty;
 			}
 		}
 
@@ -531,12 +536,12 @@ namespace SDG.Unturned
 			tableColorPicker.onColorPicked = onVehicleColorPicked;
 			spawnsScrollBox.AddChild(tableColorPicker);
 
-			tableIDField = Glazier.Get().CreateUInt16Field();
+			tableIDField = Glazier.Get().CreateStringField();
 			tableIDField.PositionOffset_X = 240;
 			tableIDField.PositionOffset_Y = 130;
 			tableIDField.SizeOffset_X = 200;
 			tableIDField.SizeOffset_Y = 30;
-			tableIDField.OnValueChanged += onTableIDFieldTyped;
+			tableIDField.OnTextChanged += onTableIDFieldTyped;
 			tableIDField.AddLabel(localization.format("TableIDFieldLabelText"), ESleekSide.LEFT);
 			spawnsScrollBox.AddChild(tableIDField);
 
@@ -567,7 +572,7 @@ namespace SDG.Unturned
 			removeTierButton.onClickedButton += onClickedRemoveTierButton;
 			spawnsScrollBox.AddChild(removeTierButton);
 
-			vehicleIDField = Glazier.Get().CreateUInt16Field();
+			vehicleIDField = Glazier.Get().CreateStringField();
 			vehicleIDField.PositionOffset_X = 240;
 			vehicleIDField.SizeOffset_X = 200;
 			vehicleIDField.SizeOffset_Y = 30;

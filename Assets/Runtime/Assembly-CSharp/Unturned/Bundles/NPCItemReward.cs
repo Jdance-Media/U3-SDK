@@ -182,7 +182,7 @@ namespace SDG.Unturned
 
 			rewardBox.AddChild(itemImage);
 
-			itemImage.Refresh(itemAsset.id, 100, itemAsset.getState(false), itemAsset, Mathf.RoundToInt(itemImage.SizeOffset_X), Mathf.RoundToInt(itemImage.SizeOffset_Y));
+			itemImage.Refresh(itemAsset, 100, itemAsset.getState(false), Mathf.RoundToInt(itemImage.SizeOffset_X), Mathf.RoundToInt(itemImage.SizeOffset_Y));
 
 			ISleekLabel rewardLabel = Glazier.Get().CreateLabel();
 			rewardLabel.PositionOffset_X = 10 + itemImage.SizeOffset_X;

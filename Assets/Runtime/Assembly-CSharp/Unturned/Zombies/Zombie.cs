@@ -2,8 +2,10 @@
 // This file is part of the U3 SDK: https://github.com/smartlydressedgames/u3-sdk/    //
 // Please refer to the included LICENSE.txt for copyright notice and license details. //
 ////////////////////////////////////////////////////////////////////////////////////////
+using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 namespace SDG.Unturned
 {
@@ -76,12 +78,24 @@ namespace SDG.Unturned
 		/// <summary>
 		/// Overrides hat item from zombie table with a specific item ID.
 		/// </summary>
+		[Obsolete("Marked for removal. Use hatAsset instead.")]
 		private ushort hatID => speciality.IsDLVolatile() ? (ushort) 960 : (ushort) 0;
 
 		/// <summary>
 		/// Overrides gear item from zombie table with a specific item ID.
 		/// </summary>
+		[Obsolete("Marked for removal. Use gearAsset instead.")]
 		private ushort gearID => speciality.IsDLVolatile() ? (ushort) 961 : (ushort) 0;
+
+		/// <summary>
+		/// Overrides hat item from zombie table with a specific item.
+		/// </summary>
+		private ItemClothingAsset hatAsset => speciality.IsDLVolatile() ? DL_Volatile_Jaw_Ref.Find() : null;
+
+		/// <summary>
+		/// Overrides gear item from zombie table with a specific item.
+		/// </summary>
+		private ItemClothingAsset gearAsset => speciality.IsDLVolatile() ? DL_Volatile_Chest_Ref.Find() : null;
 
 		private byte _move;
 		public byte move
@@ -465,7 +479,7 @@ namespace SDG.Unturned
 			{
 				ragdoll = newRagdoll;
 
-				Transform ragdollModel = RagdollTool.ragdollZombie(transform.position, transform.rotation, skeleton, ragdoll, type, shirt, pants, hat, gear, hatID, gearID, isMega, ragdollEffect);
+				Transform ragdollModel = RagdollTool.RagdollZombie(transform.position, transform.rotation, skeleton, ragdoll, type, shirt, pants, hat, gear, hatAsset, gearAsset, isMega, ragdollEffect);
 				// Nelson 2024-08-12: Feels hacky to check ragdoll effect when overriding this material, but at the
 				// moment all ragdoll effects override material - wasn't working on volatiles. (public issue #4635)
 				if (ragdollModel != null && speciality.IsDLVolatile() && ragdollEffect == ERagdollEffect.None)
@@ -1566,7 +1580,7 @@ namespace SDG.Unturned
 			if (!Dedicator.IsDedicatedServer)
 			{
 				ZombieClothing.EApplyFlags clothingFlags = isMega ? ZombieClothing.EApplyFlags.Mega : ZombieClothing.EApplyFlags.None;
-				ZombieClothing.apply(animator.transform, clothingFlags, renderer_0, renderer_1, type, shirt, pants, hat, gear, hatID, gearID, out attachmentModel_0, out attachmentModel_1);
+				ZombieClothing.Apply(animator.transform, clothingFlags, renderer_0, renderer_1, type, shirt, pants, hat, gear, hatAsset, gearAsset, out attachmentModel_0, out attachmentModel_1);
 
 				Material skinOverride = null;
 				switch (speciality)
@@ -3572,6 +3586,10 @@ namespace SDG.Unturned
 		private static readonly AssetReference<EffectAsset> Zombie_5_Ref = new AssetReference<EffectAsset>("50872061be8e411ea28780fcb7aa7cef"); // Ground Pounder Ring (128)
 		private static readonly AssetReference<EffectAsset> Zombie_6_Ref = new AssetReference<EffectAsset>("23363b069ad740819f1d7131656f8ca7"); // Electric Impact Sparks (129)
 		private static readonly AssetReference<EffectAsset> Zombie_7_Ref = new AssetReference<EffectAsset>("36b272f5be8c4427b0fdd0625f361c15"); // Nuclear Acid (149)
+
+		private static readonly AssetReference<ItemClothingAsset> DL_Volatile_Jaw_Ref = new AssetReference<ItemClothingAsset>("35d5e37d7fe0490eafc4cf7e75217edf"); // DL_Volatile_Jaw_Ref (960)
+																																								   
+		private static readonly AssetReference<ItemClothingAsset> DL_Volatile_Chest_Ref = new AssetReference<ItemClothingAsset>("c7635e6cc74f47fa8aa69261caa7afc5"); // DL_Volatile_Chest (961)
 
 		private enum EAbilityChoice
 		{

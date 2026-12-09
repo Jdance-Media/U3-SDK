@@ -1689,18 +1689,17 @@ namespace SDG.Unturned
 
 
 		/// <summary>
-		/// Item ID of compatible tire.
+		/// Item ID of compatible tire. Use <see cref="tireItemRef"/>
 		/// </summary>
 		[Obsolete("Marked for deletion. Do not use legacy IDs to resolve assets. Use tireGuid.")]
 		public ushort tireID
 		{
-			get;
-			protected set;
+			get => tireItemRef.LegacyId;
 		}
 
-		private Guid _tireGuid;
+		public CachingBcAssetRef tireItemRef { get; protected set; }
 
-		public Guid tireGuid { get => _tireGuid; }
+
 
 		/// <summary>
 		/// If greater than zero, torque is applied on the local Z axis multiplied by this factor.
@@ -2447,8 +2446,10 @@ namespace SDG.Unturned
 			dropsMin = p.data.ParseUInt8("Drops_Min", defaultValue: 3);
 			dropsMax = p.data.ParseUInt8("Drops_Max", defaultValue: 7);
 
-			ushort potentialTireId = p.data.ParseGuidOrLegacyId("Tire_ID", out _tireGuid);
-			tireID = p.data.ContainsKey("Tire_ID") ? potentialTireId : (ushort) 1451;
+
+
+			tireItemRef = p.data.ParseGuidOrLegacyIdV2("Tire_ID", EAssetType.ITEM);
+			tireItemRef = p.data.ContainsKey("Tire_ID") ? tireItemRef : new CachingBcAssetRef(VANILLA_TIRE_ITEM);
 
 			hasCenterOfMassOverride = p.data.ParseBool("Override_Center_Of_Mass");
 			if (hasCenterOfMassOverride)
@@ -2782,6 +2783,8 @@ namespace SDG.Unturned
 		}
 
 		private static readonly System.Guid VANILLA_BATTERY_ITEM = new System.Guid("098b13be34a7411db7736b7f866ada69");
+
+		private static readonly System.Guid VANILLA_TIRE_ITEM = new System.Guid("5a59fbb525e6414e8b05be253e461ed5");
 
 		#region Obsolete
 		/// <summary>

@@ -367,5 +367,15 @@ namespace SDG.Unturned
 
 			ReadWrite.writeBlock(Level.info.path + "/Editor/Spawns.dat", false, false, block);
 		}
+
+		internal static string FormatAssetRef(CachingBcAssetRef assetRef)
+		{
+			if (assetRef.IsEmpty)
+			{
+				return string.Empty;
+			}
+
+			return assetRef.LegacyId != 0 ? assetRef.LegacyId.ToString() : assetRef.Guid.ToString("N");
+		}
 	}
 }

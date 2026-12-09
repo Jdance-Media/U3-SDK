@@ -19,11 +19,11 @@ namespace SDG.Unturned
 		private static ISleekButton[] itemButtons;
 
 		private static SleekColorPicker tableColorPicker;
-		private static ISleekUInt16Field tableIDField;
+		private static ISleekField tableIDField;
 		private static ISleekField tierNameField;
 		private static SleekButtonIcon addTierButton;
 		private static SleekButtonIcon removeTierButton;
-		private static ISleekUInt16Field itemIDField;
+		private static ISleekField itemIDField;
 		private static SleekButtonIcon addItemButton;
 		private static SleekButtonIcon removeItemButton;
 
@@ -102,7 +102,7 @@ namespace SDG.Unturned
 
 				selectedBox.Text = table.name;
 				tableNameField.Text = table.name;
-				tableIDField.Value = table.tableID;
+				tableIDField.Text = EditorSpawns.FormatAssetRef(table.tableRef);
 				tableColorPicker.state = table.color;
 
 				if (tierButtons != null)
@@ -167,7 +167,7 @@ namespace SDG.Unturned
 						itemButton.SizeOffset_X = 200;
 						itemButton.SizeOffset_Y = 30;
 
-						ItemAsset asset = Assets.find(EAssetType.ITEM, table.tiers[selectedTier].table[index].item) as ItemAsset;
+						ItemAsset asset = table.tiers[selectedTier].table[index].itemRef.Get<ItemAsset>();
 
 						string name = "?";
 						if (asset != null)
@@ -182,7 +182,7 @@ namespace SDG.Unturned
 							}
 						}
 
-						itemButton.Text = table.tiers[selectedTier].table[index].item.ToString() + " " + name;
+						itemButton.Text = table.tiers[selectedTier].table[index].itemRef.LegacyId.ToString() + " " + name;
 
 						itemButton.OnClicked += onClickItemButton;
 						spawnsScrollBox.AddChild(itemButton);
@@ -207,7 +207,7 @@ namespace SDG.Unturned
 			{
 				selectedBox.Text = "";
 				tableNameField.Text = "";
-				tableIDField.Value = 0;
+				tableIDField.Text = string.Empty;
 				tableColorPicker.state = Color.white;
 
 				if (tierButtons != null)
@@ -267,11 +267,12 @@ namespace SDG.Unturned
 			}
 		}
 
-		private static void onTableIDFieldTyped(ISleekUInt16Field field, ushort state)
+		private static void onTableIDFieldTyped(ISleekField field, string state)
 		{
-			if (EditorSpawns.selectedItem < LevelItems.tables.Count)
+			if (EditorSpawns.selectedItem < LevelItems.tables.Count )
 			{
-				LevelItems.tables[EditorSpawns.selectedItem].tableID = state;
+				CachingBcAssetRef.TryParse(state, EAssetType.SPAWN, out CachingBcAssetRef assetRef);
+				LevelItems.tables[EditorSpawns.selectedItem].tableRef = assetRef;
 			}
 		}
 
@@ -401,19 +402,19 @@ namespace SDG.Unturned
 
 		private static void onClickedAddItemButton(ISleekElement button)
 		{
-			if (EditorSpawns.selectedItem < LevelItems.tables.Count && selectedTier < LevelItems.tables[EditorSpawns.selectedItem].tiers.Count)
+			if (EditorSpawns.selectedItem < LevelItems.tables.Count && selectedTier < LevelItems.tables[EditorSpawns.selectedItem].tiers.Count && CachingBcAssetRef.TryParse(itemIDField.Text, EAssetType.ITEM, out CachingBcAssetRef assetRef))
 			{
-				ItemAsset asset = Assets.find(EAssetType.ITEM, itemIDField.Value) as ItemAsset;
+				ItemAsset asset = assetRef.Get<ItemAsset>();
 
 				if (asset != null && !asset.isPro)
 				{
-					LevelItems.tables[EditorSpawns.selectedItem].addItem(selectedTier, itemIDField.Value);
+					LevelItems.tables[EditorSpawns.selectedItem].AddItem(selectedTier, assetRef);
 					updateSelection();
 
 					spawnsScrollBox.ScrollToBottom();
 				}
 
-				itemIDField.Value = 0;
+				itemIDField.Text = string.Empty;
 			}
 		}
 
@@ -523,12 +524,12 @@ namespace SDG.Unturned
 			tableColorPicker.onColorPicked = onItemColorPicked;
 			spawnsScrollBox.AddChild(tableColorPicker);
 
-			tableIDField = Glazier.Get().CreateUInt16Field();
+			tableIDField = Glazier.Get().CreateStringField();
 			tableIDField.PositionOffset_X = 240;
 			tableIDField.PositionOffset_Y = 130;
 			tableIDField.SizeOffset_X = 200;
 			tableIDField.SizeOffset_Y = 30;
-			tableIDField.OnValueChanged += onTableIDFieldTyped;
+			tableIDField.OnTextChanged += onTableIDFieldTyped;
 			tableIDField.AddLabel(localization.format("TableIDFieldLabelText"), ESleekSide.LEFT);
 			spawnsScrollBox.AddChild(tableIDField);
 
@@ -559,10 +560,11 @@ namespace SDG.Unturned
 			removeTierButton.onClickedButton += onClickedRemoveTierButton;
 			spawnsScrollBox.AddChild(removeTierButton);
 
-			itemIDField = Glazier.Get().CreateUInt16Field();
+			itemIDField = Glazier.Get().CreateStringField();
 			itemIDField.PositionOffset_X = 240;
 			itemIDField.SizeOffset_X = 200;
 			itemIDField.SizeOffset_Y = 30;
+			// TODO: Ensure localization mentions GUID.
 			itemIDField.AddLabel(localization.format("ItemIDFieldLabelText"), ESleekSide.LEFT);
 			spawnsScrollBox.AddChild(itemIDField);
 

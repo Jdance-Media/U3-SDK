@@ -254,7 +254,7 @@ namespace SDG.Unturned
 					iconState = supplyAsset.getState(false);
 				}
 
-				inputItemIcon.Refresh(supplyAsset.id, 100, iconState, supplyAsset,
+				inputItemIcon.Refresh(supplyAsset, 100, iconState,
 					Mathf.RoundToInt(inputItemIcon.SizeOffset_X), Mathf.RoundToInt(inputItemIcon.SizeOffset_Y));
 
 				ISleekLabel inputItemLabel = CreateLabel(ref usedLabelCount);
@@ -342,7 +342,7 @@ namespace SDG.Unturned
 						iconState = targetItemAsset.getState(false);
 					}
 
-					targetItemIcon.Refresh(targetItemAsset.id, 100, iconState, targetItemAsset,
+					targetItemIcon.Refresh(targetItemAsset, 100, iconState,
 						Mathf.RoundToInt(targetItemIcon.SizeOffset_X), Mathf.RoundToInt(targetItemIcon.SizeOffset_Y));
 
 					ISleekLabel targetItemLabel = CreateLabel(ref usedLabelCount);
@@ -422,7 +422,7 @@ namespace SDG.Unturned
 							quality = 100;
 							state = productAsset.getState();
 						}
-						outputItemIcon.Refresh(productAsset.id, quality, state, productAsset,
+						outputItemIcon.Refresh(productAsset, quality, state,
 							Mathf.RoundToInt(outputItemIcon.SizeOffset_X), Mathf.RoundToInt(outputItemIcon.SizeOffset_Y));
 
 						if (output.amount > 1 || quality != 100)

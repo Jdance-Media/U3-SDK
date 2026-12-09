@@ -10,7 +10,6 @@ using SDG.NetTransport;
 using Steamworks;
 using System;
 using System.Collections.Generic;
-using System.Reflection;
 using UnityEngine;
 using UnityEngine.Profiling;
 using Random = UnityEngine.Random;
@@ -27,7 +26,7 @@ namespace SDG.Unturned
 	{
 		public byte region_x;
 		public byte region_y;
-		public ushort assetId;
+		public AssetReference<ItemAsset> assetRef;
 		public byte amount;
 		public byte quality;
 		public byte[] state;
@@ -212,12 +211,12 @@ namespace SDG.Unturned
 					ItemData itemData = new ItemData(item, ++instanceCount, point, isDropped);
 					regions[x, y].items.Add(itemData);
 
-					SendItem.Invoke(ENetReliability.Reliable, Regions.GatherClientConnections(x, y, ITEM_REGIONS), x, y, item.id, item.amount, item.quality, item.state, point, itemData.instanceID, playEffect);
+					SendItemAsset.Invoke(ENetReliability.Reliable, Regions.GatherClientConnections(x, y, ITEM_REGIONS), x, y, new AssetReference<ItemAsset>(item.guid), item.amount, item.quality, item.state, point, itemData.instanceID, playEffect);
 				}
 			}
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal. Has no implementation.")]
 		public void tellTakeItem(CSteamID steamID, byte x, byte y, uint instanceID)
 		{
 
@@ -493,7 +492,7 @@ namespace SDG.Unturned
 				origin.name = asset.id.ToString();
 				origin.transform.position = point;
 
-				Transform item = ItemTool.GetItem(0, quality, state, false, asset, null);
+				Transform item = ItemTool.GetItem(quality, state, false, asset, null, null);
 				item.parent = origin;
 
 				InteractableItem interactableItem = item.gameObject.AddComponent<InteractableItem>();
@@ -527,14 +526,16 @@ namespace SDG.Unturned
 			}
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal. Do not use legacy IDs for resolving assets.")]
 		public void tellItem(CSteamID steamID, byte x, byte y, ushort id, byte amount, byte quality, byte[] state, Vector3 point, uint instanceID)
 		{
 			ReceiveItem(x, y, id, amount, quality, state, point, instanceID, false);
 		}
 
+		[Obsolete("Marked for removal.")]
 		private static readonly ClientStaticMethod<byte, byte, ushort, byte, byte, byte[], Vector3, uint, bool> SendItem =
 			ClientStaticMethod<byte, byte, ushort, byte, byte, byte[], Vector3, uint, bool>.Get(ReceiveItem);
+		[Obsolete("Marked for removal. Use ReceiveItemAsset if calling manually.")]
 		[SteamCall(ESteamCallValidation.ONLY_FROM_SERVER)]
 		public static void ReceiveItem(byte x, byte y, ushort id, byte amount, byte quality, byte[] state, Vector3 point, uint instanceID, bool shouldPlayEffect)
 		{
@@ -557,7 +558,7 @@ namespace SDG.Unturned
 			ItemInstantiationParameters instantiation = new ItemInstantiationParameters();
 			instantiation.region_x = x;
 			instantiation.region_y = y;
-			instantiation.assetId = id;
+			instantiation.assetRef = (Assets.find(EAssetType.ITEM, id) as ItemAsset)?.ToReference<ItemAsset>() ?? AssetReference<ItemAsset>.invalid;
 			instantiation.amount = amount;
 			instantiation.quality = quality;
 			instantiation.state = state;
@@ -568,7 +569,44 @@ namespace SDG.Unturned
 			pendingInstantiations.Insert(pendingInstantiations.FindInsertionIndex(instantiation), instantiation);
 		}
 
-		[System.Obsolete]
+		private static readonly ClientStaticMethod<byte, byte, AssetReference<ItemAsset>, byte, byte, byte[], Vector3, uint, bool> SendItemAsset =
+	ClientStaticMethod<byte, byte, AssetReference<ItemAsset>, byte, byte, byte[], Vector3, uint, bool>.Get(ReceiveItemAsset);
+
+
+		[SteamCall(ESteamCallValidation.ONLY_FROM_SERVER)]
+		public static void ReceiveItemAsset(byte x, byte y, AssetReference<ItemAsset> itemRef, byte amount, byte quality, byte[] state, Vector3 point, uint instanceID, bool shouldPlayEffect)
+		{
+			if (!Regions.checkSafe(x, y))
+			{
+				return;
+			}
+
+			if (!regions[x, y].isNetworked)
+			{
+				return;
+			}
+
+			float sortOrder = 0.0f;
+			if (MainCamera.instance != null)
+			{
+				sortOrder = (MainCamera.instance.transform.position - point).sqrMagnitude;
+			}
+
+			ItemInstantiationParameters instantiation = new ItemInstantiationParameters();
+			instantiation.region_x = x;
+			instantiation.region_y = y;
+			instantiation.assetRef = itemRef;
+			instantiation.amount = amount;
+			instantiation.quality = quality;
+			instantiation.state = state;
+			instantiation.point = point;
+			instantiation.instanceID = instanceID;
+			instantiation.sortOrder = sortOrder;
+			instantiation.shouldPlayEffect = shouldPlayEffect;
+			pendingInstantiations.Insert(pendingInstantiations.FindInsertionIndex(instantiation), instantiation);
+		}
+
+		[System.Obsolete("Marked for removal. Has no implementation.")]
 		public void tellItems(CSteamID steamID)
 		{ }
 
@@ -627,7 +665,7 @@ namespace SDG.Unturned
 					instantiation.region_y = y;
 					instantiation.sortOrder = sortOrder;
 
-					reader.ReadUInt16(out instantiation.assetId);
+					reader.ReadAssetReference(out instantiation.assetRef);
 					reader.ReadUInt8(out instantiation.amount);
 					reader.ReadUInt8(out instantiation.quality);
 
@@ -646,7 +684,7 @@ namespace SDG.Unturned
 			}
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal. Has no implementation.")]
 		public void askItems(CSteamID steamID, byte x, byte y)
 		{ }
 
@@ -718,7 +756,7 @@ namespace SDG.Unturned
 			{
 				ItemData data = items[p.index];
 
-				writer.WriteUInt16(data.item.id);
+				writer.WriteAssetReference(new AssetReference<ItemAsset>(data.item.guid));
 				writer.WriteUInt8(data.item.amount);
 				writer.WriteUInt8(data.item.quality);
 				writer.WriteUInt8((byte) data.item.state.Length);
@@ -833,7 +871,7 @@ namespace SDG.Unturned
 							ItemData itemData = new ItemData(item, ++instanceCount, spawn.point, false);
 							regions[respawnItems_X, respawnItems_Y].items.Add(itemData);
 
-							SendItem.Invoke(ENetReliability.Reliable, Regions.GatherClientConnections(respawnItems_X, respawnItems_Y, ITEM_REGIONS), respawnItems_X, respawnItems_Y, item.id, item.amount, item.quality, item.state, point, itemData.instanceID, false);
+							SendItemAsset.Invoke(ENetReliability.Reliable, Regions.GatherClientConnections(respawnItems_X, respawnItems_Y, ITEM_REGIONS), respawnItems_X, respawnItems_Y, new AssetReference<ItemAsset>(item.guid), item.amount, item.quality, item.state, point, itemData.instanceID, false);
 						}
 						else if (Assets.shouldLoadAnyAssets)
 						{
@@ -1062,7 +1100,7 @@ namespace SDG.Unturned
 												instantiation.region_x = (byte) x;
 												instantiation.region_y = (byte) y;
 												instantiation.sortOrder = sortOrder;
-												instantiation.assetId = data.item.id;
+												instantiation.assetRef = new AssetReference<ItemAsset>(data.item.guid);
 												instantiation.amount = data.item.amount;
 												instantiation.quality = data.item.quality;
 												instantiation.state = data.item.state;
@@ -1167,7 +1205,8 @@ namespace SDG.Unturned
 					do
 					{
 						ItemInstantiationParameters instantiation = pendingInstantiations[instantiationIndex];
-						spawnItem(instantiation.region_x, instantiation.region_y, instantiation.assetId, instantiation.amount, instantiation.quality, instantiation.state, instantiation.point, instantiation.instanceID, instantiation.shouldPlayEffect);
+						SpawnItem(instantiation.region_x, instantiation.region_y, instantiation.assetRef.Find(), instantiation.amount, instantiation.quality, instantiation.state, instantiation.point, instantiation.instanceID, instantiation.shouldPlayEffect);
+						
 						++instantiationIndex;
 					}
 					while (instantiationIndex < pendingInstantiations.Count && (instantiationTimer.ElapsedMilliseconds < 1 || instantiationIndex < MIN_INSTANTIATIONS_PER_FRAME));

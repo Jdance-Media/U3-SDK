@@ -107,7 +107,7 @@ namespace SDG.Unturned
 		{
 			ValidateNotDestroyed();
 
-			if (_jar != null && _jar.item != null && _jar.item.id != newJar.item.id)
+			if (_jar != null && _jar.item != null && _jar.item.guid != newJar.item.guid)
 			{
 				// If item ID changed, e.g. when dragged item changes, clear the icon to avoid a confusing frame.
 				icon.Clear();
@@ -153,7 +153,7 @@ namespace SDG.Unturned
 				icon.rot = jar.rot;
 				icon.SizeOffset_X = asset.size_x * 50;
 				icon.SizeOffset_Y = asset.size_y * 50;
-				icon.Refresh(jar.item.id, jar.item.quality, jar.item.state, asset);
+				icon.Refresh(jar.item.GetAsset<ItemAsset>(), jar.item.quality, jar.item.state);
 
 				if (asset.size_x == 1 || asset.size_y == 1)
 				{

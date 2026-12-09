@@ -47,20 +47,20 @@ namespace SDG.Unturned
 				}
 			}
 
-			ushort animalID;
-			if (!ushort.TryParse(components[isMe ? 0 : 1], out animalID))
+			string animalInput = components[isMe ? 0 : 1];
+			if (!CachingBcAssetRef.TryParse(animalInput, EAssetType.ANIMAL, out CachingBcAssetRef animalRef))
 			{
-				CommandWindow.LogError(localization.format("InvalidAnimalIDErrorText", components[isMe ? 0 : 1]));
+				CommandWindow.LogError(localization.format("InvalidAnimalIDErrorText", animalInput));
 				return;
 			}
 
-			if (!AnimalManager.giveAnimal(player.player, animalID))
+			if (!AnimalManager.GiveAnimal(player.player, animalRef.Get<AnimalAsset>()))
 			{
-				CommandWindow.LogError(localization.format("NoAnimalIDErrorText", animalID));
+				CommandWindow.LogError(localization.format("NoAnimalIDErrorText", animalInput));
 				return;
 			}
 
-			CommandWindow.Log(localization.format("AnimalText", player.playerID.playerName, animalID));
+			CommandWindow.Log(localization.format("AnimalText", player.playerID.playerName, animalInput));
 		}
 
 		public CommandAnimal(Local newLocalization)

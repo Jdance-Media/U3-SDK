@@ -11,7 +11,6 @@ namespace SDG.Unturned
 		/// <summary>
 		/// Item ID of barricade to spawn after landing.
 		/// </summary>
-		[System.Obsolete]
 		public ushort barricadeID = 1374;
 
 		/// <summary>
@@ -22,7 +21,7 @@ namespace SDG.Unturned
 		/// <summary>
 		/// Cargo spawn table legacy ID.
 		/// </summary>
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal. Do not use legacy IDs for resolving assets.")]
 		public ushort id;
 
 		public SpawnAsset cargoSpawnTable;

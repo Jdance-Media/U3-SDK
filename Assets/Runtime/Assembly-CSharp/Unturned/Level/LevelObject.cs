@@ -444,7 +444,7 @@ namespace SDG.Unturned
 			updateConditions();
 		}
 
-		private void OnLocalPlayerQuestsChanged(ushort id)
+		private void OnLocalPlayerQuestsChanged(CachingBcAssetRef assetRef)
 		{
 			updateConditions();
 		}

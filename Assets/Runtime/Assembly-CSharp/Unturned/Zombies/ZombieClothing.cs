@@ -2,7 +2,9 @@
 // This file is part of the U3 SDK: https://github.com/smartlydressedgames/u3-sdk/    //
 // Please refer to the included LICENSE.txt for copyright notice and license details. //
 ////////////////////////////////////////////////////////////////////////////////////////
+using System;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace SDG.Unturned
 {
@@ -33,6 +35,7 @@ namespace SDG.Unturned
 		/// </summary>
 		private static Material[][,] clothes;
 
+		[Obsolete("Marked for removal. Use Paint(ItemShirtAsset, ItemPantsAsset, bool).")]
 		public static Material paint(ushort shirt, ushort pants, bool isMega)
 		{
 			Material material = new Material(clothingShader);
@@ -67,6 +70,40 @@ namespace SDG.Unturned
 			return material;
 		}
 
+		public static Material Paint(ItemShirtAsset shirt, ItemPantsAsset pants, bool isMega)
+		{
+			Material material = new Material(clothingShader);
+			material.name = "Zombie_" + (isMega ? "Mega" : "Normal") + "_" + shirt + "_" + pants;
+			material.hideFlags = HideFlags.HideAndDontSave;
+
+			material.SetColor(HumanClothes.skinColorPropertyID, isMega ? new Color32(89, 99, 89, 255) : new Color32(99, 124, 99, 255));
+			material.SetTexture(HumanClothes.faceAlbedoTexturePropertyID, faceTexture);
+
+			if (shirt != null)
+			{
+				ItemShirtAsset asset = shirt;
+				if (asset != null)
+				{
+					material.SetTexture(HumanClothes.shirtAlbedoTexturePropertyID, asset.shirt);
+					material.SetTexture(HumanClothes.shirtEmissionTexturePropertyID, asset.emission);
+					material.SetTexture(HumanClothes.shirtMetallicTexturePropertyID, asset.metallic);
+				}
+			}
+
+			if (pants != null)
+			{
+				ItemPantsAsset asset = pants;
+				if (asset != null)
+				{
+					material.SetTexture(HumanClothes.pantsAlbedoTexturePropertyID, asset.pants);
+					material.SetTexture(HumanClothes.pantsEmissionTexturePropertyID, asset.emission);
+					material.SetTexture(HumanClothes.pantsMetallicTexturePropertyID, asset.metallic);
+				}
+			}
+
+			return material;
+		}
+
 		[System.Flags]
 		public enum EApplyFlags
 		{
@@ -75,7 +112,7 @@ namespace SDG.Unturned
 			Ragdoll = 1 << 2,
 		}
 
-		public static void apply(Transform zombie, EApplyFlags flags, SkinnedMeshRenderer renderer_0, SkinnedMeshRenderer renderer_1, byte type, byte shirt, byte pants, byte hat, byte gear, ushort hatID, ushort gearID, out Transform attachmentModel_0, out Transform attachmentModel_1)
+		public static void Apply(Transform zombie, EApplyFlags flags, SkinnedMeshRenderer renderer_0, SkinnedMeshRenderer renderer_1, byte type, byte shirt, byte pants, byte hat, byte gear, ItemClothingAsset hatAsset, ItemClothingAsset gearAsset, out Transform attachmentModel_0, out Transform attachmentModel_1)
 		{
 			bool isMega = flags.HasFlag(EApplyFlags.Mega);
 			bool isRagdoll = flags.HasFlag(EApplyFlags.Ragdoll);
@@ -183,29 +220,28 @@ namespace SDG.Unturned
 				GameObject.Destroy(glassesModel.gameObject);
 			}
 
-			if (hatID == 0 && hat != 255 && hat < table.slots[2].table.Count)
+			if (hatAsset == null && hat != 255 && hat < table.slots[2].table.Count)
 			{
-				hatID = table.slots[2].table[hat].item;
+				hatAsset = table.slots[2].table[hat].GetAsset() as ItemClothingAsset;
 			}
 
-			if (hatID != 0)
+			if (hatAsset != null)
 			{
-				ItemClothingAsset asset = Assets.find(EAssetType.ITEM, hatID) as ItemClothingAsset;
 
-				if (asset != null && asset.shouldBeVisible(isRagdoll))
+				if (hatAsset != null && hatAsset.shouldBeVisible(isRagdoll))
 				{
-					if (asset.type == EItemType.HAT)
+					if (hatAsset.type == EItemType.HAT)
 					{
 						InstantiateParameters instantiateParameters = new InstantiateParameters()
 						{
 							parent = skull,
 							worldSpace = false,
 						};
-						hatModel = Object.Instantiate(((ItemHatAsset) asset).hat, Vector3.zero, Quaternion.identity, instantiateParameters).transform;
+						hatModel = Object.Instantiate(((ItemHatAsset) hatAsset).hat, Vector3.zero, Quaternion.identity, instantiateParameters).transform;
 						hatModel.name = "Hat";
 						hatModel.transform.localScale = Vector3.one;
 
-						if (asset.shouldDestroyClothingColliders)
+						if (hatAsset.shouldDestroyClothingColliders)
 						{
 							PrefabUtil.DestroyCollidersInChildren(hatModel.gameObject, true);
 						}
@@ -214,18 +250,18 @@ namespace SDG.Unturned
 
 						attachmentModel_0 = hatModel.transform;
 					}
-					else if (asset.type == EItemType.BACKPACK)
+					else if (hatAsset.type == EItemType.BACKPACK)
 					{
 						InstantiateParameters instantiateParameters = new InstantiateParameters()
 						{
 							parent = spine,
 							worldSpace = false,
 						};
-						backpackModel = Object.Instantiate(((ItemBackpackAsset) asset).backpack, Vector3.zero, Quaternion.identity, instantiateParameters).transform;
+						backpackModel = Object.Instantiate(((ItemBackpackAsset) hatAsset).backpack, Vector3.zero, Quaternion.identity, instantiateParameters).transform;
 						backpackModel.name = "Backpack";
 						backpackModel.transform.localScale = isMega ? new Vector3(1.05f, 1f, 1.1f) : Vector3.one;
 
-						if (asset.shouldDestroyClothingColliders)
+						if (hatAsset.shouldDestroyClothingColliders)
 						{
 							PrefabUtil.DestroyCollidersInChildren(backpackModel.gameObject, true);
 						}
@@ -234,18 +270,18 @@ namespace SDG.Unturned
 
 						attachmentModel_0 = backpackModel.transform;
 					}
-					else if (asset.type == EItemType.VEST)
+					else if (hatAsset.type == EItemType.VEST)
 					{
 						InstantiateParameters instantiateParameters = new InstantiateParameters()
 						{
 							parent = spine,
 							worldSpace = false,
 						};
-						vestModel = Object.Instantiate(((ItemVestAsset) asset).vest, Vector3.zero, Quaternion.identity, instantiateParameters).transform;
+						vestModel = Object.Instantiate(((ItemVestAsset) hatAsset).vest, Vector3.zero, Quaternion.identity, instantiateParameters).transform;
 						vestModel.name = "Vest";
 						vestModel.transform.localScale = isMega ? new Vector3(1.05f, 1f, 1.1f) : Vector3.one;
 
-						if (asset.shouldDestroyClothingColliders)
+						if (hatAsset.shouldDestroyClothingColliders)
 						{
 							PrefabUtil.DestroyCollidersInChildren(vestModel.gameObject, true);
 						}
@@ -254,18 +290,18 @@ namespace SDG.Unturned
 
 						attachmentModel_0 = vestModel.transform;
 					}
-					else if (asset.type == EItemType.MASK)
+					else if (hatAsset.type == EItemType.MASK)
 					{
 						InstantiateParameters instantiateParameters = new InstantiateParameters()
 						{
 							parent = skull,
 							worldSpace = false,
 						};
-						maskModel = Object.Instantiate(((ItemMaskAsset) asset).mask, Vector3.zero, Quaternion.identity, instantiateParameters).transform;
+						maskModel = Object.Instantiate(((ItemMaskAsset) hatAsset).mask, Vector3.zero, Quaternion.identity, instantiateParameters).transform;
 						maskModel.name = "Mask";
 						maskModel.transform.localScale = Vector3.one;
 
-						if (asset.shouldDestroyClothingColliders)
+						if (hatAsset.shouldDestroyClothingColliders)
 						{
 							PrefabUtil.DestroyCollidersInChildren(maskModel.gameObject, true);
 						}
@@ -274,18 +310,18 @@ namespace SDG.Unturned
 
 						attachmentModel_0 = maskModel.transform;
 					}
-					else if (asset.type == EItemType.GLASSES)
+					else if (hatAsset.type == EItemType.GLASSES)
 					{
 						InstantiateParameters instantiateParameters = new InstantiateParameters()
 						{
 							parent = skull,
 							worldSpace = false,
 						};
-						glassesModel = Object.Instantiate(((ItemGlassesAsset) asset).glasses, Vector3.zero, Quaternion.identity, instantiateParameters).transform;
+						glassesModel = Object.Instantiate(((ItemGlassesAsset) hatAsset).glasses, Vector3.zero, Quaternion.identity, instantiateParameters).transform;
 						glassesModel.name = "Glasses";
 						glassesModel.transform.localScale = Vector3.one;
 
-						if (asset.shouldDestroyClothingColliders)
+						if (hatAsset.shouldDestroyClothingColliders)
 						{
 							PrefabUtil.DestroyCollidersInChildren(glassesModel.gameObject, true);
 						}
@@ -297,29 +333,28 @@ namespace SDG.Unturned
 				}
 			}
 
-			if (gearID == 0 && gear != 255 && gear < table.slots[3].table.Count)
+			if (gearAsset == null && gear != 255 && gear < table.slots[3].table.Count)
 			{
-				gearID = table.slots[3].table[gear].item;
+				gearAsset = table.slots[3].table[gear].GetAsset() as ItemClothingAsset;
 			}
 
-			if (gearID != 0)
+			if (gearAsset != null)
 			{
-				ItemClothingAsset asset = Assets.find(EAssetType.ITEM, gearID) as ItemClothingAsset;
 
-				if (asset != null && asset.shouldBeVisible(isRagdoll))
+				if (gearAsset != null && gearAsset.shouldBeVisible(isRagdoll))
 				{
-					if (asset.type == EItemType.HAT)
+					if (gearAsset.type == EItemType.HAT)
 					{
 						InstantiateParameters instantiateParameters = new InstantiateParameters()
 						{
 							parent = skull,
 							worldSpace = false,
 						};
-						hatModel = Object.Instantiate(((ItemHatAsset) asset).hat, Vector3.zero, Quaternion.identity, instantiateParameters).transform;
+						hatModel = Object.Instantiate(((ItemHatAsset) gearAsset).hat, Vector3.zero, Quaternion.identity, instantiateParameters).transform;
 						hatModel.name = "Hat";
 						hatModel.transform.localScale = Vector3.one;
 
-						if (asset.shouldDestroyClothingColliders)
+						if (gearAsset.shouldDestroyClothingColliders)
 						{
 							PrefabUtil.DestroyCollidersInChildren(hatModel.gameObject, true);
 						}
@@ -328,18 +363,18 @@ namespace SDG.Unturned
 
 						attachmentModel_1 = hatModel.transform;
 					}
-					else if (asset.type == EItemType.BACKPACK)
+					else if (gearAsset.type == EItemType.BACKPACK)
 					{
 						InstantiateParameters instantiateParameters = new InstantiateParameters()
 						{
 							parent = spine,
 							worldSpace = false,
 						};
-						backpackModel = Object.Instantiate(((ItemBackpackAsset) asset).backpack, Vector3.zero, Quaternion.identity, instantiateParameters).transform;
+						backpackModel = Object.Instantiate(((ItemBackpackAsset) gearAsset).backpack, Vector3.zero, Quaternion.identity, instantiateParameters).transform;
 						backpackModel.name = "Backpack";
 						backpackModel.transform.localScale = isMega ? new Vector3(1.05f, 1f, 1.1f) : Vector3.one;
 
-						if (asset.shouldDestroyClothingColliders)
+						if (gearAsset.shouldDestroyClothingColliders)
 						{
 							PrefabUtil.DestroyCollidersInChildren(backpackModel.gameObject, true);
 						}
@@ -348,18 +383,18 @@ namespace SDG.Unturned
 
 						attachmentModel_1 = backpackModel.transform;
 					}
-					else if (asset.type == EItemType.VEST)
+					else if (gearAsset.type == EItemType.VEST)
 					{
 						InstantiateParameters instantiateParameters = new InstantiateParameters()
 						{
 							parent = spine,
 							worldSpace = false,
 						};
-						vestModel = Object.Instantiate(((ItemVestAsset) asset).vest, Vector3.zero, Quaternion.identity, instantiateParameters).transform;
+						vestModel = Object.Instantiate(((ItemVestAsset) gearAsset).vest, Vector3.zero, Quaternion.identity, instantiateParameters).transform;
 						vestModel.name = "Vest";
 						vestModel.transform.localScale = isMega ? new Vector3(1.05f, 1f, 1.1f) : Vector3.one;
 
-						if (asset.shouldDestroyClothingColliders)
+						if (gearAsset.shouldDestroyClothingColliders)
 						{
 							PrefabUtil.DestroyCollidersInChildren(vestModel.gameObject, true);
 						}
@@ -368,18 +403,18 @@ namespace SDG.Unturned
 
 						attachmentModel_1 = vestModel.transform;
 					}
-					else if (asset.type == EItemType.MASK)
+					else if (gearAsset.type == EItemType.MASK)
 					{
 						InstantiateParameters instantiateParameters = new InstantiateParameters()
 						{
 							parent = skull,
 							worldSpace = false,
 						};
-						maskModel = Object.Instantiate(((ItemMaskAsset) asset).mask, Vector3.zero, Quaternion.identity, instantiateParameters).transform;
+						maskModel = Object.Instantiate(((ItemMaskAsset) gearAsset).mask, Vector3.zero, Quaternion.identity, instantiateParameters).transform;
 						maskModel.name = "Mask";
 						maskModel.transform.localScale = Vector3.one;
 
-						if (asset.shouldDestroyClothingColliders)
+						if (gearAsset.shouldDestroyClothingColliders)
 						{
 							PrefabUtil.DestroyCollidersInChildren(maskModel.gameObject, true);
 						}
@@ -388,18 +423,18 @@ namespace SDG.Unturned
 
 						attachmentModel_1 = maskModel.transform;
 					}
-					else if (asset.type == EItemType.GLASSES)
+					else if (gearAsset.type == EItemType.GLASSES)
 					{
 						InstantiateParameters instantiateParameters = new InstantiateParameters()
 						{
 							parent = skull,
 							worldSpace = false,
 						};
-						glassesModel = Object.Instantiate(((ItemGlassesAsset) asset).glasses, Vector3.zero, Quaternion.identity, instantiateParameters).transform;
+						glassesModel = Object.Instantiate(((ItemGlassesAsset) gearAsset).glasses, Vector3.zero, Quaternion.identity, instantiateParameters).transform;
 						glassesModel.name = "Glasses";
 						glassesModel.transform.localScale = Vector3.one;
 
-						if (asset.shouldDestroyClothingColliders)
+						if (gearAsset.shouldDestroyClothingColliders)
 						{
 							PrefabUtil.DestroyCollidersInChildren(glassesModel.gameObject, true);
 						}
@@ -410,6 +445,14 @@ namespace SDG.Unturned
 					}
 				}
 			}
+		}
+
+		[Obsolete("Marked for removal. Use version that takes ItemClothingAsset.")]
+		public static void apply(Transform zombie, EApplyFlags flags, SkinnedMeshRenderer renderer_0, SkinnedMeshRenderer renderer_1, byte type, byte shirt, byte pants, byte hat, byte gear, ushort hatID, ushort gearID, out Transform attachmentModel_0, out Transform attachmentModel_1)
+		{
+			ItemClothingAsset hatAsset = Assets.find(EAssetType.ITEM, hatID) as ItemClothingAsset;
+			ItemClothingAsset gearAsset = Assets.find(EAssetType.ITEM, gearID) as ItemClothingAsset;
+			Apply(zombie, flags, renderer_0, renderer_1, type, shirt, pants, hat, gear, hatAsset, gearAsset, out attachmentModel_0, out attachmentModel_1);
 		}
 
 		public static void build()
@@ -487,23 +530,23 @@ namespace SDG.Unturned
 
 				for (byte shirt = 0; shirt < table.slots[0].table.Count + 1; shirt++)
 				{
-					ushort cloth_0 = 0;
+					ItemShirtAsset cloth_0 = null;
 
 					if (shirt < table.slots[0].table.Count)
 					{
-						cloth_0 = table.slots[0].table[shirt].item;
+						cloth_0 = table.slots[0].table[shirt].GetAsset() as ItemShirtAsset;
 					}
 
 					for (byte pants = 0; pants < table.slots[1].table.Count + 1; pants++)
 					{
-						ushort cloth_1 = 0;
+						ItemPantsAsset cloth_1 = null;
 
 						if (pants < table.slots[1].table.Count)
 						{
-							cloth_1 = table.slots[1].table[pants].item;
+							cloth_1 = table.slots[1].table[pants].GetAsset() as ItemPantsAsset;
 						}
 
-						clothes[type][shirt, pants] = paint(cloth_0, cloth_1, table.isMega);
+						clothes[type][shirt, pants] = Paint(cloth_0, cloth_1, table.isMega);
 					}
 				}
 			}

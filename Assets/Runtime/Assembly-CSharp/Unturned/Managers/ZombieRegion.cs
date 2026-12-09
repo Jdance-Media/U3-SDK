@@ -301,7 +301,7 @@ namespace SDG.Unturned
 									}
 								}
 
-								UnturnedLog.info("Spawned " + spawnedQuantity + " " + condition.zombie + " zombies in nav " + nav + " for quest " + quest.id + ", isBoss " + isBossZombie + " boss = " + bossZombie);
+								UnturnedLog.info("Spawned " + spawnedQuantity + " " + condition.zombie + " zombies in nav " + nav + " for quest " + quest.asset.GUID + ", isBoss " + isBossZombie + " boss = " + bossZombie);
 							}
 						}
 					}

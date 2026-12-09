@@ -22,9 +22,10 @@ namespace SDG.Unturned
 
 		public ushort animal
 		{
-			get;
-			protected set;
+			get => animalRef.LegacyId;
 		}
+
+		public CachingBcAssetRef animalRef { get; protected set; }
 
 		public override bool isConditionMet(Player player)
 		{
@@ -97,9 +98,9 @@ namespace SDG.Unturned
 				p.ReportRequiredOptionInvalid("Value");
 			}
 
-			if (p.data.TryParseUInt16("Animal", out ushort _animal))
+			if (p.data.TryParseBcAssetRef("Animal", EAssetType.ANIMAL, out CachingBcAssetRef assetRef))
 			{
-				animal = _animal;
+				animalRef = assetRef;
 			}
 			else
 			{
@@ -129,9 +130,9 @@ namespace SDG.Unturned
 				p.ReportRequiredOptionInvalid("Value");
 			}
 
-			if (p.data.TryParseUInt16(p.legacyPrefix + "_Animal", out ushort _animal))
+			if (p.data.TryParseBcAssetRef(p.legacyPrefix + "_Animal", EAssetType.ANIMAL, out CachingBcAssetRef assetRef))
 			{
-				animal = _animal;
+				animalRef = assetRef;
 			}
 			else
 			{
@@ -141,12 +142,19 @@ namespace SDG.Unturned
 
 		public NPCAnimalKillsCondition() { }
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public NPCAnimalKillsCondition(ushort newID, short newValue, ushort newAnimal, string newText, bool newShouldReset) : base(newText, newShouldReset)
 		{
 			id = newID;
 			value = newValue;
-			animal = newAnimal;
+			animalRef = new CachingBcAssetRef(EAssetType.ANIMAL, newAnimal);
+		}
+
+		public NPCAnimalKillsCondition(ushort newID, short newValue, CachingBcAssetRef newAnimal, string newText, bool newShouldReset) : base(newText, newShouldReset)
+		{
+			id = newID;
+			value = newValue;
+			animalRef = newAnimal;
 		}
 	}
 }

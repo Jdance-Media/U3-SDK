@@ -597,8 +597,8 @@ namespace SDG.Unturned
 
 				if (zombie.pants != 255 && zombie.pants < LevelZombies.tables[zombie.type].slots[1].table.Count)
 				{
-					ItemClothingAsset asset = Assets.find(EAssetType.ITEM, LevelZombies.tables[zombie.type].slots[1].table[zombie.pants].item) as ItemClothingAsset;
-					totalArmor += asset?.explosionArmor ?? 1.0f;
+					ItemClothingAsset asset = LevelZombies.tables[zombie.type].slots[1].table[zombie.pants].GetAsset() as ItemClothingAsset;
+ 					totalArmor += asset?.explosionArmor ?? 1.0f;
 				}
 				else
 				{
@@ -607,7 +607,7 @@ namespace SDG.Unturned
 
 				if (zombie.shirt != 255 && zombie.shirt < LevelZombies.tables[zombie.type].slots[0].table.Count)
 				{
-					ItemClothingAsset asset = Assets.find(EAssetType.ITEM, LevelZombies.tables[zombie.type].slots[0].table[zombie.shirt].item) as ItemClothingAsset;
+					ItemClothingAsset asset = LevelZombies.tables[zombie.type].slots[0].table[zombie.shirt].GetAsset() as ItemClothingAsset;
 					totalArmor += asset?.explosionArmor ?? 1.0f;
 				}
 				else
@@ -617,8 +617,8 @@ namespace SDG.Unturned
 
 				if (zombie.gear != 255 && zombie.gear < LevelZombies.tables[zombie.type].slots[3].table.Count)
 				{
-					ItemClothingAsset asset = Assets.find(EAssetType.ITEM, LevelZombies.tables[zombie.type].slots[3].table[zombie.gear].item) as ItemClothingAsset;
-					totalArmor += asset?.explosionArmor ?? 1.0f;
+					ItemClothingAsset asset = LevelZombies.tables[zombie.type].slots[3].table[zombie.gear].GetAsset() as ItemClothingAsset;
+ 					totalArmor += asset?.explosionArmor ?? 1.0f;
 				}
 				else
 				{
@@ -627,7 +627,7 @@ namespace SDG.Unturned
 
 				if (zombie.hat != 255 && zombie.hat < LevelZombies.tables[zombie.type].slots[2].table.Count)
 				{
-					ItemClothingAsset asset = Assets.find(EAssetType.ITEM, LevelZombies.tables[zombie.type].slots[2].table[zombie.hat].item) as ItemClothingAsset;
+					ItemClothingAsset asset = LevelZombies.tables[zombie.type].slots[2].table[zombie.hat].GetAsset() as ItemClothingAsset;
 					totalArmor += asset?.explosionArmor ?? 1.0f;
 				}
 				else
@@ -654,7 +654,7 @@ namespace SDG.Unturned
 				{
 					if (zombie.pants != 255 && zombie.pants < LevelZombies.tables[zombie.type].slots[1].table.Count)
 					{
-						ItemClothingAsset asset = Assets.find(EAssetType.ITEM, LevelZombies.tables[zombie.type].slots[1].table[zombie.pants].item) as ItemClothingAsset;
+						ItemClothingAsset asset = LevelZombies.tables[zombie.type].slots[1].table[zombie.pants].GetAsset() as ItemClothingAsset;
 
 						if (asset != null)
 						{
@@ -666,7 +666,7 @@ namespace SDG.Unturned
 				{
 					if (zombie.shirt != 255 && zombie.shirt < LevelZombies.tables[zombie.type].slots[0].table.Count)
 					{
-						ItemClothingAsset asset = Assets.find(EAssetType.ITEM, LevelZombies.tables[zombie.type].slots[0].table[zombie.shirt].item) as ItemClothingAsset;
+						ItemClothingAsset asset = LevelZombies.tables[zombie.type].slots[0].table[zombie.shirt].GetAsset() as ItemClothingAsset;
 
 						if (asset != null)
 						{
@@ -680,7 +680,7 @@ namespace SDG.Unturned
 
 					if (zombie.gear != 255 && zombie.gear < LevelZombies.tables[zombie.type].slots[3].table.Count)
 					{
-						ItemAsset asset = Assets.find(EAssetType.ITEM, LevelZombies.tables[zombie.type].slots[3].table[zombie.gear].item) as ItemAsset;
+						ItemAsset asset = LevelZombies.tables[zombie.type].slots[3].table[zombie.gear].GetAsset() as ItemAsset;
 
 						if (asset != null && asset.type == EItemType.VEST)
 						{
@@ -690,7 +690,7 @@ namespace SDG.Unturned
 
 					if (zombie.shirt != 255 && zombie.shirt < LevelZombies.tables[zombie.type].slots[0].table.Count)
 					{
-						ItemClothingAsset asset = Assets.find(EAssetType.ITEM, LevelZombies.tables[zombie.type].slots[0].table[zombie.shirt].item) as ItemClothingAsset;
+						ItemClothingAsset asset = LevelZombies.tables[zombie.type].slots[0].table[zombie.shirt].GetAsset() as ItemClothingAsset;
 
 						if (asset != null)
 						{
@@ -704,7 +704,7 @@ namespace SDG.Unturned
 				{
 					if (zombie.hat != 255 && zombie.hat < LevelZombies.tables[zombie.type].slots[2].table.Count)
 					{
-						ItemClothingAsset asset = Assets.find(EAssetType.ITEM, LevelZombies.tables[zombie.type].slots[2].table[zombie.hat].item) as ItemClothingAsset;
+						ItemClothingAsset asset = LevelZombies.tables[zombie.type].slots[2].table[zombie.hat].GetAsset() as ItemClothingAsset;
 
 						if (asset != null)
 						{

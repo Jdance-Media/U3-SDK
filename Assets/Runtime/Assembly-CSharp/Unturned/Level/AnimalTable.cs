@@ -2,8 +2,10 @@
 // This file is part of the U3 SDK: https://github.com/smartlydressedgames/u3-sdk/    //
 // Please refer to the included LICENSE.txt for copyright notice and license details. //
 ////////////////////////////////////////////////////////////////////////////////////////
+using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 namespace SDG.Unturned
 {
@@ -42,7 +44,28 @@ namespace SDG.Unturned
 		//}
 		public string name;
 
+		[Obsolete("Marked for removal. Use lootTableRef. Do not set.")]
 		public ushort tableID;
+
+		private CachingBcAssetRef _lootTableRef;
+
+		public CachingBcAssetRef lootTableRef
+		{
+			get
+			{
+				if (tableID != _lootTableRef.LegacyId)
+				{
+					_lootTableRef = new CachingBcAssetRef(EAssetType.SPAWN, tableID);
+				}
+
+				return _lootTableRef;
+			}
+			set
+			{
+				_lootTableRef = value;
+				tableID = value.LegacyId;
+			}
+		}
 
 		public void addTier(string name)
 		{
@@ -76,9 +99,15 @@ namespace SDG.Unturned
 			tiers.RemoveAt(tierIndex);
 		}
 
+		[Obsolete("Marked for removal. Use AddAnimal(byte, AnimalAsset) instead.")]
 		public void addAnimal(byte tierIndex, ushort id)
 		{
 			tiers[tierIndex].addAnimal(id);
+		}
+
+		public void AddAnimal(byte tierIndex, CachingBcAssetRef assetRef)
+		{
+			tiers[tierIndex].AddAnimal(assetRef);
 		}
 
 		public void removeAnimal(byte tierIndex, byte animalIndex)
@@ -86,49 +115,50 @@ namespace SDG.Unturned
 			tiers[tierIndex].removeAnimal(animalIndex);
 		}
 
+		[Obsolete("Marked for removal. Use GetAnimal")]
 		public ushort getAnimal()
 		{
-			if (tableID != 0)
+			if (lootTableRef.IsAssigned)
 			{
-				return SpawnTableTool.ResolveLegacyId(tableID, EAssetType.ANIMAL, OnGetSpawnTableErrorContext);
+				return SpawnTableTool.ResolveLegacyId(lootTableRef.Get() as SpawnAsset, EAssetType.ANIMAL, OnGetSpawnTableErrorContext);
 			}
-			else
+
+			return SelectRandomSpawn()?.animal ?? 0;
+		}
+
+		public AnimalAsset GetAnimal()
+		{
+			if (lootTableRef.IsAssigned)
 			{
-				float random = Random.value;
+				return SpawnTableTool.Resolve(lootTableRef.Get<SpawnAsset>(), EAssetType.ANIMAL, OnGetSpawnTableErrorContext) as AnimalAsset;
+			}
 
-				if (tiers.Count == 0)
+			return SelectRandomSpawn()?.GetAsset();
+		}
+
+		public AnimalSpawn SelectRandomSpawn()
+		{
+			float random = Random.value;
+
+			if (tiers.Count == 0)
+			{
+				return null;
+			}
+
+			for (int index = 0; index < tiers.Count; index++)
+			{
+				if (random < tiers[index].chance)
 				{
-					return 0;
-				}
-
-				for (int index = 0; index < tiers.Count; index++)
-				{
-					if (random < tiers[index].chance)
-					{
-						AnimalTier tier = tiers[index];
-
-						if (tier.table.Count > 0)
-						{
-							return tier.table[Random.Range(0, tier.table.Count)].animal;
-						}
-						else
-						{
-							return 0;
-						}
-					}
-				}
-
-				AnimalTier backupTier = tiers[Random.Range(0, tiers.Count)];
-
-				if (backupTier.table.Count > 0)
-				{
-					return backupTier.table[Random.Range(0, backupTier.table.Count)].animal;
-				}
-				else
-				{
-					return 0;
+					return SelectRandomSpawn(tiers[index]);
 				}
 			}
+
+			return SelectRandomSpawn(tiers[Random.Range(0, tiers.Count)]);
+		}
+
+		public AnimalSpawn SelectRandomSpawn(AnimalTier tier)
+		{
+			return tier.table.Count > 0 ? tier.table[Random.Range(0, tier.table.Count)] : null;
 		}
 
 		public void buildTable()
@@ -253,14 +283,26 @@ namespace SDG.Unturned
 			_color = Color.white;
 			name = newName;
 			tableID = 0;
+			_lootTableRef = CachingBcAssetRef.Empty;
 		}
 
+		[Obsolete("Use version that takes spawn asset.")]
 		public AnimalTable(List<AnimalTier> newTiers, Color newColor, string newName, ushort newTableID)
 		{
 			_tiers = newTiers;
 			_color = newColor;
 			name = newName;
 			tableID = newTableID;
+			_lootTableRef = new CachingBcAssetRef(EAssetType.SPAWN, newTableID);
+		}
+
+		public AnimalTable(List<AnimalTier> newTiers, Color newColor, string newName, CachingBcAssetRef spawnAssetRef)
+		{
+			_tiers = newTiers;
+			_color = newColor;
+			name = newName;
+			tableID = spawnAssetRef.LegacyId;
+			_lootTableRef = spawnAssetRef;
 		}
 
 		private string OnGetSpawnTableErrorContext()

@@ -50,7 +50,7 @@ namespace SDG.Unturned
 				}
 				else if (itemAsset != null)
 				{
-					model = LevelObjects.addBuildable(position, rotation, itemAsset.id);
+					model = LevelObjects.addBuildable(position, rotation, itemAsset);
 				}
 			}
 		}

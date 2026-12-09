@@ -24,41 +24,39 @@ namespace SDG.Unturned
 				return;
 			}
 
-			ushort skinLegacyId = Provider.provider.economyService.getInventorySkinID(itemdefid);
-			if (skinLegacyId > 0)
+			SkinAsset skinAsset = Provider.provider.economyService.GetInventorySkinAsset(itemdefid);
+			if (skinAsset != null)
 			{
-				SkinAsset skinAsset = Assets.find(EAssetType.SKIN, skinLegacyId) as SkinAsset;
-				if (skinAsset != null)
+				System.Guid targetItemGuid;
+				System.Guid targetVehicleGuid;
+				Provider.provider.economyService.getInventoryTargetID(itemdefid, out targetItemGuid, out targetVehicleGuid);
+
+				ItemAsset targetItemAsset = Assets.find<ItemAsset>(targetItemGuid);
+				VehicleAsset targetVehicleAsset = VehicleTool.FindVehicleByGuidAndHandleRedirects(targetVehicleGuid);
+
+				if (targetVehicleAsset != null)
 				{
-					System.Guid targetItemGuid;
-					System.Guid targetVehicleGuid;
-					Provider.provider.economyService.getInventoryTargetID(itemdefid, out targetItemGuid, out targetVehicleGuid);
-
-					ItemAsset targetItemAsset = Assets.find<ItemAsset>(targetItemGuid);
-					VehicleAsset targetVehicleAsset = VehicleTool.FindVehicleByGuidAndHandleRedirects(targetVehicleGuid);
-
-					if (targetVehicleAsset != null)
-					{
-						internalImage.IsVisible = false; // Hide until icon is received.
-						const bool readableOnCPU = false;
-						// Nelson 2024-12-13: If adjusting OnIconReady behavior please carefully consider whether the
-						// texture needs to be destroyed. Currently, skin and vehicle icons are not cached.
-						expectingIconReadyCallbackHandle = VehicleTool.getIcon(targetVehicleAsset.id, skinAsset.id, targetVehicleAsset, skinAsset, 400, 400, readableOnCPU, OnIconReady);
-						isExpectingIconReadyCallback = true;
-						return;
-					}
-					else if (targetItemAsset != null)
-					{
-						internalImage.IsVisible = false; // Hide until icon is received.
-						const bool readableOnCPU = false;
-						// Nelson 2024-12-13: If adjusting OnIconReady behavior please carefully consider whether the
-						// texture needs to be destroyed. Currently, skin and vehicle icons are not cached.
-						expectingIconReadyCallbackHandle = ItemTool.getIcon(targetItemAsset.id, skinAsset.id, 100, targetItemAsset.getState(), targetItemAsset, skinAsset, string.Empty, string.Empty, 400, 400, true, readableOnCPU, OnIconReady);
-						isExpectingIconReadyCallback = true;
-						return;
-					}
+					internalImage.IsVisible = false; // Hide until icon is received.
+					const bool readableOnCPU = false;
+					// Nelson 2024-12-13: If adjusting OnIconReady behavior please carefully consider whether the
+					// texture needs to be destroyed. Currently, skin and vehicle icons are not cached.
+					// TODO: Replace with VehicleTool method that takes the assets
+					expectingIconReadyCallbackHandle = VehicleTool.getIcon(targetVehicleAsset.id, skinAsset.id, targetVehicleAsset, skinAsset, 400, 400, readableOnCPU, OnIconReady);
+					isExpectingIconReadyCallback = true;
+					return;
+				}
+				else if (targetItemAsset != null)
+				{
+					internalImage.IsVisible = false; // Hide until icon is received.
+					const bool readableOnCPU = false;
+					// Nelson 2024-12-13: If adjusting OnIconReady behavior please carefully consider whether the
+					// texture needs to be destroyed. Currently, skin and vehicle icons are not cached.
+					expectingIconReadyCallbackHandle = ItemTool.GetIcon(100, targetItemAsset.getState(), targetItemAsset, skinAsset, string.Empty, string.Empty, 400, 400, true, readableOnCPU, OnIconReady);
+					isExpectingIconReadyCallback = true;
+					return;
 				}
 			}
+			
 
 			Texture2D iconTexture = Provider.provider.economyService.LoadItemIcon(itemdefid);
 			internalImage.SetTextureAndShouldDestroy(iconTexture, false);

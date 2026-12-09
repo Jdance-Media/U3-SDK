@@ -882,7 +882,7 @@ namespace SDG.Unturned
 			refreshGroups();
 		}
 
-		private static void OnLocalPlayerQuestsChanged(ushort legacyId)
+		private static void OnLocalPlayerQuestsChanged(CachingBcAssetRef assetRef)
 		{
 			if (active)
 			{

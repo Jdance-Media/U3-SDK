@@ -24,11 +24,11 @@ namespace SDG.Unturned
 		private static ISleekUInt16Field healthField;
 		private static ISleekUInt8Field damageField;
 		private static ISleekUInt8Field lootIndexField;
-		private static ISleekUInt16Field lootIDField;
+		private static ISleekField lootIDField;
 		private static ISleekUInt32Field xpField;
 		private static ISleekFloat32Field regenField;
 		private static ISleekField difficultyGUIDField;
-		private static ISleekUInt16Field itemIDField;
+		private static ISleekField itemIDField;
 		private static SleekButtonIcon addItemButton;
 		private static SleekButtonIcon removeItemButton;
 
@@ -112,7 +112,7 @@ namespace SDG.Unturned
 				healthField.Value = table.health;
 				damageField.Value = table.damage;
 				lootIndexField.Value = table.lootIndex;
-				lootIDField.Value = table.lootID;
+				lootIDField.Text = EditorSpawns.FormatAssetRef(table.lootTableRef);
 				xpField.Value = table.xp;
 				regenField.Value = table.regen;
 				difficultyGUIDField.Text = table.difficultyGUID;
@@ -173,7 +173,7 @@ namespace SDG.Unturned
 						itemButton.SizeOffset_X = 200;
 						itemButton.SizeOffset_Y = 30;
 
-						ItemAsset asset = Assets.find(EAssetType.ITEM, table.slots[selectedSlot].table[index].item) as ItemAsset;
+						ItemAsset asset = table.slots[selectedSlot].table[index].GetAsset() as ItemAsset;
 
 						string name = "?";
 						if (asset != null)
@@ -188,7 +188,7 @@ namespace SDG.Unturned
 							}
 						}
 
-						itemButton.Text = table.slots[selectedSlot].table[index].item.ToString() + " " + name;
+						itemButton.Text = table.slots[selectedSlot].table[index].itemRef.LegacyId.ToString() + " " + name;
 
 						itemButton.OnClicked += onClickItemButton;
 						spawnsScrollBox.AddChild(itemButton);
@@ -216,7 +216,7 @@ namespace SDG.Unturned
 				healthField.Value = 0;
 				damageField.Value = 0;
 				lootIndexField.Value = 0;
-				lootIDField.Value = 0;
+				lootIDField.Text = string.Empty;
 				xpField.Value = 0;
 				regenField.Value = 0.0f;
 				difficultyGUIDField.Text = string.Empty;
@@ -305,11 +305,12 @@ namespace SDG.Unturned
 			}
 		}
 
-		private static void onLootIDFieldTyped(ISleekUInt16Field field, ushort state)
+		private static void onLootIDFieldTyped(ISleekField field, string state)
 		{
 			if (EditorSpawns.selectedZombie < LevelZombies.tables.Count)
 			{
-				LevelZombies.tables[EditorSpawns.selectedZombie].lootID = state;
+				CachingBcAssetRef.TryParse(state, EAssetType.SPAWN, out CachingBcAssetRef assetRef);
+				LevelZombies.tables[EditorSpawns.selectedZombie].lootTableRef = assetRef;
 			}
 		}
 
@@ -408,7 +409,8 @@ namespace SDG.Unturned
 		{
 			if (EditorSpawns.selectedZombie < LevelZombies.tables.Count)
 			{
-				ItemAsset asset = Assets.find(EAssetType.ITEM, itemIDField.Value) as ItemAsset;
+				CachingBcAssetRef.TryParse(itemIDField.Text, EAssetType.ITEM, out CachingBcAssetRef assetRef);
+				ItemAsset asset = assetRef.Get<ItemAsset>();
 
 				if (asset != null)
 				{
@@ -427,13 +429,13 @@ namespace SDG.Unturned
 						return;
 					}
 
-					LevelZombies.tables[EditorSpawns.selectedZombie].addCloth(selectedSlot, itemIDField.Value);
+					LevelZombies.tables[EditorSpawns.selectedZombie].AddCloth(selectedSlot, assetRef);
 					updateSelection();
 
 					spawnsScrollBox.ScrollToBottom();
 				}
 
-				itemIDField.Value = 0;
+				itemIDField.Text = string.Empty;
 			}
 		}
 
@@ -578,12 +580,13 @@ namespace SDG.Unturned
 			lootIndexField.AddLabel(localization.format("LootIndexFieldLabelText"), ESleekSide.LEFT);
 			spawnsScrollBox.AddChild(lootIndexField);
 
-			lootIDField = Glazier.Get().CreateUInt16Field();
+			lootIDField = Glazier.Get().CreateStringField();
 			lootIDField.PositionOffset_X = 240;
 			lootIDField.PositionOffset_Y = 300;
 			lootIDField.SizeOffset_X = 200;
 			lootIDField.SizeOffset_Y = 30;
-			lootIDField.OnValueChanged += onLootIDFieldTyped;
+			lootIDField.OnTextChanged += onLootIDFieldTyped;
+			// TODO: Ensure localization mentions GUID.
 			lootIDField.AddLabel(localization.format("LootIDFieldLabelText"), ESleekSide.LEFT);
 			spawnsScrollBox.AddChild(lootIDField);
 
@@ -615,10 +618,11 @@ namespace SDG.Unturned
 			difficultyGUIDField.AddLabel(localization.format("DifficultyGUIDFieldLabelText"), ESleekSide.LEFT);
 			spawnsScrollBox.AddChild(difficultyGUIDField);
 
-			itemIDField = Glazier.Get().CreateUInt16Field();
+			itemIDField = Glazier.Get().CreateStringField();
 			itemIDField.PositionOffset_X = 240;
 			itemIDField.SizeOffset_X = 200;
 			itemIDField.SizeOffset_Y = 30;
+			// TODO: Ensure localization mentions GUID.
 			itemIDField.AddLabel(localization.format("ItemIDFieldLabelText"), ESleekSide.LEFT);
 			spawnsScrollBox.AddChild(itemIDField);
 

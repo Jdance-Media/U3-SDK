@@ -10,7 +10,11 @@ namespace SDG.Unturned
 {
 	public class LevelItems
 	{
-		public static readonly byte SAVEDATA_VERSION = 4;
+		public static readonly byte SAVEDATA_VERSION = SAVEDATA_VERSION_ADDED_GUIDS;
+
+		public const byte SAVEDATA_VERSION_INITIAL = 4;
+
+		public const byte SAVEDATA_VERSION_ADDED_GUIDS = 5;
 
 		private static Transform _models;
 		[System.Obsolete("Was the parent of all items in the past, but now empty for TransformHierarchy performance.")]
@@ -210,9 +214,12 @@ namespace SDG.Unturned
 						string tableName = block.readString();
 
 						ushort tableID;
+						Guid tableGuid = Guid.Empty;
 						if (version > 3)
 						{
 							tableID = block.readUInt16();
+							if (version >= SAVEDATA_VERSION_ADDED_GUIDS)
+								tableGuid = block.readGUID();
 						}
 						else
 						{
@@ -233,15 +240,19 @@ namespace SDG.Unturned
 							for (byte spawnIndex = 0; spawnIndex < spawnCount; spawnIndex++)
 							{
 								ushort item = block.readUInt16();
+								Guid itemGuid = Guid.Empty;
+								if (version >= SAVEDATA_VERSION_ADDED_GUIDS)
+									itemGuid = block.readGUID();
 
-								ItemAsset asset = Assets.find(EAssetType.ITEM, item) as ItemAsset;
+								CachingBcAssetRef itemRef = new CachingBcAssetRef(itemGuid, EAssetType.ITEM, item);
+								ItemAsset asset = itemRef.Get<ItemAsset>();
 
 								if (asset == null || asset.isPro)
 								{
 									continue;
 								}
 
-								items.Add(new ItemSpawn(item));
+								items.Add(new ItemSpawn(itemRef));
 							}
 
 							if (items.Count > 0)
@@ -250,7 +261,8 @@ namespace SDG.Unturned
 							}
 						}
 
-						ItemTable newTable = new ItemTable(tiers, color, tableName, tableID);
+						CachingBcAssetRef tableRef = new CachingBcAssetRef(tableGuid, EAssetType.SPAWN, tableID);
+						ItemTable newTable = new ItemTable(tiers, color, tableName, tableRef);
 						tables.Add(newTable);
 
 						if (!Level.isEditor)
@@ -258,15 +270,15 @@ namespace SDG.Unturned
 							newTable.buildTable();
 						}
 
-						if (newTable.tableID != 0)
+						if (newTable.tableRef.IsAssigned)
 						{
 							// Nelson 2025-03-10: Previously, this logged a warning if the returned ID was zero. This is
 							// problematic now when (for example) referencing redirector asset that points to an asset
 							// without a legacy ID.
-							Asset test = SpawnTableTool.Resolve(tableID, EAssetType.ITEM, newTable.OnGetSpawnTableValidationErrorContext);
+							Asset test = SpawnTableTool.Resolve(newTable.tableRef.Get<SpawnAsset>(), EAssetType.ITEM, newTable.OnGetSpawnTableValidationErrorContext);
 							if (test == null && Assets.shouldLoadAnyAssets)
 							{
-								Assets.reportError(Level.info.name + " item table \"" + tableName + "\" references invalid spawn table " + tableID + "!");
+								Assets.reportError(Level.info.name + " item table \"" + tableName + "\" references invalid spawn table " + newTable.tableRef.ToString() + "!");
 							}
 						}
 					}
@@ -400,7 +412,8 @@ namespace SDG.Unturned
 
 				block.writeColor(table.color);
 				block.writeString(table.name);
-				block.writeUInt16(table.tableID);
+				block.writeUInt16(table.tableRef.LegacyId);
+				block.writeGUID(table.tableRef.Guid);
 
 				block.write((byte) table.tiers.Count);
 				for (byte tierIndex = 0; tierIndex < table.tiers.Count; tierIndex++)
@@ -415,7 +428,8 @@ namespace SDG.Unturned
 					{
 						ItemSpawn item = tier.table[spawnIndex];
 
-						block.writeUInt16(item.item);
+						block.writeUInt16(item.itemRef.LegacyId);
+						block.writeGUID(item.itemRef.Guid);
 					}
 				}
 			}

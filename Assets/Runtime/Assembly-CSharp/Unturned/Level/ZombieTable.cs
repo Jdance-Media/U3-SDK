@@ -2,8 +2,10 @@
 // This file is part of the U3 SDK: https://github.com/smartlydressedgames/u3-sdk/    //
 // Please refer to the included LICENSE.txt for copyright notice and license details. //
 ////////////////////////////////////////////////////////////////////////////////////////
+using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 namespace SDG.Unturned
 {
@@ -62,7 +64,28 @@ namespace SDG.Unturned
 		public ushort health;
 		public byte damage;
 		public byte lootIndex;
+		[Obsolete("Marked for removal. Do not set.")]
 		public ushort lootID;
+
+		private CachingBcAssetRef _lootTableRef;
+
+		public CachingBcAssetRef lootTableRef
+		{
+			get
+			{
+				if (lootID != _lootTableRef.LegacyId)
+				{
+					_lootTableRef = new CachingBcAssetRef(EAssetType.SPAWN, lootID);
+				}
+
+				return _lootTableRef;
+			}
+			set
+			{
+				_lootTableRef = value;
+				lootID = value.LegacyId;
+			}
+		}
 		public uint xp;
 		public float regen;
 
@@ -102,9 +125,17 @@ namespace SDG.Unturned
 			return cachedDifficulty;
 		}
 
+		// Jdance 2026-12-07: Forwards to the tier method rather than handling here. There is an
+		// agrument for changing this to be the case on AnimalTable, ItemTable, etc.
+		[System.Obsolete("Marked for removal. Use AddCloth(byte, ItemAsset) instead.")]
 		public void addCloth(byte slotIndex, ushort id)
 		{
 			slots[slotIndex].addCloth(id);
+		}
+
+		public void AddCloth(byte slotIndex, CachingBcAssetRef assetRef)
+		{
+			slots[slotIndex].AddCloth(assetRef);
 		}
 
 		public void removeCloth(byte slotIndex, byte clothIndex)
@@ -160,12 +191,14 @@ namespace SDG.Unturned
 			damage = 15;
 			lootIndex = 0;
 			lootID = 0;
+			_lootTableRef = CachingBcAssetRef.Empty;
 			xp = 3;
 			regen = 10.0f;
 			difficultyGUID = string.Empty;
 			tableUniqueId = LevelZombies.GenerateTableUniqueId();
 		}
 
+		[Obsolete("Marked for removal. Use version that takes asset ref for loot table.")]
 		public ZombieTable(ZombieSlot[] newSlots, Color newColor, string newName, bool newMega, ushort newHealth, byte newDamage, byte newLootIndex, ushort newLootID, uint newXP, float newRegen, string newDifficultyGUID, int newTableUniqueId)
 		{
 			_slots = newSlots;
@@ -177,6 +210,25 @@ namespace SDG.Unturned
 			damage = newDamage;
 			lootIndex = newLootIndex;
 			lootID = newLootID;
+			_lootTableRef = new CachingBcAssetRef(EAssetType.SPAWN, lootID);
+			xp = newXP;
+			regen = newRegen;
+			difficultyGUID = newDifficultyGUID;
+			tableUniqueId = newTableUniqueId;
+		}
+
+		public ZombieTable(ZombieSlot[] newSlots, Color newColor, string newName, bool newMega, ushort newHealth, byte newDamage, byte newLootIndex, CachingBcAssetRef lootTable, uint newXP, float newRegen, string newDifficultyGUID, int newTableUniqueId)
+		{
+			_slots = newSlots;
+			_color = newColor;
+			name = newName;
+
+			isMega = newMega;
+			health = newHealth;
+			damage = newDamage;
+			lootIndex = newLootIndex;
+			lootID = lootTable.LegacyId;
+			_lootTableRef = lootTable;
 			xp = newXP;
 			regen = newRegen;
 			difficultyGUID = newDifficultyGUID;

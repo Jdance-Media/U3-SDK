@@ -58,8 +58,8 @@ namespace SDG.Unturned
 					player.quests.CompleteQuest(asset, ignoreNPC);
 					return;
 
-				case ENPCQuestStatus.COMPLETED: // make available again
-					player.quests.sendRemoveFlag(asset.id);
+				case ENPCQuestStatus.COMPLETED:
+					player.quests.ServerRemoveQuestCompletion(asset);
 					return;
 			}
 		}
@@ -81,15 +81,15 @@ namespace SDG.Unturned
 			{
 				associatedFlags.Add(id);
 			}
-#pragma warning restore
 			else
 			{
 				QuestAsset asset = GetQuestAsset();
-				if (asset != null)
+				if (asset != null && asset.id != 0)
 				{
 					associatedFlags.Add(asset.id);
 				}
 			}
+#pragma warning restore
 		}
 
 		internal override void PopulateV2(in PopulateConditionParameters p)

@@ -2,6 +2,7 @@
 // This file is part of the U3 SDK: https://github.com/smartlydressedgames/u3-sdk/    //
 // Please refer to the included LICENSE.txt for copyright notice and license details. //
 ////////////////////////////////////////////////////////////////////////////////////////
+using System;
 using UnityEngine;
 
 namespace SDG.Unturned
@@ -18,18 +19,21 @@ namespace SDG.Unturned
 			internalImage.Texture = null;
 		}
 
+		[Obsolete("Marked for removal. Use version that takes ItemAsset.")]
 		public void Refresh(ushort id, byte quality, byte[] state)
 		{
 			ValidateNotDestroyed();
 			expectedHandle = ItemTool.getIcon(id, quality, state, OnIconReady);
 		}
 
+		[Obsolete("Marked for removal. Use version that takes ItemAsset.")]
 		public void Refresh(ushort id, byte quality, byte[] state, ItemAsset itemAsset)
 		{
 			ValidateNotDestroyed();
 			expectedHandle = ItemTool.getIcon(id, quality, state, itemAsset, OnIconReady);
 		}
 
+		[Obsolete("Marked for removal. Use version that takes ItemAsset.")]
 		public void Refresh(ushort id, byte quality, byte[] state, ItemAsset itemAsset, int widthOverride, int heightOverride)
 		{
 			ValidateNotDestroyed();
@@ -39,7 +43,19 @@ namespace SDG.Unturned
 		public void Refresh(ItemAsset itemAsset, int widthOverride, int heightOverride)
 		{
 			ValidateNotDestroyed();
-			expectedHandle = ItemTool.getIcon(itemAsset.id, 100, itemAsset.getState(), itemAsset, widthOverride, heightOverride, OnIconReady);
+			expectedHandle = ItemTool.GetIcon(itemAsset, 100, itemAsset.getState(), widthOverride, heightOverride, OnIconReady);
+		}
+
+		public void Refresh(ItemAsset itemAsset, byte quality, byte[] state)
+		{
+			ValidateNotDestroyed();
+			expectedHandle = ItemTool.GetIcon(itemAsset, quality, state, OnIconReady);
+		}
+
+		public void Refresh(ItemAsset itemAsset, byte quality, byte[] state, int widthOverride, int heightOverride)
+		{
+			ValidateNotDestroyed();
+			expectedHandle = ItemTool.GetIcon(itemAsset, quality, state, widthOverride, heightOverride, OnIconReady);
 		}
 
 		public byte rot

@@ -25,7 +25,7 @@ namespace SDG.Unturned
 
 			if (!Dedicator.IsDedicatedServer)
 			{
-				player.playSound(((ItemArrestEndAsset) player.equipment.itemAsset).use);
+				player.playSound(((ItemArrestEndAsset) player.equipment.asset).use);
 			}
 		}
 
@@ -122,11 +122,10 @@ namespace SDG.Unturned
 
 				if (Provider.isServer)
 				{
-					ItemArrestEndAsset endAsset = (ItemArrestEndAsset) player.equipment.itemAsset;
-					ItemAsset recoverAsset = Assets.FindByGuidOrLegacyId(endAsset.recoverGuid, EAssetType.ITEM, endAsset.recover) as ItemAsset;
-					ushort recoverId = recoverAsset?.id ?? endAsset.recover;
+					ItemArrestEndAsset endAsset = (ItemArrestEndAsset) player.equipment.asset;
+					ItemAsset recoverAsset = endAsset.recoverItemRef.Get<ItemAsset>();
 					// TODO: This will break. Captor item needs to be an actual asset or asset reference.
-					if (enemy != null && enemy.animator.gesture == EPlayerGesture.ARREST_START && enemy.animator.captorID == channel.owner.playerID.steamID && enemy.animator.captorItem == recoverId)
+					if (recoverAsset != null && enemy != null && enemy.animator.gesture == EPlayerGesture.ARREST_START && enemy.animator.captorID == channel.owner.playerID.steamID && enemy.animator.captorItemRef.IsReferenceTo(recoverAsset))
 					{
 						enemy.animator.captorID = CSteamID.Nil;
 						enemy.animator.captorStrength = 0;

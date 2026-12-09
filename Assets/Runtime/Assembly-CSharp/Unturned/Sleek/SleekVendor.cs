@@ -99,7 +99,7 @@ namespace SDG.Unturned
 						state = itemAsset.getState(false);
 					}
 
-					itemImage.Refresh(itemAsset.id, 100, state, itemAsset, Mathf.RoundToInt(itemImage.SizeOffset_X), Mathf.RoundToInt(itemImage.SizeOffset_Y));
+					itemImage.Refresh(itemAsset, 100, state, Mathf.RoundToInt(itemImage.SizeOffset_X), Mathf.RoundToInt(itemImage.SizeOffset_Y));
 
 					SizeOffset_Y = itemImage.SizeOffset_Y + 10;
 				}

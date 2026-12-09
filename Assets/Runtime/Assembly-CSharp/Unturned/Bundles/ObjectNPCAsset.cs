@@ -18,49 +18,49 @@ namespace SDG.Unturned
 		public System.Guid glassesGuid;
 
 #pragma warning disable
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal. Use GUID.")]
 		public ushort shirt
 		{
 			get;
 			protected set;
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal. Use GUID.")]
 		public ushort pants
 		{
 			get;
 			protected set;
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal. Use GUID.")]
 		public ushort hat
 		{
 			get;
 			protected set;
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal. Use GUID.")]
 		public ushort backpack
 		{
 			get;
 			protected set;
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal. Use GUID.")]
 		public ushort vest
 		{
 			get;
 			protected set;
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal. Use GUID.")]
 		public ushort mask
 		{
 			get;
 			protected set;
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal. Use GUID.")]
 		public ushort glasses
 		{
 			get;
@@ -229,7 +229,7 @@ namespace SDG.Unturned
 
 		public ushort dialogue
 		{
-			[System.Obsolete]
+			[System.Obsolete("Marked for removal. Use GUID.")]
 			get;
 			protected set;
 		}

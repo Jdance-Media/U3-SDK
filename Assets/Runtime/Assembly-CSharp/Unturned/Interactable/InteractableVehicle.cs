@@ -175,7 +175,14 @@ namespace SDG.Unturned
 
 		public Items trunkItems;
 
+		public CachingBcAssetRef skinRef { get; internal set; }
+
+		public CachingBcAssetRef mythicRef { get; internal set; }
+
+		[Obsolete("Marked for removal. Use skinRef.")]
 		public ushort skinID;
+
+		[Obsolete("Marked for removal. Use mythicRef.")]
 		public ushort mythicID;
 		protected SkinAsset skinAsset;
 		private List<Mesh> tempMesh;
@@ -675,7 +682,7 @@ namespace SDG.Unturned
 		private bool _isLocked;
 		public bool isLocked => _isLocked;
 
-		public bool isSkinned => skinID != 0;
+		public bool isSkinned => skinRef.IsAssigned;
 
 		private VehicleAsset _asset;
 		public VehicleAsset asset => _asset;
@@ -932,7 +939,7 @@ namespace SDG.Unturned
 					return;
 				}
 
-				Item item = new Item(itemAsset.id, 1, quality);
+				Item item = new Item(itemAsset, 1, quality);
 				player.inventory.forceAddItem(item, false);
 			}
 		}
@@ -983,6 +990,9 @@ namespace SDG.Unturned
 			return asset != null && asset.tireID == itemID;
 		}
 
+		/// <summary>
+		/// Can a tire item be used with this vehicle?
+		/// </summary>
 		public bool IsTireCompatible(ItemAsset itemAsset)
 		{
 			if (asset == null || itemAsset == null)
@@ -990,12 +1000,12 @@ namespace SDG.Unturned
 				return false;
 			}
 
-			if (asset.tireGuid != Guid.Empty)
+			if (asset.tireItemRef.IsAssigned)
 			{
-				return asset.tireGuid == itemAsset.GUID;
+				return asset.tireItemRef.IsReferenceTo(itemAsset);
 			}
 
-			return asset.tireID != 0 && asset.tireID == itemAsset.id;
+			return false;
 		}
 
 		public void askRepairTire(int index)
@@ -1649,10 +1659,19 @@ namespace SDG.Unturned
 			OnLockChanged_Global.TryInvoke("OnLockChanged_Global", this);
 		}
 
+		[Obsolete("Marked for removal. Use version that takes SkinAsset and MythicAsset.")]
 		public void tellSkin(ushort newSkinID, ushort newMythicID)
 		{
-			skinID = newSkinID;
-			mythicID = newMythicID;
+			TellSkin(Assets.find(EAssetType.SKIN, newSkinID) as SkinAsset, Assets.find(EAssetType.MYTHIC, newMythicID) as MythicAsset);
+		}
+
+		// TODO: Change naming scheme.
+		public void TellSkin(SkinAsset skinAsset, MythicAsset mythicAsset)
+		{
+			skinID = skinAsset?.id ?? 0;
+			skinRef = new CachingBcAssetRef(skinAsset?.GUID ?? Guid.Empty, EAssetType.SKIN, skinAsset?.id ?? 0);
+			mythicID = mythicAsset?.id ?? 0;
+			mythicRef = new CachingBcAssetRef(mythicAsset?.GUID ?? Guid.Empty, EAssetType.MYTHIC, mythicAsset?.id ?? 0);
 			updateSkin();
 
 			skinChanged?.Invoke();
@@ -1665,7 +1684,7 @@ namespace SDG.Unturned
 				return;
 			}
 
-			skinAsset = Assets.find(EAssetType.SKIN, skinID) as SkinAsset;
+			skinAsset = skinRef.Get() as SkinAsset;
 
 			if (tempMesh != null)
 			{

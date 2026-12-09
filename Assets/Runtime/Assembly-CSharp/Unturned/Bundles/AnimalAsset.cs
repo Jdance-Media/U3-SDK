@@ -53,23 +53,16 @@ namespace SDG.Unturned
 		protected byte _damage;
 		public byte damage => _damage;
 
-		protected ushort _meat;
+		[Obsolete("Marked for removal. Do not use legacy IDs for resolving assets. Use meatref.")]
+		public ushort meat => meatRef.LegacyId;
 
-		[Obsolete("Marked for removal. Do not use legacy IDs for resolving assets. Use meatGuid.")]
-		public ushort meat => _meat;
+		public CachingBcAssetRef meatRef { get; protected set; }
 
-		protected Guid _meatGuid;
 
-		public Guid meatGuid => _meatGuid;
+		[Obsolete("Marked for removal. Do not use legacy IDs for resolving assets. Use peltRef.")]
+		public ushort pelt => peltRef.LegacyId;
 
-		protected ushort _pelt;
-
-		[Obsolete("Marked for removal. Do not use legacy IDs for resolving assets. Use peltGuid.")]
-		public ushort pelt => _pelt;
-
-		protected Guid _peltGuid;
-
-		public Guid peltGuid => _peltGuid;
+		public CachingBcAssetRef peltRef { get; protected set; }
 
 		private byte _rewardMin;
 		public byte rewardMin => _rewardMin;
@@ -77,8 +70,10 @@ namespace SDG.Unturned
 		private byte _rewardMax;
 		public byte rewardMax => _rewardMax;
 
-		private ushort _rewardID;
-		public ushort rewardID => _rewardID;
+		[Obsolete("Marked for removal. Do not use legacy IDs for resolving assets. Use rewardTableRef.")]
+		public ushort rewardID => rewardTableRef.LegacyId;
+
+		public CachingBcAssetRef rewardTableRef { get; protected set; }
 
 		protected AudioClip[] _roars;
 		public AudioClip[] roars => _roars;
@@ -285,10 +280,10 @@ namespace SDG.Unturned
 
 			_damage = p.data.ParseUInt8("Damage");
 
-			_meat = p.data.ParseGuidOrLegacyId("Meat", out _meatGuid);
-			_pelt = p.data.ParseGuidOrLegacyId("Pelt", out _peltGuid);
+			meatRef = p.data.ParseGuidOrLegacyIdV2("Meat", EAssetType.ITEM);
+			peltRef = p.data.ParseGuidOrLegacyIdV2("Pelt", EAssetType.ITEM);
 
-			_rewardID = p.data.ParseUInt16("Reward_ID");
+			rewardTableRef = p.data.ParseGuidOrLegacyIdV2("Reward_ID", EAssetType.SPAWN);
 
 			if (p.data.ContainsKey("Reward_Min"))
 			{

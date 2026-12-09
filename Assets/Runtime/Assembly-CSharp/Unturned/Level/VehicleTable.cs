@@ -2,8 +2,10 @@
 // This file is part of the U3 SDK: https://github.com/smartlydressedgames/u3-sdk/    //
 // Please refer to the included LICENSE.txt for copyright notice and license details. //
 ////////////////////////////////////////////////////////////////////////////////////////
+using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 namespace SDG.Unturned
 {
@@ -44,7 +46,28 @@ namespace SDG.Unturned
 		//}
 		public string name;
 
+		[Obsolete("Marked for removal. Do not set.")]
 		public ushort tableID;
+
+		private CachingBcAssetRef _tableRef;
+
+		public CachingBcAssetRef tableRef
+		{
+			get
+			{
+				if (tableID != _tableRef.LegacyId)
+				{
+					_tableRef = new CachingBcAssetRef(EAssetType.SPAWN, tableID);
+				}
+
+				return _tableRef;
+			}
+			set
+			{
+				_tableRef = value;
+				tableID = value.LegacyId;
+			}
+		}
 
 		public void addTier(string name)
 		{
@@ -78,9 +101,15 @@ namespace SDG.Unturned
 			tiers.RemoveAt(tierIndex);
 		}
 
+		[Obsolete("Marked for removal. Use AddVehicle(CachingBcAssetRef).")]
 		public void addVehicle(byte tierIndex, ushort id)
 		{
-			tiers[tierIndex].addVehicle(id);
+			tiers[tierIndex].AddVehicle(new CachingBcAssetRef(EAssetType.VEHICLE, id));
+		}
+
+		public void AddVehicle(byte tierIndex, CachingBcAssetRef assetRef)
+		{
+			tiers[tierIndex].AddVehicle(assetRef);
 		}
 
 		public void removeVehicle(byte tierIndex, byte vehicleIndex)
@@ -95,15 +124,15 @@ namespace SDG.Unturned
 		/// </summary>
 		public Asset GetRandomAsset()
 		{
-			if (tableID != 0)
+			if (tableRef.IsAssigned)
 			{
 				// Note: we don't use FindVehicleByLegacyIdAndHandleRedirects here because the actual vehicle spawning
 				// needs to use the redirector (if any) to set paint color.
-				return SpawnTableTool.Resolve(tableID, EAssetType.VEHICLE, OnGetSpawnTableErrorContext);
+				return SpawnTableTool.Resolve(tableRef.Get<SpawnAsset>(), EAssetType.VEHICLE, OnGetSpawnTableErrorContext);
 			}
 			else
 			{
-				return Assets.find(EAssetType.VEHICLE, GetRandomLegacyVehicleId());
+				return GetRandomVehicleFromTiers();
 			}
 		}
 
@@ -229,19 +258,32 @@ namespace SDG.Unturned
 			_color = Color.white;
 			name = newName;
 			tableID = 0;
+			_tableRef = CachingBcAssetRef.Empty;
 		}
 
+		[Obsolete("Marked for removal. Use version that takes CachingBcAssetRef.")]
 		public VehicleTable(List<VehicleTier> newTiers, Color newColor, string newName, ushort newTableID)
 		{
 			_tiers = newTiers;
 			_color = newColor;
 			name = newName;
 			tableID = newTableID;
+			_tableRef = new CachingBcAssetRef(EAssetType.SPAWN, newTableID);
+		}
+
+		public VehicleTable(List<VehicleTier> newTiers, Color newColor, string newName, CachingBcAssetRef newTableRef)
+		{
+			_tiers = newTiers;
+			_color = newColor;
+			name = newName;
+			tableID = newTableRef.LegacyId;
+			_tableRef = newTableRef;
 		}
 
 		/// <summary>
 		/// Used when spawn table asset is not assigned. Pick a random legacy ID using in-editor list of spawns.
 		/// </summary>
+		[Obsolete("Marked for removal. Use GetRandomVehicleFromTiers instead.")]
 		private ushort GetRandomLegacyVehicleId()
 		{
 			float random = Random.value;
@@ -280,6 +322,44 @@ namespace SDG.Unturned
 			}
 		}
 
+		private Asset GetRandomVehicleFromTiers()
+		{
+			float random = Random.value;
+
+			if (tiers.Count == 0)
+			{
+				return null;
+			}
+
+			for (int index = 0; index < tiers.Count; index++)
+			{
+				if (random < tiers[index].chance)
+				{
+					VehicleTier tier = tiers[index];
+
+					if (tier.table.Count > 0)
+					{
+						return tier.table[Random.Range(0, tier.table.Count)].GetAsset();
+					}
+					else
+					{
+						return null;
+					}
+				}
+			}
+
+			VehicleTier backupTier = tiers[Random.Range(0, tiers.Count)];
+
+			if (backupTier.table.Count > 0)
+			{
+				return backupTier.table[Random.Range(0, backupTier.table.Count)].GetAsset();
+			}
+			else
+			{
+				return null;
+			}
+		}
+
 		private string OnGetSpawnTableErrorContext()
 		{
 			return $"\"{Level.info.name}\" vehicle table \"{name}\"";
@@ -293,11 +373,11 @@ namespace SDG.Unturned
 		[System.Obsolete("GetRandomAsset should be used instead because it properly supports guids in spawn assets.")]
 		public ushort getVehicle()
 		{
-			if (tableID != 0)
+			if (_tableRef.IsAssigned)
 			{
 				// Note: we don't use FindVehicleByLegacyIdAndHandleRedirects here because the actual vehicle spawning
 				// needs to use the redirector (if any) to set paint color.
-				return SpawnTableTool.ResolveLegacyId(tableID, EAssetType.VEHICLE, OnGetSpawnTableErrorContext);
+				return SpawnTableTool.ResolveLegacyId(_tableRef.Get<SpawnAsset>(), EAssetType.VEHICLE, OnGetSpawnTableErrorContext);
 			}
 			else
 			{

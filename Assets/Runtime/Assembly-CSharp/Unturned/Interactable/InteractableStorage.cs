@@ -166,11 +166,11 @@ namespace SDG.Unturned
 					if (opener != null)
 					{
 						ItemAsset displayItemAsset = displayItem.GetAsset();
-						bool isSharedSkin = displayItemAsset != null && displayItemAsset.sharedSkinLookupID != displayItemAsset.id;
-						ushort lookupId = isSharedSkin ? displayItemAsset.sharedSkinLookupID : displayItem.id;
+						bool isSharedSkin = displayItemAsset != null && !displayItemAsset.sharedSkinLookupRef.IsReferenceTo(displayItemAsset);
+						ItemAsset lookupAsset = isSharedSkin ? displayItemAsset.sharedSkinLookupRef.Get<ItemAsset>() : displayItem.GetAsset();
 
 						int item;
-						if (opener.channel.owner.getItemSkinItemDefID(lookupId, out item))
+						if (opener.channel.owner.GetItemSkinItemDefID(lookupAsset, out item))
 						{
 							if (!isSharedSkin || displayItemAsset.SharedSkinShouldApplyVisuals)
 							{

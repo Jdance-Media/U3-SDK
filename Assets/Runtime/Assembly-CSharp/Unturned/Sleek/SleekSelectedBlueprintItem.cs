@@ -119,7 +119,7 @@ namespace SDG.Unturned
 				itemImage.Clear();
 			}
 
-			itemImage.Refresh(itemAsset.id, quality, state, itemAsset, Mathf.RoundToInt(itemImage.SizeOffset_X), Mathf.RoundToInt(itemImage.SizeOffset_Y));
+			itemImage.Refresh(itemAsset, quality, state, Mathf.RoundToInt(itemImage.SizeOffset_X), Mathf.RoundToInt(itemImage.SizeOffset_Y));
 
 			Color rarityColor = ItemTool.getRarityColorUI(itemAsset.rarity);
 			nameLabel.TextColor = rarityColor;

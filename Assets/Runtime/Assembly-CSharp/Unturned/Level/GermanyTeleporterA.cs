@@ -10,6 +10,8 @@ namespace SDG.Unturned
 {
 	public class GermanyTeleporterA : MonoBehaviour
 	{
+		internal static readonly AssetReference<QuestAsset> BossKaiserQuestRef = new AssetReference<QuestAsset>("671f18476a674007a0f066c463be3b74");
+
 		protected static List<Player> nearbyPlayers = new List<Player>();
 
 		public Transform target;
@@ -40,10 +42,10 @@ namespace SDG.Unturned
 					}
 
 #pragma warning disable
-					if (player.quests.getQuestStatus(248) != ENPCQuestStatus.COMPLETED)
+					if (player.quests.GetQuestStatus(BossKaiserQuestRef.Find()) != ENPCQuestStatus.COMPLETED)
 					{
 						// Did not both converting these because the hardcoded per-level scripts need upgrading anyway.
-						player.quests.sendAddQuest(248);
+						player.quests.ServerAddQuest(BossKaiserQuestRef.Find());
 #pragma warning restore
 					}
 

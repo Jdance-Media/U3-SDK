@@ -2,6 +2,7 @@
 // This file is part of the U3 SDK: https://github.com/smartlydressedgames/u3-sdk/    //
 // Please refer to the included LICENSE.txt for copyright notice and license details. //
 ////////////////////////////////////////////////////////////////////////////////////////
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -9,7 +10,11 @@ namespace SDG.Unturned
 {
 	public class LevelAnimals
 	{
-		public static readonly byte SAVEDATA_VERSION = 3;
+		public static readonly byte SAVEDATA_VERSION = SAVEDATA_VERSION_ADDED_GUIDS;
+
+		public const byte SAVEDATA_VERSION_INITIAL = 3;
+
+		public const byte SAVEDATA_VERSION_ADDED_GUIDS = 4;
 
 		private static Transform _models;
 		[System.Obsolete("Was the parent of all animals in the past, but now empty for TransformHierarchy performance.")]
@@ -128,14 +133,23 @@ namespace SDG.Unturned
 			_spawns = points;
 		}
 
+		[Obsolete("Marked for removal. Use GetAnimal that returns AnimalAsset.")]
 		public static ushort getAnimal(AnimalSpawnpoint spawn)
 		{
 			return getAnimal(spawn.type);
 		}
 
+		[Obsolete("Marked for removal. Use GetAnimal that returns AnimalAsset.")]
 		public static ushort getAnimal(byte type)
 		{
 			return tables[type].getAnimal();
+		}
+
+		public static AnimalAsset GetAnimal(AnimalSpawnpoint spawn) => GetAnimal(spawn.type);
+
+		public static AnimalAsset GetAnimal(byte type)
+		{
+			return tables[type].GetAnimal();
 		}
 
 		public static void load()
@@ -157,9 +171,12 @@ namespace SDG.Unturned
 						string tableName = river.readString();
 
 						ushort tableID;
+						Guid tableGuid = Guid.Empty;
 						if (version > 2)
 						{
 							tableID = river.readUInt16();
+							if (version >= SAVEDATA_VERSION_ADDED_GUIDS)
+								tableGuid = river.readGUID();
 						}
 						else
 						{
@@ -180,14 +197,18 @@ namespace SDG.Unturned
 							for (byte spawnIndex = 0; spawnIndex < spawnCount; spawnIndex++)
 							{
 								ushort animal = river.readUInt16();
+								Guid animalGuid = Guid.Empty;
+								if (version >= SAVEDATA_VERSION_ADDED_GUIDS)
+									animalGuid = river.readGUID();
 
-								animals.Add(new AnimalSpawn(animal));
+								animals.Add(new AnimalSpawn(new CachingBcAssetRef(animalGuid, EAssetType.ANIMAL, animal)));
 							}
 
 							tiers.Add(new AnimalTier(animals, tierName, chance));
 						}
 
-						AnimalTable newTable = new AnimalTable(tiers, color, tableName, tableID);
+						CachingBcAssetRef tableRef = new CachingBcAssetRef(tableGuid, EAssetType.SPAWN, tableID);
+						AnimalTable newTable = new AnimalTable(tiers, color, tableName, tableRef);
 						tables.Add(newTable);
 
 						if (!Level.isEditor)
@@ -195,15 +216,15 @@ namespace SDG.Unturned
 							newTable.buildTable();
 						}
 
-						if (newTable.tableID != 0)
+						if (newTable.lootTableRef.IsAssigned)
 						{
 							// Nelson 2025-03-10: Previously, this logged a warning if the returned ID was zero. This is
 							// problematic now when (for example) referencing redirector asset that points to an asset
 							// without a legacy ID.
-							Asset test = SpawnTableTool.Resolve(tableID, EAssetType.ANIMAL, newTable.OnGetSpawnTableValidationErrorContext);
+							Asset test = SpawnTableTool.Resolve(newTable.lootTableRef.Get<SpawnAsset>(), EAssetType.ANIMAL, newTable.OnGetSpawnTableValidationErrorContext);
 							if (test == null && Assets.shouldLoadAnyAssets)
 							{
-								Assets.reportError(Level.info.name + " animal table \"" + tableName + "\" references invalid spawn table " + tableID + "!");
+								Assets.reportError(Level.info.name + " animal table \"" + tableName + "\" references invalid spawn table " + newTable.lootTableRef.ToString() + "!");
 							}
 						}
 					}
@@ -234,7 +255,8 @@ namespace SDG.Unturned
 
 				river.writeColor(table.color);
 				river.writeString(table.name);
-				river.writeUInt16(table.tableID);
+				river.writeUInt16(table.lootTableRef.LegacyId);
+				river.writeGUID(table.lootTableRef.Guid);
 
 				river.writeByte((byte) table.tiers.Count);
 				for (byte tierIndex = 0; tierIndex < table.tiers.Count; tierIndex++)
@@ -249,7 +271,8 @@ namespace SDG.Unturned
 					{
 						AnimalSpawn animal = tier.table[spawnIndex];
 
-						river.writeUInt16(animal.animal);
+						river.writeUInt16(animal.animalRef.LegacyId);
+						river.writeGUID(animal.animalRef.Guid);
 					}
 				}
 			}

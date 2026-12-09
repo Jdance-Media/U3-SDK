@@ -514,14 +514,16 @@ namespace SDG.Unturned
 			List<AnimalSpawnpoint> animalSpawns = LevelAnimals.spawns;
 			foreach (AnimalSpawnpoint animalSpawn in animalSpawns)
 			{
-				ushort id = LevelAnimals.getAnimal(animalSpawn);
-				if (id == 0)
+				AnimalAsset animalAsset = LevelAnimals.GetAnimal(animalSpawn);
+				if (animalAsset == null)
+				{
 					continue;
+				}
 
 				Vector3 position = animalSpawn.point;
 				position.y += 0.1f;
 
-				AnimalManager.spawnAnimal(id, position, Quaternion.Euler(0, Random.Range(0, 360), 0));
+				AnimalManager.SpawnAnimal(animalAsset, position, Quaternion.Euler(0, Random.Range(0, 360), 0));
 			}
 
 			List<PlayerSpawnpoint> playerSpawns = LevelPlayers.getAltSpawns();

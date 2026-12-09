@@ -2,8 +2,10 @@
 // This file is part of the U3 SDK: https://github.com/smartlydressedgames/u3-sdk/    //
 // Please refer to the included LICENSE.txt for copyright notice and license details. //
 ////////////////////////////////////////////////////////////////////////////////////////
+using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 namespace SDG.Unturned
 {
@@ -168,13 +170,14 @@ namespace SDG.Unturned
 		public bool IsAlive => !isDead;
 
 		public ushort index;
+		[Obsolete("Marked for removal. Set asset instead.")]
 		public ushort id;
 		public PackInfo pack;
 		private ushort health;
 		private Vector3 ragdoll;
 
 		private AnimalAsset _asset;
-		public AnimalAsset asset => _asset;
+		public AnimalAsset asset { get => _asset; set => _asset = value; }
 
 		private CharacterController controller;
 
@@ -756,7 +759,7 @@ namespace SDG.Unturned
 			{
 				ragdoll = newRagdoll;
 
-				RagdollTool.ragdollAnimal(transform.position, transform.rotation, skeleton, ragdoll, id, ragdollEffect);
+				RagdollTool.RagdollAnimal(transform.position, transform.rotation, skeleton, ragdoll, asset, ragdollEffect);
 			}
 
 			if (Provider.isServer)
@@ -1240,8 +1243,8 @@ namespace SDG.Unturned
 
 		public void init()
 		{
-			_asset = Assets.find(EAssetType.ANIMAL, id) as AnimalAsset;
-
+			if (_asset == null)
+				_asset = Assets.find(EAssetType.ANIMAL, id) as AnimalAsset;
 			attackDuration = 0.5f;
 			attackInterval = asset.attackInterval;
 			eatTime = 0.5f;

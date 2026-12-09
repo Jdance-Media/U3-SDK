@@ -198,7 +198,7 @@ namespace SDG.Unturned
 		{
 			if (!Dedicator.IsDedicatedServer)
 			{
-				player.playSound(((ItemFisherAsset) player.equipment.itemAsset).reel);
+				player.playSound(((ItemFisherAsset) player.equipment.asset).reel);
 			}
 
 			player.animator.play("Reel", false);
@@ -311,7 +311,7 @@ namespace SDG.Unturned
 		{
 			if (!Dedicator.IsDedicatedServer)
 			{
-				player.playSound(((ItemFisherAsset) player.equipment.itemAsset).cast);
+				player.playSound(((ItemFisherAsset) player.equipment.asset).cast);
 			}
 
 			player.animator.play("Cast", false);
@@ -416,7 +416,7 @@ namespace SDG.Unturned
 							SetPlayingFishingLoop(true);
 #endif
 
-							challengePrizeIcon.Refresh(rewardAsset.id, 100, rewardAsset.getState(), rewardAsset);
+							challengePrizeIcon.Refresh(rewardAsset, 100, rewardAsset.getState());
 							challengePrizeIcon.SizeOffset_X = rewardAsset.size_x * 50;
 							challengePrizeIcon.SizeOffset_Y = rewardAsset.size_y * 50;
 							challengePrizeIcon.PositionOffset_X = challengePrizeIcon.SizeOffset_X / -2;
@@ -921,7 +921,7 @@ namespace SDG.Unturned
 						serverHasSentFishNotification = true;
 						timeSinceFishNotification = 0.0f;
 
-						ItemFisherAsset fisherAsset = ((ItemFisherAsset) player.equipment.itemAsset);
+						ItemFisherAsset fisherAsset = ((ItemFisherAsset) player.equipment.asset);
 						ItemAsset rewardAsset;
 						if (fisherAsset.FishingRewardMode == EFishingRewardMode.WaterVolumes && (Level.getAsset()?.SupportsFishingVolumes ?? false))
 						{
@@ -1061,7 +1061,7 @@ namespace SDG.Unturned
 
 						if (!isPlayingReelAnimation) // Player may have started reeling in too early.
 						{
-							player.playSound(((ItemFisherAsset) player.equipment.itemAsset).tug);
+							player.playSound(((ItemFisherAsset) player.equipment.asset).tug);
 
 							player.animator.play("Tug", false);
 						}
@@ -1122,7 +1122,7 @@ namespace SDG.Unturned
 
 		private string OnGetRewardErrorContext()
 		{
-			return $"fishing {player.equipment.itemAsset?.FriendlyName} reward";
+			return $"fishing {player.equipment.asset?.FriendlyName} reward";
 		}
 
 		[System.Diagnostics.Conditional("LOG_FISHING_CATCH_CHALLENGE")]

@@ -621,7 +621,7 @@ namespace SDG.Unturned
 				selectionIconImage.PositionOffset_Y = -iconHeight / 2;
 				selectionIconImage.SizeOffset_X = iconWidth;
 				selectionIconImage.SizeOffset_Y = iconHeight;
-				selectionIconImage.Refresh(selectedJar.item.id, selectedJar.item.quality, selectedJar.item.state, selectedAsset, iconWidth, iconHeight);
+				selectionIconImage.Refresh(selectedAsset, selectedJar.item.quality, selectedJar.item.state, iconWidth, iconHeight);
 
 				Vector2 mousePosition = Input.mousePosition;
 				mousePosition.y = Screen.height - mousePosition.y;
@@ -1641,17 +1641,17 @@ namespace SDG.Unturned
 				bool showSkinButton;
 
 				int item = 0;
-				ushort skinID = 0;
-				ushort mythicID = 0;
+				SkinAsset skinAsset = null;
+				MythicAsset mythicAsset = null;
 				if (Player.LocalPlayer.channel.owner.skinItems != null && Player.LocalPlayer.channel.owner.GetVehicleSkinItemDefId(vehicle, out item))
 				{
-					skinID = Provider.provider.economyService.getInventorySkinID(item);
-					mythicID = Provider.provider.economyService.getInventoryMythicID(item);
+					skinAsset = Provider.provider.economyService.GetInventorySkinAsset(item);
+					mythicAsset = Provider.provider.economyService.GetInventoryMythicAsset(item);
 				}
 
-				if (skinID != 0)
+				if (skinAsset != null)
 				{
-					if (skinID == vehicle.skinID && mythicID == vehicle.mythicID) // Our paintjob is already applied so remove it
+					if (((vehicle.skinRef.IsAssigned) && (skinAsset.GUID == vehicle.skinRef.Guid || skinAsset.id == vehicle.skinRef.LegacyId)) && ((vehicle.mythicRef.IsAssigned) && (mythicAsset.GUID == vehicle.mythicRef.Guid || mythicAsset.id == vehicle.mythicRef.LegacyId))) // Our paintjob is already applied so remove it
 					{
 						isSkinned = true;
 						showSkinButton = true;
@@ -2150,7 +2150,7 @@ namespace SDG.Unturned
 			headerItemIcons[index].SizeOffset_Y = size_y;
 			headerItemIcons[index].PositionOffset_Y = -size_y / 2;
 
-			headerItemIcons[index].Refresh(asset.id, quality, state, asset, Mathf.RoundToInt(size_x), Mathf.RoundToInt(size_y));
+			headerItemIcons[index].Refresh(asset, quality, state, Mathf.RoundToInt(size_x), Mathf.RoundToInt(size_y));
 		}
 
 		private static void onShirtUpdated(ushort newShirtObsolete, byte newShirtQuality, byte[] newShirtState)

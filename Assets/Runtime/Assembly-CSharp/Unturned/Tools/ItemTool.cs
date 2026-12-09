@@ -605,7 +605,47 @@ namespace SDG.Unturned
 
 		public static int GetIcon(ItemAsset itemAsset, byte quality, byte[] state, ItemIconReady callback)
 		{
-			return getIcon(itemAsset.id, quality, state, itemAsset, callback);
+			if (itemAsset == null)
+			{
+				UnturnedLog.warn("GetIcon called with null item.");
+				return -1;
+			}
+
+			return GetIcon(itemAsset, quality, state, itemAsset.size_x * 50, itemAsset.size_y * 50, callback);
+		}
+
+		public static int GetIcon(ItemAsset itemAsset, byte quality, byte[] state, int x, int y, ItemIconReady callback)
+		{
+			if (itemAsset == null)
+			{
+				UnturnedLog.warn("GetIcon called with null item.");
+				return -1;
+			}
+
+			SkinAsset skinAsset = null;
+			string tags = string.Empty;
+			string dynamic_props = string.Empty;
+			if (Player.LocalPlayer != null)
+			{
+				bool isSharedSkin = !itemAsset.sharedSkinLookupRef.IsReferenceTo(itemAsset);
+				Asset lookupAsset = isSharedSkin ? itemAsset.sharedSkinLookupRef.Get() : itemAsset;
+
+
+				int item;
+				if (Player.LocalPlayer.channel.owner.GetItemSkinItemDefID(lookupAsset, out item))
+				{
+					if (item != 0)
+					{
+						if (!isSharedSkin || itemAsset.SharedSkinShouldApplyVisuals)
+						{
+							skinAsset = Provider.provider.economyService.GetInventorySkinAsset(item);
+						}
+						Player.LocalPlayer.channel.owner.getTagsAndDynamicPropsForItem(item, out tags, out dynamic_props);
+					}
+				}
+			}
+
+			return GetIcon(quality, state, itemAsset, skinAsset, tags, dynamic_props, x, y, false, false, callback);
 		}
 
 		[Obsolete("Marked for removal. Do not use legacy IDs for resolving assets.")]
@@ -623,11 +663,10 @@ namespace SDG.Unturned
 			string dynamic_props = string.Empty;
 			if (Player.LocalPlayer != null)
 			{
-				bool isSharedSkin = itemAsset != null && itemAsset.sharedSkinLookupID != itemAsset.id;
-				ushort lookupId = isSharedSkin ? itemAsset.sharedSkinLookupID : id;
-
+				bool isSharedSkin = itemAsset != null && !itemAsset.sharedSkinLookupRef.IsReferenceTo(itemAsset);
+				Asset lookupAsset = isSharedSkin ? itemAsset.sharedSkinLookupRef.Get() : itemAsset;
 				int item;
-				if (Player.LocalPlayer.channel.owner.getItemSkinItemDefID(lookupId, out item))
+				if (Player.LocalPlayer.channel.owner.GetItemSkinItemDefID(lookupAsset, out item))
 				{
 					if (item != 0)
 					{

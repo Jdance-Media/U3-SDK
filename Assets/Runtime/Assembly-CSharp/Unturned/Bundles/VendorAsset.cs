@@ -68,7 +68,7 @@ namespace SDG.Unturned
 		{
 			base.PopulateAsset(in p);
 
-			if (id < 2000 && !OriginAllowsVanillaLegacyId && !p.data.ContainsKey("Bypass_ID_Limit"))
+			if (id != 0 && id < 2000 && !OriginAllowsVanillaLegacyId && !p.data.ContainsKey("Bypass_ID_Limit"))
 			{
 				throw new System.NotSupportedException("ID < 2000");
 			}

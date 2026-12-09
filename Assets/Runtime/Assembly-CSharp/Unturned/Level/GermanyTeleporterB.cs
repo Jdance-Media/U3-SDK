@@ -37,7 +37,7 @@ namespace SDG.Unturned
 
 #pragma warning disable
 					// Did not both converting these because the hardcoded per-level scripts need upgrading anyway.
-					if (player.quests.getQuestStatus(248) == ENPCQuestStatus.COMPLETED)
+					if (player.quests.GetQuestStatus(GermanyTeleporterA.BossKaiserQuestRef.Find()) == ENPCQuestStatus.COMPLETED)
 #pragma warning restore
 					{
 						player.teleportToLocationUnsafe(target.position, target.rotation.eulerAngles.y);
@@ -48,6 +48,7 @@ namespace SDG.Unturned
 
 		private void onPlayerLifeUpdated(Player player)
 		{
+			QuestAsset quest = GermanyTeleporterA.BossKaiserQuestRef.Find();
 			if (player == null || player.life.IsAlive)
 			{
 				return;
@@ -59,17 +60,18 @@ namespace SDG.Unturned
 			}
 
 #pragma warning disable
-			if (player.quests.getQuestStatus(248) == ENPCQuestStatus.COMPLETED)
+			if (player.quests.GetQuestStatus(quest) == ENPCQuestStatus.COMPLETED)
 			{
 				return;
 			}
 			// Did not both converting these because the hardcoded per-level scripts need upgrading anyway.
-			player.quests.sendRemoveQuest(248);
+			player.quests.ServerRemoveQuest(quest);
 #pragma warning restore
 		}
 
 		private void onZombieLifeUpdated(Zombie zombie)
 		{
+			QuestAsset quest = GermanyTeleporterA.BossKaiserQuestRef.Find();
 			if (!zombie.isDead)
 			{
 				return;
@@ -91,11 +93,9 @@ namespace SDG.Unturned
 				{
 					continue;
 				}
-#pragma warning disable
-				// Did not both converting these because the hardcoded per-level scripts need upgrading anyway.
-				player.quests.sendRemoveQuest(248);
-#pragma warning restore
-				player.quests.sendSetFlag(248, 1);
+
+				player.quests.ServerRemoveQuest(quest);
+				player.quests.ServerSetQuestCompleted(quest);
 			}
 		}
 

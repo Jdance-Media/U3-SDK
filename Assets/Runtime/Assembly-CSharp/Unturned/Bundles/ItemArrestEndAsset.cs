@@ -12,13 +12,10 @@ namespace SDG.Unturned
 		protected AudioClip _use;
 		public AudioClip use => _use;
 
-		protected ushort _recover;
 		[Obsolete("Marked for removal. Do not use legacy IDs to resolve assets.")]
-		public ushort recover => _recover;
+		public ushort recover => recoverItemRef.LegacyId;
 
-		private Guid _recoverGuid;
-
-		public Guid recoverGuid => _recoverGuid;
+		public CachingBcAssetRef recoverItemRef { get; protected set; }
 
 		public override void BuildDescription(ItemDescriptionBuilder builder, Item itemInstance)
 		{
@@ -27,7 +24,7 @@ namespace SDG.Unturned
 			if (!builder.HasFlag(EItemDescriptionFlags.Uncategorized))
 				return;
 
-			ItemAsset itemAsset = Assets.FindByGuidOrLegacyId(recoverGuid, EAssetType.ITEM, _recover) as ItemAsset;
+			ItemAsset itemAsset = recoverItemRef.Get<ItemAsset>();
 			if (itemAsset != null && itemAsset is ItemArrestStartAsset arrestStartAsset)
 			{
 				if (arrestStartAsset != null)
@@ -43,7 +40,7 @@ namespace SDG.Unturned
 
 			_use = p.bundle.load<AudioClip>("Use");
 
-			_recover = p.data.ParseGuidOrLegacyId("Recover", out _recoverGuid);
+			recoverItemRef = p.data.ParseGuidOrLegacyIdV2("Recover", EAssetType.ITEM);
 		}
 
 		internal override void BuildCargoData(CargoBuilder builder)

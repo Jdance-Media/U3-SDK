@@ -7,10 +7,13 @@
 #endif // UNITY_EDITOR || DEVELOPMENT_BUILD
 using SDG.NetTransport;
 using Steamworks;
+using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using Object = UnityEngine.Object;
+using Random = UnityEngine.Random;
 
 namespace SDG.Unturned
 {
@@ -117,13 +120,15 @@ namespace SDG.Unturned
 			pool.Destroy(element, t);
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void tellEffectClearByID(CSteamID steamID, ushort id)
 		{
 			ReceiveEffectClearById(id);
 		}
 
+		[Obsolete("Marked for removal. Use SendEffectClearByGuid instead.")]
 		private static readonly ClientStaticMethod<ushort> SendEffectClearById = ClientStaticMethod<ushort>.Get(ReceiveEffectClearById);
+		[Obsolete("Marked for removal. If manually calling, use ReceiveEffectClearByGuid instead.")]
 		[SteamCall(ESteamCallValidation.ONLY_FROM_SERVER, legacyName = nameof(tellEffectClearByID))]
 		public static void ReceiveEffectClearById(ushort id)
 		{
@@ -185,6 +190,7 @@ namespace SDG.Unturned
 			}
 		}
 
+		[Obsolete("Marked for removal. Use ClearEffectByGuid instead.")]
 		public static void askEffectClearByID(ushort id, ITransportConnection transportConnection)
 		{
 #if WITH_GAME_THREAD_ASSERTIONS
@@ -193,6 +199,7 @@ namespace SDG.Unturned
 			SendEffectClearById.Invoke(ENetReliability.Reliable, transportConnection, id);
 		}
 
+		[Obsolete("Marked for removal. Use ClearEffectByGuid_AllPlayers instead.")]
 		public static void ClearEffectByID_AllPlayers(ushort id)
 		{
 #if WITH_GAME_THREAD_ASSERTIONS
@@ -257,7 +264,7 @@ namespace SDG.Unturned
 		}
 		private static AssetReference<EffectAsset> FiremodeRef = new AssetReference<EffectAsset>("bc41e0feaebe4e788a3612811b8722d3");
 
-		[System.Obsolete("Please use TriggerEffectParameters with guid instead")]
+		[System.Obsolete("Marked for removal. Please use TriggerEffectParameters with guid instead")]
 		public static void sendEffect(ushort id, byte x, byte y, byte area, Vector3 point, Vector3 normal)
 		{
 			EffectAsset asset = Assets.find(EAssetType.EFFECT, id) as EffectAsset;
@@ -272,7 +279,7 @@ namespace SDG.Unturned
 			}
 		}
 
-		[System.Obsolete("Please use TriggerEffectParameters with guid instead")]
+		[System.Obsolete("Marked for removal. Please use TriggerEffectParameters with guid instead")]
 		public static void sendEffect(ushort id, byte x, byte y, byte area, Vector3 point)
 		{
 			EffectAsset asset = Assets.find(EAssetType.EFFECT, id) as EffectAsset;
@@ -286,7 +293,7 @@ namespace SDG.Unturned
 			}
 		}
 
-		[System.Obsolete("Please use TriggerEffectParameters with guid instead")]
+		[System.Obsolete("Marked for removal. Please use TriggerEffectParameters with guid instead")]
 		public static void sendEffectReliable(ushort id, byte x, byte y, byte area, Vector3 point, Vector3 normal)
 		{
 			EffectAsset asset = Assets.find(EAssetType.EFFECT, id) as EffectAsset;
@@ -301,7 +308,7 @@ namespace SDG.Unturned
 			}
 		}
 
-		[System.Obsolete("Please use TriggerEffectParameters with guid instead")]
+		[System.Obsolete("Marked for removal. Please use TriggerEffectParameters with guid instead")]
 		public static void sendEffectReliable(ushort id, byte x, byte y, byte area, Vector3 point)
 		{
 			EffectAsset asset = Assets.find(EAssetType.EFFECT, id) as EffectAsset;
@@ -315,7 +322,7 @@ namespace SDG.Unturned
 			}
 		}
 
-		[System.Obsolete("Please use TriggerEffectParameters with guid instead")]
+		[System.Obsolete("Marked for removal. Please use TriggerEffectParameters with guid instead")]
 		public static void sendEffect(ushort id, float radius, Vector3 point, Vector3 normal)
 		{
 			EffectAsset asset = Assets.find(EAssetType.EFFECT, id) as EffectAsset;
@@ -330,7 +337,7 @@ namespace SDG.Unturned
 			}
 		}
 
-		[System.Obsolete("Please use TriggerEffectParameters with guid instead")]
+		[System.Obsolete("Marked for removal. Please use TriggerEffectParameters with guid instead")]
 		public static void sendEffect(ushort id, float radius, Vector3 point)
 		{
 			EffectAsset asset = Assets.find(EAssetType.EFFECT, id) as EffectAsset;
@@ -344,7 +351,7 @@ namespace SDG.Unturned
 			}
 		}
 
-		[System.Obsolete("Please use TriggerEffectParameters with guid instead")]
+		[System.Obsolete("Marked for removal. Please use TriggerEffectParameters with guid instead")]
 		public static void sendEffectReliable(ushort id, float radius, Vector3 point, Vector3 normal)
 		{
 			EffectAsset asset = Assets.find(EAssetType.EFFECT, id) as EffectAsset;
@@ -359,7 +366,7 @@ namespace SDG.Unturned
 			}
 		}
 
-		[System.Obsolete("Please use TriggerEffectParameters with guid instead")]
+		[System.Obsolete("Marked for removal. Please use TriggerEffectParameters with guid instead")]
 		public static void sendEffectReliable(ushort id, float radius, Vector3 point)
 		{
 			EffectAsset asset = Assets.find(EAssetType.EFFECT, id) as EffectAsset;
@@ -373,7 +380,7 @@ namespace SDG.Unturned
 			}
 		}
 
-		[System.Obsolete("Please use TriggerEffectParameters with guid instead")]
+		[System.Obsolete("Marked for removal. Please use TriggerEffectParameters with guid instead")]
 		public static void sendEffect(ushort id, CSteamID steamID, Vector3 point, Vector3 normal)
 		{
 			ITransportConnection tc = Provider.findTransportConnection(steamID);
@@ -383,7 +390,7 @@ namespace SDG.Unturned
 			}
 		}
 
-		[System.Obsolete("Please use TriggerEffectParameters with guid instead")]
+		[System.Obsolete("Marked for removal. Please use TriggerEffectParameters with guid instead")]
 		public static void sendEffect(ushort id, ITransportConnection transportConnection, Vector3 point, Vector3 normal)
 		{
 			EffectAsset asset = Assets.find(EAssetType.EFFECT, id) as EffectAsset;
@@ -398,7 +405,7 @@ namespace SDG.Unturned
 			}
 		}
 
-		[System.Obsolete("Please use TriggerEffectParameters with guid instead")]
+		[System.Obsolete("Marked for removal. Please use TriggerEffectParameters with guid instead")]
 		public static void sendEffect(ushort id, CSteamID steamID, Vector3 point)
 		{
 			ITransportConnection tc = Provider.findTransportConnection(steamID);
@@ -408,7 +415,7 @@ namespace SDG.Unturned
 			}
 		}
 
-		[System.Obsolete("Please use TriggerEffectParameters with guid instead")]
+		[System.Obsolete("Marked for removal. Please use TriggerEffectParameters with guid instead")]
 		public static void sendEffect(ushort id, ITransportConnection transportConnection, Vector3 point)
 		{
 			EffectAsset asset = Assets.find(EAssetType.EFFECT, id) as EffectAsset;
@@ -422,7 +429,7 @@ namespace SDG.Unturned
 			}
 		}
 
-		[System.Obsolete("Please use TriggerEffectParameters with guid instead")]
+		[System.Obsolete("Marked for removal. Please use TriggerEffectParameters with guid instead")]
 		public static void sendEffectReliable(ushort id, CSteamID steamID, Vector3 point, Vector3 normal)
 		{
 			ITransportConnection tc = Provider.findTransportConnection(steamID);
@@ -432,7 +439,7 @@ namespace SDG.Unturned
 			}
 		}
 
-		[System.Obsolete("Please use TriggerEffectParameters with guid instead")]
+		[System.Obsolete("Marked for removal. Please use TriggerEffectParameters with guid instead")]
 		public static void sendEffectReliable(ushort id, ITransportConnection transportConnection, Vector3 point, Vector3 normal)
 		{
 			EffectAsset asset = Assets.find(EAssetType.EFFECT, id) as EffectAsset;
@@ -447,7 +454,7 @@ namespace SDG.Unturned
 			}
 		}
 
-		[System.Obsolete("Please use TriggerEffectParameters with guid instead")]
+		[System.Obsolete("Marked for removal. Please use TriggerEffectParameters with guid instead")]
 		public static void sendEffectReliable(ushort id, CSteamID steamID, Vector3 point)
 		{
 			ITransportConnection tc = Provider.findTransportConnection(steamID);
@@ -471,7 +478,7 @@ namespace SDG.Unturned
 			}
 		}
 
-		[System.Obsolete("Please use TriggerEffectParameters with guid instead")]
+		[System.Obsolete("Marked for removal. Please use TriggerEffectParameters with guid instead")]
 		public static void sendEffectReliable(ushort id, CSteamID steamID, Vector3 point, Vector3 normal, float uniformScale)
 		{
 			ITransportConnection tc = Provider.findTransportConnection(steamID);
@@ -481,7 +488,7 @@ namespace SDG.Unturned
 			}
 		}
 
-		[System.Obsolete("Please use TriggerEffectParameters with guid instead")]
+		[System.Obsolete("Marked for removal. Please use TriggerEffectParameters with guid instead")]
 		public static void sendEffectReliable(ushort id, ITransportConnection transportConnection, Vector3 point, Vector3 normal, float uniformScale)
 		{
 			EffectAsset asset = Assets.find(EAssetType.EFFECT, id) as EffectAsset;
@@ -497,7 +504,7 @@ namespace SDG.Unturned
 			}
 		}
 
-		[System.Obsolete("Please use TriggerEffectParameters with guid instead")]
+		[System.Obsolete("Marked for removal. Please use TriggerEffectParameters with guid instead")]
 		public static void sendEffectReliable_NonUniformScale(ushort id, CSteamID steamID, Vector3 point, Vector3 normal, Vector3 scale)
 		{
 			ITransportConnection tc = Provider.findTransportConnection(steamID);
@@ -507,7 +514,7 @@ namespace SDG.Unturned
 			}
 		}
 
-		[System.Obsolete("Please use TriggerEffectParameters with guid instead")]
+		[System.Obsolete("Marked for removal. Please use TriggerEffectParameters with guid instead")]
 		public static void sendEffectReliable_NonUniformScale(ushort id, ITransportConnection transportConnection, Vector3 point, Vector3 normal, Vector3 scale)
 		{
 			EffectAsset asset = Assets.find(EAssetType.EFFECT, id) as EffectAsset;
@@ -523,7 +530,7 @@ namespace SDG.Unturned
 			}
 		}
 
-		[System.Obsolete("Please use TriggerEffectParameters with guid instead")]
+		[System.Obsolete("Marked for removal. Please use TriggerEffectParameters with guid instead")]
 		public static void sendEffectReliable(ushort id, CSteamID steamID, Vector3 point, float uniformScale)
 		{
 			ITransportConnection tc = Provider.findTransportConnection(steamID);
@@ -548,7 +555,7 @@ namespace SDG.Unturned
 			}
 		}
 
-		[System.Obsolete("Please use TriggerEffectParameters with guid instead")]
+		[System.Obsolete("Marked for removal. Please use TriggerEffectParameters with guid instead")]
 		public static void sendEffectReliable_NonUniformScale(ushort id, CSteamID steamID, Vector3 point, Vector3 scale)
 		{
 			ITransportConnection tc = Provider.findTransportConnection(steamID);
@@ -733,7 +740,7 @@ namespace SDG.Unturned
 			effect(assetGuid, point, normal, scale);
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void tellEffectPointNormal_UniformScale(CSteamID steamID, ushort id, Vector3 point, Vector3 normal, float uniformScale)
 		{
 			effect(id, point, normal, new Vector3(uniformScale, uniformScale, uniformScale));
@@ -746,7 +753,7 @@ namespace SDG.Unturned
 			effect(assetGuid, point, normal, new Vector3(uniformScale, uniformScale, uniformScale));
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void tellEffectPointNormal(CSteamID steamID, ushort id, Vector3 point, Vector3 normal)
 		{
 			effect(id, point, normal);
@@ -759,7 +766,7 @@ namespace SDG.Unturned
 			effect(assetGuid, point, normal);
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void tellEffectPoint_NonUniformScale(CSteamID steamID, ushort id, Vector3 point, Vector3 scale)
 		{
 			effect(id, point, Vector3.up, scale);
@@ -772,7 +779,7 @@ namespace SDG.Unturned
 			effect(assetGuid, point, Vector3.up, scale);
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void tellEffectPoint_UniformScale(CSteamID steamID, ushort id, Vector3 point, float uniformScale)
 		{
 			effect(id, point, Vector3.up, new Vector3(uniformScale, uniformScale, uniformScale));
@@ -785,7 +792,7 @@ namespace SDG.Unturned
 			effect(assetGuid, point, Vector3.up, new Vector3(uniformScale, uniformScale, uniformScale));
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void tellEffectPoint(CSteamID steamID, ushort id, Vector3 point)
 		{
 			effect(id, point, Vector3.up);
@@ -855,7 +862,7 @@ namespace SDG.Unturned
 			}
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void tellUIEffect(CSteamID steamID, ushort id, short key)
 		{
 			EffectAsset asset = Assets.find(EAssetType.EFFECT, id) as EffectAsset;
@@ -869,7 +876,7 @@ namespace SDG.Unturned
 			createUIEffect(assetGuid, key);
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void tellUIEffect1Arg(CSteamID steamID, ushort id, short key, string arg0)
 		{
 			EffectAsset asset = Assets.find(EAssetType.EFFECT, id) as EffectAsset;
@@ -883,7 +890,7 @@ namespace SDG.Unturned
 			createAndFormatUIEffect(assetGuid, key, arg0);
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void tellUIEffect2Args(CSteamID steamID, ushort id, short key, string arg0, string arg1)
 		{
 			EffectAsset asset = Assets.find(EAssetType.EFFECT, id) as EffectAsset;
@@ -897,7 +904,7 @@ namespace SDG.Unturned
 			createAndFormatUIEffect(assetGuid, key, arg0, arg1);
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void tellUIEffect3Args(CSteamID steamID, ushort id, short key, string arg0, string arg1, string arg2)
 		{
 			EffectAsset asset = Assets.find(EAssetType.EFFECT, id) as EffectAsset;
@@ -911,7 +918,7 @@ namespace SDG.Unturned
 			createAndFormatUIEffect(assetGuid, key, arg0, arg1, arg2);
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void tellUIEffect4Args(CSteamID steamID, ushort id, short key, string arg0, string arg1, string arg2, string arg3)
 		{
 			EffectAsset asset = Assets.find(EAssetType.EFFECT, id) as EffectAsset;
@@ -925,7 +932,7 @@ namespace SDG.Unturned
 			createAndFormatUIEffect(assetGuid, key, arg0, arg1, arg2, arg3);
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void tellUIEffectVisibility(CSteamID steamID, short key, string childNameOrPath, bool visible)
 		{
 			ReceiveUIEffectVisibility(key, childNameOrPath, visible);
@@ -962,7 +969,7 @@ namespace SDG.Unturned
 			child.gameObject.SetActive(visible);
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void tellUIEffectText(CSteamID steamID, short key, string childNameOrPath, string text)
 		{
 			ReceiveUIEffectText(key, childNameOrPath, text);
@@ -1029,7 +1036,7 @@ namespace SDG.Unturned
 			UnturnedLog.info("tellUIEffectText: \"{0}\" does not have a text or input field component (key {1} text {2})", childNameOrPath, key, text);
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void tellUIEffectImageURL(CSteamID steamID, short key, string childNameOrPath, string url, bool shouldCache, bool forceRefresh)
 		{
 			ReceiveUIEffectImageURL(key, childNameOrPath, url, shouldCache, forceRefresh);
@@ -1078,7 +1085,7 @@ namespace SDG.Unturned
 		public delegate void EffectButtonClickedHandler(Player player, string buttonName);
 		public static EffectButtonClickedHandler onEffectButtonClicked;
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void tellEffectClicked(CSteamID steamID, string buttonName)
 		{
 			ServerInvocationContext context = ServerInvocationContext.FromSteamIDForBackwardsCompatibility(steamID);
@@ -1326,6 +1333,7 @@ namespace SDG.Unturned
 			}
 		}
 
+		[Obsolete("Marked for removal. Do not use legacy IDs for resolving assets.")]
 		public static Transform effect(ushort id, Vector3 point, Vector3 normal)
 		{
 			return effect(id, point, normal, Vector3.one);
@@ -1341,6 +1349,7 @@ namespace SDG.Unturned
 			return effect(asset, point, normal, Vector3.one);
 		}
 
+		[Obsolete("Marked for removal. Do not use legacy IDs for resolving assets.")]
 		public static Transform effect(ushort id, Vector3 point, Vector3 normal, Vector3 scaleMultiplier)
 		{
 			EffectAsset asset = Assets.find(EAssetType.EFFECT, id) as EffectAsset;
@@ -1962,7 +1971,7 @@ namespace SDG.Unturned
 		private static Stack<List<GameObject>> attachedEffectsListPool;
 
 		#region Obsolete
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public static Transform createUIEffect(ushort id, short key)
 		{
 			EffectAsset asset = Assets.find(EAssetType.EFFECT, id) as EffectAsset;
@@ -1976,7 +1985,7 @@ namespace SDG.Unturned
 			}
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public static Transform createAndFormatUIEffect(ushort id, short key, params object[] args)
 		{
 			Transform effect = createUIEffect(id, key);
@@ -1987,7 +1996,7 @@ namespace SDG.Unturned
 			return effect;
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public static void sendUIEffect(ushort id, short key, CSteamID steamID, bool reliable)
 		{
 			ITransportConnection tc = Provider.findTransportConnection(steamID);
@@ -2007,7 +2016,7 @@ namespace SDG.Unturned
 			}
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public static void sendUIEffect(ushort id, short key, CSteamID steamID, bool reliable, string arg0, string arg1)
 		{
 			ITransportConnection tc = Provider.findTransportConnection(steamID);
@@ -2017,7 +2026,7 @@ namespace SDG.Unturned
 			}
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public static void sendUIEffect(ushort id, short key, CSteamID steamID, bool reliable, string arg0, string arg1, string arg2)
 		{
 			ITransportConnection tc = Provider.findTransportConnection(steamID);
@@ -2027,7 +2036,7 @@ namespace SDG.Unturned
 			}
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public static void sendUIEffect(ushort id, short key, CSteamID steamID, bool reliable, string arg0, string arg1, string arg2, string arg3)
 		{
 			ITransportConnection tc = Provider.findTransportConnection(steamID);
@@ -2037,7 +2046,7 @@ namespace SDG.Unturned
 			}
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public static void sendUIEffectVisibility(short key, CSteamID steamID, bool reliable, string childNameOrPath, bool visible)
 		{
 			ITransportConnection tc = Provider.findTransportConnection(steamID);
@@ -2047,70 +2056,70 @@ namespace SDG.Unturned
 			}
 		}
 
-		[System.Obsolete("Please use the method taking an EffectAsset instead. It fixes an exploit. (public issue #4918)")]
+		[System.Obsolete("Marked for removal. Please use the method taking an EffectAsset instead. It fixes an exploit. (public issue #4918)")]
 		public static void sendUIEffect(ushort id, short key, bool reliable)
 		{
 			EffectAsset asset = Assets.find(EAssetType.EFFECT, id) as EffectAsset;
 			SendUIEffect(asset, key, reliable);
 		}
 
-		[System.Obsolete("Please use the method taking an EffectAsset instead. It fixes an exploit. (public issue #4918)")]
+		[System.Obsolete("Marked for removal. Please use the method taking an EffectAsset instead. It fixes an exploit. (public issue #4918)")]
 		public static void sendUIEffect(ushort id, short key, bool reliable, string arg0)
 		{
 			EffectAsset asset = Assets.find(EAssetType.EFFECT, id) as EffectAsset;
 			SendUIEffect(asset, key, reliable, arg0);
 		}
 
-		[System.Obsolete("Please use the method taking an EffectAsset instead. It fixes an exploit. (public issue #4918)")]
+		[System.Obsolete("Marked for removal. Please use the method taking an EffectAsset instead. It fixes an exploit. (public issue #4918)")]
 		public static void sendUIEffect(ushort id, short key, bool reliable, string arg0, string arg1)
 		{
 			EffectAsset asset = Assets.find(EAssetType.EFFECT, id) as EffectAsset;
 			SendUIEffect(asset, key, reliable, arg0, arg1);
 		}
 
-		[System.Obsolete("Please use the method taking an EffectAsset instead. It fixes an exploit. (public issue #4918)")]
+		[System.Obsolete("Marked for removal. Please use the method taking an EffectAsset instead. It fixes an exploit. (public issue #4918)")]
 		public static void sendUIEffect(ushort id, short key, bool reliable, string arg0, string arg1, string arg2)
 		{
 			EffectAsset asset = Assets.find(EAssetType.EFFECT, id) as EffectAsset;
 			SendUIEffect(asset, key, reliable, arg0, arg1, arg2);
 		}
 
-		[System.Obsolete("Please use the method taking an EffectAsset instead. It fixes an exploit. (public issue #4918)")]
+		[System.Obsolete("Marked for removal. Please use the method taking an EffectAsset instead. It fixes an exploit. (public issue #4918)")]
 		public static void sendUIEffect(ushort id, short key, bool reliable, string arg0, string arg1, string arg2, string arg3)
 		{
 			EffectAsset asset = Assets.find(EAssetType.EFFECT, id) as EffectAsset;
 			SendUIEffect(asset, key, reliable, arg0, arg1, arg2, arg3);
 		}
 
-		[System.Obsolete("Please use the method taking an EffectAsset instead. It fixes an exploit. (public issue #4918)")]
+		[System.Obsolete("Marked for removal. Please use the method taking an EffectAsset instead. It fixes an exploit. (public issue #4918)")]
 		public static void sendUIEffect(ushort id, short key, ITransportConnection transportConnection, bool reliable)
 		{
 			EffectAsset asset = Assets.find(EAssetType.EFFECT, id) as EffectAsset;
 			SendUIEffect(asset, key, transportConnection, reliable);
 		}
 
-		[System.Obsolete("Please use the method taking an EffectAsset instead. It fixes an exploit. (public issue #4918)")]
+		[System.Obsolete("Marked for removal. Please use the method taking an EffectAsset instead. It fixes an exploit. (public issue #4918)")]
 		public static void sendUIEffect(ushort id, short key, ITransportConnection transportConnection, bool reliable, string arg0)
 		{
 			EffectAsset asset = Assets.find(EAssetType.EFFECT, id) as EffectAsset;
 			SendUIEffect(asset, key, transportConnection, reliable, arg0);
 		}
 
-		[System.Obsolete("Please use the method taking an EffectAsset instead. It fixes an exploit. (public issue #4918)")]
+		[System.Obsolete("Marked for removal. Please use the method taking an EffectAsset instead. It fixes an exploit. (public issue #4918)")]
 		public static void sendUIEffect(ushort id, short key, ITransportConnection transportConnection, bool reliable, string arg0, string arg1)
 		{
 			EffectAsset asset = Assets.find(EAssetType.EFFECT, id) as EffectAsset;
 			SendUIEffect(asset, key, transportConnection, reliable, arg0, arg1);
 		}
 
-		[System.Obsolete("Please use the method taking an EffectAsset instead. It fixes an exploit. (public issue #4918)")]
+		[System.Obsolete("Marked for removal. Please use the method taking an EffectAsset instead. It fixes an exploit. (public issue #4918)")]
 		public static void sendUIEffect(ushort id, short key, ITransportConnection transportConnection, bool reliable, string arg0, string arg1, string arg2)
 		{
 			EffectAsset asset = Assets.find(EAssetType.EFFECT, id) as EffectAsset;
 			SendUIEffect(asset, key, transportConnection, reliable, arg0, arg1, arg2);
 		}
 
-		[System.Obsolete("Please use the method taking an EffectAsset instead. It fixes an exploit. (public issue #4918)")]
+		[System.Obsolete("Marked for removal. Please use the method taking an EffectAsset instead. It fixes an exploit. (public issue #4918)")]
 		public static void sendUIEffect(ushort id, short key, ITransportConnection transportConnection, bool reliable, string arg0, string arg1, string arg2, string arg3)
 		{
 			EffectAsset asset = Assets.find(EAssetType.EFFECT, id) as EffectAsset;

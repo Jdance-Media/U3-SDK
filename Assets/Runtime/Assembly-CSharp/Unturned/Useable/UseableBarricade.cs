@@ -68,7 +68,7 @@ namespace SDG.Unturned
 
 		private bool isBuildable => Time.realtimeSinceStartup - startedUse > useTime * 0.8f;
 
-		public ItemBarricadeAsset equippedBarricadeAsset => player.equipment.itemAsset as ItemBarricadeAsset;
+		public ItemBarricadeAsset equippedBarricadeAsset => player.equipment.asset as ItemBarricadeAsset;
 
 		private bool allowRotationInputOnAllAxes => equippedBarricadeAsset.build == EBuild.FREEFORM || equippedBarricadeAsset.build == EBuild.SENTRY_FREEFORM;
 
@@ -542,7 +542,7 @@ namespace SDG.Unturned
 
 			if (Dedicator.IsDedicatedServer)
 			{
-				boundsRotation = BarricadeManager.getRotation((ItemBarricadeAsset) player.equipment.itemAsset, angle_x + rotate_x, angle_y + rotate_y, angle_z + rotate_z);
+				boundsRotation = BarricadeManager.getRotation((ItemBarricadeAsset) player.equipment.asset, angle_x + rotate_x, angle_y + rotate_y, angle_z + rotate_z);
 				if (parent != null)
 				{
 					boundsRotation = parent.TransformRotation(boundsRotation);
@@ -1664,7 +1664,7 @@ namespace SDG.Unturned
 #endif // !DEDICATED_SERVER
 				if (help == null)
 				{
-					help = BarricadeTool.getBarricade(null, 0, Vector3.zero, Quaternion.identity, player.equipment.itemID, player.equipment.state);
+					help = BarricadeTool.GetBarricade(null, 0, Vector3.zero, Quaternion.identity, player.equipment.asset as ItemBarricadeAsset, player.equipment.state);
 				}
 				guide = help.Find("Root");
 				if (guide == null)
@@ -1967,7 +1967,7 @@ namespace SDG.Unturned
 					}
 					else
 					{
-						ItemBarricadeAsset asset = (ItemBarricadeAsset) player.equipment.itemAsset;
+						ItemBarricadeAsset asset = (ItemBarricadeAsset) player.equipment.asset;
 						bool bSuccess = false;
 
 						if (asset != null)
@@ -2002,7 +2002,7 @@ namespace SDG.Unturned
 								}
 								else if (asset.build == EBuild.FARM)
 								{
-									System.BitConverter.GetBytes(Provider.time - (uint) (((ItemFarmAsset) player.equipment.itemAsset).growth * (player.skills.mastery((int) EPlayerSpeciality.SUPPORT, (int) EPlayerSupport.AGRICULTURE) * 0.25f))).CopyTo(barricade.state, 0);
+									System.BitConverter.GetBytes(Provider.time - (uint) (((ItemFarmAsset) player.equipment.asset).growth * (player.skills.mastery((int) EPlayerSpeciality.SUPPORT, (int) EPlayerSupport.AGRICULTURE) * 0.25f))).CopyTo(barricade.state, 0);
 								}
 								else if (asset.build == EBuild.TORCH || asset.build == EBuild.CAMPFIRE || asset.build == EBuild.OVEN || asset.build == EBuild.SPOT || asset.build == EBuild.SAFEZONE || asset.build == EBuild.OXYGENATOR || asset.build == EBuild.CAGE)
 								{

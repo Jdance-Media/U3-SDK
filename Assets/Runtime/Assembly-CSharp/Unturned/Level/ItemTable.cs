@@ -50,7 +50,28 @@ namespace SDG.Unturned
 		//}
 		public string name;
 
+		[Obsolete("Marked for removal. Setting will not change the table!")]
 		public ushort tableID;
+
+		private CachingBcAssetRef _tableRef;
+
+		public CachingBcAssetRef tableRef
+		{
+			get
+			{
+				if (tableID != _tableRef.LegacyId)
+				{
+					_tableRef = new CachingBcAssetRef(EAssetType.SPAWN, tableID);
+				}
+
+				return _tableRef;
+			}
+			set
+			{
+				_tableRef = value;
+				tableID = value.LegacyId;
+			}
+		}
 
 		public void addTier(string name)
 		{
@@ -84,9 +105,16 @@ namespace SDG.Unturned
 			tiers.RemoveAt(tierIndex);
 		}
 
+		[Obsolete("Marked for removal. Use AddItem(byte, ItemAsset).")]
 		public void addItem(byte tierIndex, ushort id)
 		{
 			tiers[tierIndex].addItem(id);
+		}
+
+		// Implicit casting will work as the asset overload.
+		public void AddItem(byte tierIndex, CachingBcAssetRef assetRef)
+		{
+			tiers[tierIndex].AddItem(assetRef);
 		}
 
 		public void removeItem(byte tierIndex, byte itemIndex)
@@ -96,98 +124,52 @@ namespace SDG.Unturned
 
 		// Jdance 2026-11-19: These older tables utilize the legacy editor system of using tiers and
 		// ushort IDs. That functionality could potentially be removed from the editor, or phased out.
-		[Obsolete("Marked for removal. Do not use legacy IDs for resolving assets. Does not return dynamic ID.")]
+		[Obsolete("Marked for removal. Do not use legacy IDs for resolving assets.")]
 		public ushort getItem()
 		{
-			if (tableID != 0)
+			if (_tableRef.IsAssigned)
 			{
-				return SpawnTableTool.ResolveLegacyId(tableID, EAssetType.ITEM, OnGetSpawnTableErrorContext);
+				return SpawnTableTool.ResolveLegacyId(tableRef.Get() as SpawnAsset, EAssetType.ITEM, OnGetSpawnTableErrorContext);
 			}
-			else
-			{
-				float random = Random.value;
 
-				if (tiers.Count == 0)
-				{
-					return 0;
-				}
-
-				for (int index = 0; index < tiers.Count; index++)
-				{
-					if (random < tiers[index].chance)
-					{
-						ItemTier tier = tiers[index];
-
-						if (tier.table.Count > 0)
-						{
-							return tier.table[Random.Range(0, tier.table.Count)].item;
-						}
-						else
-						{
-							return 0;
-						}
-					}
-				}
-
-				ItemTier backupTier = tiers[Random.Range(0, tiers.Count)];
-
-				if (backupTier.table.Count > 0)
-				{
-					return backupTier.table[Random.Range(0, backupTier.table.Count)].item;
-				}
-				else
-				{
-					return 0;
-				}
-			}
+			return SelectRandomSpawn()?.item ?? 0;
 		}
+
 		public ItemAsset GetItem()
 		{
-			if (tableID != 0)
+			if (_tableRef.IsAssigned)
 			{
-				return SpawnTableTool.Resolve(tableID, EAssetType.ITEM, OnGetSpawnTableErrorContext) as ItemAsset;
+				return SpawnTableTool.Resolve(_tableRef.Get<SpawnAsset>(), EAssetType.ITEM, OnGetSpawnTableErrorContext) as ItemAsset;
 			}
-			else
-			{
-				float random = Random.value;
 
-				if (tiers.Count == 0)
-				{
-					return null;
-				}
-
-				for (int index = 0; index < tiers.Count; index++)
-				{
-					if (random < tiers[index].chance)
-					{
-						ItemTier tier = tiers[index];
-
-						if (tier.table.Count > 0)
-						{
-							return Assets.find(EAssetType.ITEM, tier.table[Random.Range(0, tier.table.Count)].item) as ItemAsset;
-						}
-						else
-						{
-							return null;
-						}
-					}
-				}
-
-				ItemTier backupTier = tiers[Random.Range(0, tiers.Count)];
-
-				if (backupTier.table.Count > 0)
-				{
-					return Assets.find(EAssetType.ITEM, backupTier.table[Random.Range(0, backupTier.table.Count)].item) as ItemAsset;
-				}
-				else
-				{
-					return null;
-				}
-			}
+			return SelectRandomSpawn()?.GetAsset();
 		}
-		
 
-		
+		public ItemSpawn SelectRandomSpawn()
+		{
+			float random = Random.value;
+
+			if (tiers.Count == 0)
+			{
+				return null;
+			}
+
+			for (int index = 0; index < tiers.Count; index++)
+			{
+				if (random < tiers[index].chance)
+				{
+					return SelectRandomSpawn(tiers[index]);
+				}
+			}
+
+			return SelectRandomSpawn(tiers[Random.Range(0, tiers.Count)]);
+		}
+
+		public ItemSpawn SelectRandomSpawn(ItemTier tier)
+		{
+			return tier.table.Count > 0 ? tier.table[Random.Range(0, tier.table.Count)] : null;
+		}
+
 
 		public void buildTable()
 		{
@@ -311,14 +293,26 @@ namespace SDG.Unturned
 			_color = Color.white;
 			name = newName;
 			tableID = 0;
+			_tableRef = CachingBcAssetRef.Empty;
 		}
 
+		[Obsolete("Marked for removal. Use version that takes asset ref.")]
 		public ItemTable(List<ItemTier> newTiers, Color newColor, string newName, ushort newTableID)
 		{
 			_tiers = newTiers;
 			_color = newColor;
 			name = newName;
 			tableID = newTableID;
+			_tableRef = new CachingBcAssetRef(EAssetType.SPAWN, tableID);
+		}
+
+		public ItemTable(List<ItemTier> newTiers, Color newColor, string newName, CachingBcAssetRef newTableRef)
+		{
+			_tiers = newTiers;
+			_color = newColor;
+			name = newName;
+			tableID = newTableRef.LegacyId;
+			_tableRef = newTableRef;
 		}
 
 		private string OnGetSpawnTableErrorContext()

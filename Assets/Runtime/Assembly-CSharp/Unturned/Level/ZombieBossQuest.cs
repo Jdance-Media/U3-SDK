@@ -28,6 +28,8 @@ namespace SDG.Unturned
 
 			if (target != null)
 			{
+				QuestAsset quest = ZombieSoulTeleporter.BossPirateQuestRef.Find();
+
 				nearbyPlayers.Clear();
 				PlayerTool.getPlayersInRadius(transform.position, sqrRadius, nearbyPlayers);
 
@@ -40,11 +42,8 @@ namespace SDG.Unturned
 						continue;
 					}
 
-#pragma warning disable
-					// Did not both converting these because the hardcoded per-level scripts need upgrading anyway.
-					player.quests.sendRemoveQuest(213);
-#pragma warning restore
-					player.quests.setFlag(213, 1);
+					player.quests.ServerRemoveQuest(quest);
+					player.quests.ServerSetQuestCompleted(quest);
 
 					player.teleportToLocationUnsafe(target.position, target.rotation.eulerAngles.y);
 				}
@@ -65,7 +64,7 @@ namespace SDG.Unturned
 
 #pragma warning disable
 			// Did not both converting these because the hardcoded per-level scripts need upgrading anyway.
-			player.quests.sendRemoveQuest(213);
+			player.quests.ServerRemoveQuest(ZombieSoulTeleporter.BossPirateQuestRef.Find());
 #pragma warning restore
 		}
 

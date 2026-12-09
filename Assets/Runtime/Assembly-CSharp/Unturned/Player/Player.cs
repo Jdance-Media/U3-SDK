@@ -1303,9 +1303,9 @@ namespace SDG.Unturned
 			// Typically, only the first case here will happen. But if the player is driving a vehicle
 			// with a turret in the pilot's seat then kills should probably count for both.
 
-			if (equipment.HasValidUseable && equipment.IsEquipAnimationFinished && equipment.itemAsset != null)
+			if (equipment.HasValidUseable && equipment.IsEquipAnimationFinished && equipment.asset != null)
 			{
-				channel.owner.incrementStatTrackerValue(equipment.itemAsset.sharedSkinLookupID, stat);
+				channel.owner.IncrementStatTrackerValue(equipment.asset.sharedSkinLookupRef.Get<ItemAsset>(), stat);
 			}
 
 			InteractableVehicle vehicle = movement.getVehicle();

@@ -125,7 +125,7 @@ namespace SDG.Unturned
 		public float totalGravityMultiplier => itemGravityMultiplier * pluginGravityMultiplier;
 
 		public float totalSpeedMultiplier => pluginSpeedMultiplier * player.clothing.movementSpeedMultiplier
-					* (player.equipment.itemAsset?.equipableMovementSpeedMultiplier ?? 1.0f)
+					* (player.equipment.asset?.equipableMovementSpeedMultiplier ?? 1.0f)
 					* (player.equipment.useable?.movementSpeedMultiplier ?? 1.0f);
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
@@ -452,7 +452,7 @@ namespace SDG.Unturned
 						return effect;
 					}
 
-					SkinAsset skinAsset = Assets.find(EAssetType.SKIN, Provider.provider.economyService.getInventorySkinID(itemdefid)) as SkinAsset;
+					SkinAsset skinAsset = Provider.provider.economyService.GetInventorySkinAsset(itemdefid);
 					if (skinAsset != null)
 					{
 						return skinAsset.ragdollEffect;

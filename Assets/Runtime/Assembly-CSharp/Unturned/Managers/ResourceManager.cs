@@ -184,7 +184,7 @@ namespace SDG.Unturned
 										float dropMultiplier = Provider.modeConfigData.Objects.Resource_Drops_Multiplier;
 										dropMultiplier *= drop;
 
-										if (asset.rewardID != 0)
+										if (asset.rewardSpawnRef.IsAssigned)
 										{
 											Vector3 localDropDirection = resource.InverseTransformDirection(direction);
 											localDropDirection.y = 0.0f;
@@ -196,7 +196,7 @@ namespace SDG.Unturned
 											rewards = Mathf.Clamp(rewards, 0, 100);
 											for (int reward = 0; reward < rewards; reward++)
 											{
-												ItemAsset itemAsset = SpawnTableTool.Resolve(asset.rewardID, EAssetType.ITEM, asset.OnGetRewardSpawnTableErrorContext) as ItemAsset;
+												ItemAsset itemAsset = SpawnTableTool.Resolve(asset.rewardSpawnRef.Get<SpawnAsset>(), EAssetType.ITEM, asset.OnGetRewardSpawnTableErrorContext) as ItemAsset;
 												if (itemAsset != null)
 												{
 													Vector3 dropPosition;
@@ -219,7 +219,7 @@ namespace SDG.Unturned
 										}
 										else
 										{
-											if (asset.log != 0 || asset.logGuid != Guid.Empty)
+											if (asset.logItemRef.IsAssigned)
 											{
 												Vector3 localDropDirection = resource.InverseTransformDirection(direction);
 												localDropDirection.y = 0.0f;
@@ -229,19 +229,19 @@ namespace SDG.Unturned
 												int drops = Mathf.CeilToInt(Random.Range(3, 7) * dropMultiplier);
 												// Prevent players from crashing themselves with huge numbers of items.
 												drops = Mathf.Clamp(drops, 0, 100);
-												ItemAsset itemAsset = Assets.FindByGuidOrLegacyId(asset.logGuid, EAssetType.ITEM, asset.log) as ItemAsset;
+												ItemAsset itemAsset = asset.logItemRef.Get<ItemAsset>();
 												for (int step = 0; step < drops; step++)
 												{
 													ItemManager.dropItem(new Item(itemAsset, EItemOrigin.NATURE), resource.position + (direction * (2 + (step * 2))) + resource.up, false, Dedicator.IsDedicatedServer, true);
 												}
 											}
 
-											if (asset.stick != 0 || asset.stickGuid != Guid.Empty)
+											if (asset.stickItemRef.IsAssigned)
 											{
 												int drops = Mathf.CeilToInt(Random.Range(2, 5) * dropMultiplier);
 												// Prevent players from crashing themselves with huge numbers of items.
 												drops = Mathf.Clamp(drops, 0, 100);
-												ItemAsset itemAsset = Assets.FindByGuidOrLegacyId(asset.stickGuid, EAssetType.ITEM, asset.stick) as ItemAsset;
+												ItemAsset itemAsset = asset.stickItemRef.Get<ItemAsset>();
 												for (int step = 0; step < drops; step++)
 												{
 													float angle = Random.Range(0, Mathf.PI * 2);
@@ -378,13 +378,13 @@ namespace SDG.Unturned
 			}
 
 			ItemAsset itemAsset;
-			if (asset.rewardID != 0)
+			if (asset.rewardSpawnRef.IsAssigned)
 			{
-				itemAsset = SpawnTableTool.Resolve(asset.rewardID, EAssetType.ITEM, asset.OnGetRewardSpawnTableErrorContext) as ItemAsset;
+				itemAsset = SpawnTableTool.Resolve(asset.rewardSpawnRef.Get<SpawnAsset>(), EAssetType.ITEM, asset.OnGetRewardSpawnTableErrorContext) as ItemAsset;
 			}
 			else
 			{
-				itemAsset = Assets.FindByGuidOrLegacyId(asset.logGuid, EAssetType.ITEM, asset.log) as ItemAsset;
+				itemAsset = asset.logItemRef.Get<ItemAsset>();
 			}
 
 			if (itemAsset != null)

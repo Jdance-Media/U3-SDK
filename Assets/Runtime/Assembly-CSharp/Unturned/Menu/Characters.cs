@@ -483,12 +483,12 @@ namespace SDG.Unturned
 			{
 				SkinAsset skinAsset = null;
 				MythicAsset mythicAsset = null;
-				bool isSharedSkin = itemAsset.sharedSkinLookupID != itemAsset.id;
+				bool isSharedSkin = !itemAsset.sharedSkinLookupRef.IsReferenceTo(itemAsset);
 				System.Guid skinLookupId = itemAsset.GUID;
 				if (isSharedSkin)
 				{
 					// TODO: Remove usage of legacy ID here later. Shared skin lookup IDs need to use asset references or GUIDs.
-					Asset sharedAsset = Assets.find(EAssetType.ITEM, itemAsset.sharedSkinLookupID);
+					Asset sharedAsset = itemAsset.sharedSkinLookupRef.Get();
 					if (sharedAsset != null)
 					{
 						skinLookupId = sharedAsset.GUID;
@@ -631,37 +631,22 @@ namespace SDG.Unturned
 
 			if (showItems)
 			{
-				// TODO: Remove assignment of ushort legacy IDs. Kept just in case some other code still relies on it. Should be safe to remove later.
-				clothes.shirt = active.shirt;
 				clothes.shirtAsset = active.shirtAsset;
-				clothes.pants = active.pants;
 				clothes.pantsAsset = active.pantsAsset;
-				clothes.hat = active.hat;
 				clothes.hatAsset = active.hatAsset;
-				clothes.backpack = active.backpack;
 				clothes.backpackAsset = active.backpackAsset;
-				clothes.vest = active.vest;
 				clothes.vestAsset = active.vestAsset;
-				clothes.mask = active.mask;
 				clothes.maskAsset = active.maskAsset;
-				clothes.glasses = active.glasses;
 				clothes.glassesAsset = active.glassesAsset;
 			}
 			else
 			{
-				clothes.shirt = 0;
 				clothes.shirtAsset = null;
-				clothes.pants = 0;
 				clothes.pantsAsset = null;
-				clothes.hat = 0;
 				clothes.hatAsset = null;
-				clothes.backpack = 0;
 				clothes.backpackAsset = null;
-				clothes.vest = 0;
 				clothes.vestAsset = null;
-				clothes.mask = 0;
 				clothes.maskAsset = null;
-				clothes.glasses = 0;
 				clothes.glassesAsset = null;
 			}
 

@@ -142,7 +142,7 @@ namespace SDG.Unturned
 		public static event System.Action<PlayerEquipment> OnInspectingUseable_Global;
 
 		[Obsolete("Marked for removal. Do not use legacy IDs for resolving assets. Use itemAsset.")]
-		public ushort itemID => itemAsset?.id ?? 0;
+		public ushort itemID => asset?.id ?? 0;
 
 		private ERagdollEffect skinRagdollEffect;
 		/// <summary>
@@ -223,7 +223,7 @@ namespace SDG.Unturned
 		private MythicalEffectController characterMythic;
 
 		private ItemAsset _asset;
-		public ItemAsset itemAsset => _asset;
+		public ItemAsset asset => _asset;
 
 		private Useable _useable;
 		public Useable useable => _useable;
@@ -500,6 +500,7 @@ namespace SDG.Unturned
 				if (other.page == newHotkey.page && other.x == newHotkey.x && other.y == newHotkey.y)
 				{
 					other.id = 0;
+					other.itemAsset = AssetReference<ItemAsset>.invalid;
 					other.page = 255;
 					other.x = 255;
 					other.y = 255;
@@ -509,7 +510,7 @@ namespace SDG.Unturned
 
 		public bool getUseableStatTrackerValue(out EStatTrackerType type, out int kills)
 		{
-			return channel.owner.getStatTrackerValue(itemAsset?.sharedSkinLookupID ?? itemID, out type, out kills);
+			return channel.owner.GetStatTrackerValue(asset?.sharedSkinLookupRef.Get<ItemAsset>(), out type, out kills);
 		}
 
 		protected bool getSlot0StatTrackerValue(out EStatTrackerType type, out int kills)
@@ -517,7 +518,7 @@ namespace SDG.Unturned
 			ItemJar jar = player.inventory.getItem(0, 0);
 			if (jar != null)
 			{
-				return channel.owner.getStatTrackerValue(jar.GetAsset()?.sharedSkinLookupID ?? jar.item.id, out type, out kills);
+				return channel.owner.GetStatTrackerValue(jar.GetAsset()?.sharedSkinLookupRef.Get<ItemAsset>(), out type, out kills);
 			}
 			else
 			{
@@ -532,7 +533,7 @@ namespace SDG.Unturned
 			ItemJar jar = player.inventory.getItem(1, 0);
 			if (jar != null)
 			{
-				return channel.owner.getStatTrackerValue(jar.GetAsset()?.sharedSkinLookupID ?? jar.item.id, out type, out kills);
+				return channel.owner.GetStatTrackerValue(jar.GetAsset()?.sharedSkinLookupRef.Get() ?? jar.item.GetAsset(), out type, out kills);
 			}
 			else
 			{
@@ -621,9 +622,9 @@ namespace SDG.Unturned
 
 #if !DEDICATED_SERVER
 			// Stopping existing Inspect audio is handled by PlayerAnimator.play.
-			if (itemAsset != null)
+			if (asset != null)
 			{
-				inspectAudioHandle = player.PlayAudioReference(itemAsset.inspectAudio);
+				inspectAudioHandle = player.PlayAudioReference(asset.inspectAudio);
 			}
 #endif // !DEDICATED_SERVER
 
@@ -916,9 +917,9 @@ namespace SDG.Unturned
 				int item = 0;
 				SkinAsset skinAsset = null;
 				MythicAsset mythicAsset = null;
-				bool isSharedSkin = itemAsset != null && itemAsset.sharedSkinLookupID != itemAsset.id;
-				ushort skinLookupId = isSharedSkin ? itemAsset.sharedSkinLookupID : itemAsset.id;
-				if (channel.owner.skinItems != null && channel.owner.itemSkins != null && channel.owner.itemSkins.TryGetValue(skinLookupId, out item))
+				bool isSharedSkin = itemAsset != null && !itemAsset.sharedSkinLookupRef.IsReferenceTo(itemAsset);
+				ItemAsset skinLookupAsset = isSharedSkin ? itemAsset.sharedSkinLookupRef.Get<ItemAsset>() : itemAsset;
+				if (channel.owner.skinItems != null && channel.owner.itemSkins != null && channel.owner.GetItemSkinItemDefID(skinLookupAsset, out item))
 				{
 					if (!isSharedSkin || itemAsset.SharedSkinShouldApplyVisuals)
 					{
@@ -1151,13 +1152,13 @@ namespace SDG.Unturned
 		}
 
 
-		[Obsolete("Marked for removal. Use SendSlot_Guid.")]
+		[Obsolete("Marked for removal. Use SendSlotAsset.")]
 		private static readonly ClientInstanceMethod<byte, ushort, byte[]> SendSlot = ClientInstanceMethod<byte, ushort, byte[]>.Get(typeof(PlayerEquipment), nameof(ReceiveSlot));
-		[Obsolete("Marked for removal. Use ReceiveSlot_Guid.")]
+		[Obsolete("Marked for removal. Use ReceiveSlotAsset.")]
 		[SteamCall(ESteamCallValidation.ONLY_FROM_SERVER, legacyName = nameof(tellSlot))]
 		public void ReceiveSlot(byte slot, ushort id, byte[] state)
 		{
-			UpdateSlot(slot, NetItemIdRegistry.GetAsset<ItemAsset>(new NetItemId(id)), state);
+			UpdateSlot(slot, Assets.find(EAssetType.ITEM, id) as ItemAsset, state);
 		}
 
 		private static readonly ClientInstanceMethod<byte, AssetReference<ItemAsset>, byte[]> SendSlotAsset = ClientInstanceMethod<byte, AssetReference<ItemAsset>, byte[]>.Get(typeof(PlayerEquipment), nameof(ReceiveSlotAsset));
@@ -1188,13 +1189,13 @@ namespace SDG.Unturned
 				}
 				catch (System.Exception exception)
 				{
-					UnturnedLog.warn("{0} raised an exception during ReceiveUpdateStateTemp.updateState:", itemAsset);
+					UnturnedLog.warn("{0} raised an exception during ReceiveUpdateStateTemp.updateState:", asset);
 					UnturnedLog.exception(exception);
 				}
 			}
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void tellUpdateState(CSteamID steamID, byte page, byte index, byte[] newState)
 		{
 			ReceiveUpdateState(page, index, newState);
@@ -1215,7 +1216,7 @@ namespace SDG.Unturned
 			{
 				if (slot < thirdSlots.Length && thirdSlots[slot] != null)
 				{
-					UpdateSlot(slot, itemAsset, newState);
+					UpdateSlot(slot, asset, newState);
 					thirdSlots[slot].gameObject.SetActive(false);
 
 					if (characterSlots != null)
@@ -1238,7 +1239,7 @@ namespace SDG.Unturned
 				}
 				catch (System.Exception exception)
 				{
-					UnturnedLog.warn("{0} raised an exception during tellUpdateState.updateState:", itemAsset);
+					UnturnedLog.warn("{0} raised an exception during tellUpdateState.updateState:", asset);
 					UnturnedLog.exception(exception);
 				}
 			}
@@ -1247,16 +1248,14 @@ namespace SDG.Unturned
 			{
 				Destroy(characterModel.gameObject);
 
-				ItemAsset asset = itemAsset;
-
 				if (asset != null)
 				{
 					int item = 0;
 					SkinAsset skinAsset = null;
 					MythicAsset mythicAsset = null;
-					bool isSharedSkin = asset != null && asset.sharedSkinLookupID != asset.id;
-					ushort skinLookupId = isSharedSkin ? asset.sharedSkinLookupID : asset.id;
-					if (channel.owner.skinItems != null && channel.owner.itemSkins != null && channel.owner.itemSkins.TryGetValue(skinLookupId, out item))
+					bool isSharedSkin = !asset.sharedSkinLookupRef.IsReferenceTo(asset);
+					ItemAsset skinLookupAsset = isSharedSkin ? asset.sharedSkinLookupRef.Get<ItemAsset>() : asset;
+					if (channel.owner.skinItems != null && channel.owner.GetItemSkinItemDefID(skinLookupAsset, out item))
 					{
 						if (!isSharedSkin || asset.SharedSkinShouldApplyVisuals)
 						{
@@ -1389,7 +1388,7 @@ namespace SDG.Unturned
 				}
 				catch (System.Exception exception)
 				{
-					UnturnedLog.warn("{0} raised an exception during tellEquip.dequip:", itemAsset);
+					UnturnedLog.warn("{0} raised an exception during tellEquip.dequip:", asset);
 					UnturnedLog.exception(exception);
 				}
 
@@ -1409,7 +1408,7 @@ namespace SDG.Unturned
 			thirdEventComponent = null;
 			characterEventComponent = null;
 
-			AnimationClip[] oldAnims = useableSkin?.overrideAnimations ?? itemAsset?.animations;
+			AnimationClip[] oldAnims = useableSkin?.overrideAnimations ?? asset?.animations;
 
 			skinRagdollEffect = ERagdollEffect.None;
 			useableSkin = null;
@@ -1474,7 +1473,7 @@ namespace SDG.Unturned
 			_equipped_y = y;
 
 			_asset = Assets.find(newAssetGuid) as ItemAsset;
-			if (itemAsset != null && itemAsset.useableType != null)
+			if (asset != null && asset.useableType != null)
 			{
 				quality = newQuality;
 				_state = newState;
@@ -1482,11 +1481,11 @@ namespace SDG.Unturned
 				int item = 0;
 				useableSkin = null;
 				MythicAsset mythicAsset = null;
-				bool isSharedSkin = itemAsset != null && itemAsset.sharedSkinLookupID != itemAsset.id;
-				ushort skinLookupId = isSharedSkin ? itemAsset.sharedSkinLookupID : itemAsset.id;
-				if (channel.owner.skinItems != null && channel.owner.itemSkins != null && channel.owner.itemSkins.TryGetValue(skinLookupId, out item))
+				bool isSharedSkin = !asset.sharedSkinLookupRef.IsReferenceTo(asset);
+				ItemAsset skinLookupAsset = isSharedSkin ? asset.sharedSkinLookupRef.Get<ItemAsset>() : asset;
+				if (channel.owner.skinItems != null && channel.owner.GetItemSkinItemDefID(skinLookupAsset, out item))
 				{
-					if (!isSharedSkin || itemAsset.SharedSkinShouldApplyVisuals)
+					if (!isSharedSkin || asset.SharedSkinShouldApplyVisuals)
 					{
 						useableSkin = Provider.provider.economyService.GetInventorySkinAsset(item);
 					}
@@ -1498,29 +1497,29 @@ namespace SDG.Unturned
 				}
 
 				skinRagdollEffect = ERagdollEffect.None;
-				if (!channel.owner.getRagdollEffect(itemAsset.sharedSkinLookupID, out skinRagdollEffect) && useableSkin != null)
+				if (!channel.owner.GetRagdollEffect(skinLookupAsset, out skinRagdollEffect) && useableSkin != null)
 				{
 					skinRagdollEffect = useableSkin.ragdollEffect;
 				}
 
-				GameObject prefab = itemAsset.equipablePrefab != null ? itemAsset.equipablePrefab : itemAsset.item;
+				GameObject prefab = asset.equipablePrefab != null ? asset.equipablePrefab : asset.item;
 				if (useableSkin?.overrideAnimations?.Length > 0)
 				{
 					// Hack for classic canned beans skin. (Equipable prefab has incompatible interior details.)
-					prefab = itemAsset.item;
+					prefab = asset.item;
 				}
 
 				if (channel.IsLocalPlayer)
 				{
 					ClientAssetIntegrity.QueueRequest(_asset);
 
-					_firstModel = ItemTool.InstantiateItem(quality, state, true, itemAsset, useableSkin, /*shouldDestroyColliders*/ true, tempFirstMesh, out tempFirstMaterial, getUseableStatTrackerValue, prefabOverride: prefab);
+					_firstModel = ItemTool.InstantiateItem(quality, state, true, asset, useableSkin, /*shouldDestroyColliders*/ true, tempFirstMesh, out tempFirstMaterial, getUseableStatTrackerValue, prefabOverride: prefab);
 					fixStatTrackerHookScale(_firstModel);
 					syncStatTrackTrackerVisibility(_firstModel);
 					firstEventComponent = firstModel.GetComponent<UseableEventHook>();
 
 					Transform firstModelParent;
-					switch (itemAsset.EquipableModelParent)
+					switch (asset.EquipableModelParent)
 					{
 						default:
 						case EEquipableModelParent.RightHook:
@@ -1568,12 +1567,12 @@ namespace SDG.Unturned
 					}
 
 					// characterModel keeps colliders so it can be clicked in the inventory screen.
-					_characterModel = ItemTool.getItem(quality, state, false, itemAsset, useableSkin, tempCharacterMesh, out tempCharacterMaterial, getUseableStatTrackerValue, prefabOverride: prefab);
+					_characterModel = ItemTool.getItem(quality, state, false, asset, useableSkin, tempCharacterMesh, out tempCharacterMaterial, getUseableStatTrackerValue, prefabOverride: prefab);
 					fixStatTrackerHookScale(_characterModel);
 					syncStatTrackTrackerVisibility(_characterModel);
 
 					Transform characterModelParent;
-					switch (itemAsset.EquipableModelParent)
+					switch (asset.EquipableModelParent)
 					{
 						default:
 						case EEquipableModelParent.RightHook:
@@ -1620,13 +1619,13 @@ namespace SDG.Unturned
 					}
 				}
 
-				_thirdModel = ItemTool.InstantiateItem(quality, state, false, itemAsset, useableSkin, /*shouldDestroyColliders*/ true, tempThirdMesh, out tempThirdMaterial, getUseableStatTrackerValue, prefabOverride: prefab);
+				_thirdModel = ItemTool.InstantiateItem(quality, state, false, asset, useableSkin, /*shouldDestroyColliders*/ true, tempThirdMesh, out tempThirdMaterial, getUseableStatTrackerValue, prefabOverride: prefab);
 				fixStatTrackerHookScale(_thirdModel);
 				syncStatTrackTrackerVisibility(_thirdModel);
 				thirdEventComponent = _thirdModel.GetComponent<UseableEventHook>();
 
 				Transform thirdModelParent;
-				switch (itemAsset.EquipableModelParent)
+				switch (asset.EquipableModelParent)
 				{
 					default:
 					case EEquipableModelParent.RightHook:
@@ -1679,7 +1678,7 @@ namespace SDG.Unturned
 					thirdMythic.IsMythicalEffectEnabled = player.clothing.isSkinned && player.clothing.isMythic;
 				}
 
-				AnimationClip[] anims = useableSkin?.overrideAnimations ?? itemAsset?.animations;
+				AnimationClip[] anims = useableSkin?.overrideAnimations ?? asset?.animations;
 				if (anims != null && anims.Length > 0)
 				{
 					for (int index = 0; index < anims.Length; index++)
@@ -1688,7 +1687,7 @@ namespace SDG.Unturned
 					}
 				}
 
-				_useable = gameObject.AddComponent(itemAsset.useableType) as Useable;
+				_useable = gameObject.AddComponent(asset.useableType) as Useable;
 				_useable.AssignNetId(useableNetId);
 				wasUsablePrimaryStarted = false;
 				wasUsableSecondaryStarted = false;
@@ -1703,7 +1702,7 @@ namespace SDG.Unturned
 				}
 				catch (System.Exception exception)
 				{
-					UnturnedLog.warn("{0} raised an exception during tellEquip.equip:", itemAsset);
+					UnturnedLog.warn("{0} raised an exception during tellEquip.equip:", asset);
 					UnturnedLog.exception(exception);
 				}
 
@@ -1715,9 +1714,9 @@ namespace SDG.Unturned
 #if !DEDICATED_SERVER
 				if (!Dedicator.IsDedicatedServer)
 				{
-					if (itemAsset.equip != null)
+					if (asset.equip != null)
 					{
-						equipAudioHandle = player.playSound(itemAsset.equip, 1f, 0.05f);
+						equipAudioHandle = player.playSound(asset.equip, 1f, 0.05f);
 					}
 				}
 #endif // !DEDICATED_SERVER
@@ -1908,7 +1907,7 @@ namespace SDG.Unturned
 
 			if (HasValidUseable)
 			{
-				System.Guid assetGuid = itemAsset?.GUID ?? System.Guid.Empty;
+				System.Guid assetGuid = asset?.GUID ?? System.Guid.Empty;
 				NetId useableNetId = useable.GetNetId();
 				if (state != null)
 				{
@@ -1946,7 +1945,7 @@ namespace SDG.Unturned
 
 			if (HasValidUseable)
 			{
-				System.Guid assetGuid = itemAsset?.GUID ?? System.Guid.Empty;
+				System.Guid assetGuid = asset?.GUID ?? System.Guid.Empty;
 				NetId useableNetId = useable.GetNetId();
 				if (state != null)
 				{
@@ -2132,7 +2131,7 @@ namespace SDG.Unturned
 		{
 			if (HasValidUseable)
 			{
-				ItemAsset findAsset = itemAsset;
+				ItemAsset findAsset = asset;
 
 				byte index = player.inventory.getIndex(equippedPage, equipped_x, equipped_y);
 				ItemJar jar = player.inventory.getItem(equippedPage, index);
@@ -2191,7 +2190,7 @@ namespace SDG.Unturned
 		{
 			if (HasValidUseable)
 			{
-				ItemAsset findAsset = itemAsset;
+				ItemAsset findAsset = asset;
 				dequip();
 				if (player.inventory.FindFirstItemByAsset(findAsset, out PlayerInventorySearchResultV2 searchResult))
 				{
@@ -2599,7 +2598,7 @@ namespace SDG.Unturned
 			}
 			else if (player.stance.isSubmerged || player.stance.stance == EPlayerStance.SWIM)
 			{
-				if (itemAsset != null && itemAsset.canUseUnderwater == false)
+				if (asset != null && asset.canUseUnderwater == false)
 				{
 					// We let them finish reloading (or any isBusy) to avoid bugs.
 					return !isBusy;
@@ -2625,7 +2624,7 @@ namespace SDG.Unturned
 			}
 			catch (System.Exception exception)
 			{
-				UnturnedLog.warn("{0} raised an exception during simulate.startPrimary:", itemAsset);
+				UnturnedLog.warn("{0} raised an exception during simulate.startPrimary:", asset);
 				UnturnedLog.exception(exception);
 			}
 			UnityEngine.Profiling.Profiler.EndSample();
@@ -2644,7 +2643,7 @@ namespace SDG.Unturned
 			}
 			catch (System.Exception exception)
 			{
-				UnturnedLog.warn("{0} raised an exception during simulate.stopPrimary:", itemAsset);
+				UnturnedLog.warn("{0} raised an exception during simulate.stopPrimary:", asset);
 				UnturnedLog.exception(exception);
 			}
 			UnityEngine.Profiling.Profiler.EndSample();
@@ -2666,7 +2665,7 @@ namespace SDG.Unturned
 			}
 			catch (System.Exception exception)
 			{
-				UnturnedLog.warn("{0} raised an exception during useable.startSecondary:", itemAsset);
+				UnturnedLog.warn("{0} raised an exception during useable.startSecondary:", asset);
 				UnturnedLog.exception(exception);
 			}
 			UnityEngine.Profiling.Profiler.EndSample();
@@ -2685,7 +2684,7 @@ namespace SDG.Unturned
 			}
 			catch (System.Exception exception)
 			{
-				UnturnedLog.warn("{0} raised an exception during useable.stopSecondary:", itemAsset);
+				UnturnedLog.warn("{0} raised an exception during useable.stopSecondary:", asset);
 				UnturnedLog.exception(exception);
 			}
 			UnityEngine.Profiling.Profiler.EndSample();
@@ -2744,7 +2743,7 @@ namespace SDG.Unturned
 				}
 				catch (System.Exception exception)
 				{
-					UnturnedLog.warn("{0} raised an exception during useable.simulate:", itemAsset);
+					UnturnedLog.warn("{0} raised an exception during useable.simulate:", asset);
 					UnturnedLog.exception(exception);
 				}
 				UnityEngine.Profiling.Profiler.EndSample();
@@ -2752,9 +2751,9 @@ namespace SDG.Unturned
 
 			if (Provider.isServer && HasValidUseable && IsEquipAnimationFinished) // Check again in case we dequipped during simulate.
 			{
-				if (itemAsset != null && itemAsset.shouldDeleteAtZeroQuality && quality == 0)
+				if (asset != null && asset.shouldDeleteAtZeroQuality && quality == 0)
 				{
-					ItemAsset usedAsset = itemAsset;
+					ItemAsset usedAsset = asset;
 
 					// We apply deletion after simulation finished rather than immediately,
 					// as damage from melee hit or whatnot might not have been dealt when
@@ -2833,7 +2832,7 @@ namespace SDG.Unturned
 
 			if (player.movement.isSafe)
 			{
-				if (itemAsset == null)
+				if (asset == null)
 				{
 					if (player.movement.isSafeInfo == null || player.movement.isSafeInfo.noWeapons)
 					{
@@ -2842,7 +2841,7 @@ namespace SDG.Unturned
 				}
 				else
 				{
-					if (player.movement.isSafeInfo == null || !itemAsset.canBeUsedInSafezone(player.movement.isSafeInfo, channel.owner.isAdmin))
+					if (player.movement.isSafeInfo == null || !asset.canBeUsedInSafezone(player.movement.isSafeInfo, channel.owner.isAdmin))
 					{
 						inputPrimary = EAttackInputFlags.Stop;
 						inputSecondary = EAttackInputFlags.Stop;
@@ -2852,7 +2851,7 @@ namespace SDG.Unturned
 
 			if (Level.info != null && Level.info.type != ELevelType.SURVIVAL)
 			{
-				if (itemAsset == null)
+				if (asset == null)
 				{
 					return; // no punching in arena/horde
 				}
@@ -2860,7 +2859,7 @@ namespace SDG.Unturned
 
 			if (player.stance.isSubmerged || player.stance.stance == EPlayerStance.SWIM)
 			{
-				if (itemAsset == null)
+				if (asset == null)
 				{
 					// No punching while swimming, and delay punching slightly after finished swimming.
 					lastPunch = simulation;
@@ -2907,7 +2906,7 @@ namespace SDG.Unturned
 					}
 					catch (System.Exception exception)
 					{
-						UnturnedLog.warn("{0} raised an exception during tock.tock:", itemAsset);
+						UnturnedLog.warn("{0} raised an exception during tock.tock:", asset);
 						UnturnedLog.exception(exception);
 					}
 				}
@@ -2992,9 +2991,11 @@ namespace SDG.Unturned
 			}
 		}
 
-		private void onGlassesUpdated(ushort id, byte quality, byte[] state)
+		private void onClothingUpdated(ref ClothingUpdatedParameters p)
 		{
-			hasVision = id != 0 && player.clothing.glassesAsset != null && player.clothing.glassesAsset.vision != ELightingVision.NONE;
+			if (p.clothingType != EClothingType.GLASSES)
+				return;
+			hasVision = p.clothingAsset != null && player.clothing.glassesAsset != null && player.clothing.glassesAsset.vision != ELightingVision.NONE;
 
 			updateVision();
 		}
@@ -3134,7 +3135,7 @@ namespace SDG.Unturned
 		/// </summary>
 		internal int FindEquippedHotkeyButton()
 		{
-			if (itemAsset != null)
+			if (asset != null)
 			{
 				if (equippedPage < 2)
 				{
@@ -3145,9 +3146,9 @@ namespace SDG.Unturned
 				{
 					HotkeyInfo info = _hotkeys[hotkeyIndex];
 					bool isBoundToEquippedItem = info.itemAsset.isValid
-						? info.itemAsset.isReferenceTo(itemAsset)
-						: info.id != 0 && info.id == itemAsset.id;
-					if (info.IsBoundTo(itemAsset) && info.page == equippedPage && info.x == equipped_x && info.y == equipped_y)
+						? info.itemAsset.isReferenceTo(asset)
+						: info.id != 0 && info.id == asset.id;
+					if (info.IsBoundTo(asset) && info.page == equippedPage && info.x == equipped_x && info.y == equipped_y)
 					{
 						return hotkeyIndex + 2;
 					}
@@ -3177,7 +3178,7 @@ namespace SDG.Unturned
 
 					isPrimaryHeld = InputEx.GetKey(primaryKeyCode);
 
-					if (ControlsSettings.aiming == EControlMode.TOGGLE && itemAsset != null && (itemAsset.type == EItemType.GUN || itemAsset.type == EItemType.OPTIC))
+					if (ControlsSettings.aiming == EControlMode.TOGGLE && asset != null && (asset.type == EItemType.GUN || asset.type == EItemType.OPTIC))
 					{
 						if (InputEx.GetKeyDown(secondaryKeyCode))
 						{
@@ -3279,7 +3280,7 @@ namespace SDG.Unturned
 				}
 				catch (System.Exception exception)
 				{
-					UnturnedLog.warn("{0} raised an exception during Update.tick:", itemAsset);
+					UnturnedLog.warn("{0} raised an exception during Update.tick:", asset);
 					UnturnedLog.exception(exception);
 				}
 			}
@@ -3377,7 +3378,7 @@ namespace SDG.Unturned
 				player.life.onVisionUpdated += onVisionUpdated;
 			}
 
-			player.clothing.onGlassesUpdated += onGlassesUpdated;
+			player.clothing.OnClothingUpdated += onClothingUpdated;
 			player.clothing.VisualToggleChanged += OnVisualToggleChanged;
 
 			if (channel.IsLocalPlayer)
@@ -3452,7 +3453,7 @@ namespace SDG.Unturned
 				}
 				catch (System.Exception exception)
 				{
-					UnturnedLog.warn("{0} raised an exception during OnDestroy.dequip:", itemAsset);
+					UnturnedLog.warn("{0} raised an exception during OnDestroy.dequip:", asset);
 					UnturnedLog.exception(exception);
 				}
 
@@ -3503,10 +3504,14 @@ namespace SDG.Unturned
 				for (byte hotkeyIndex = 0; hotkeyIndex < hotkeys.Length; hotkeyIndex++)
 				{
 					HotkeyInfo hotkeyInfo = hotkeys[hotkeyIndex];
-					hotkeyInfo.id = block.readUInt16();
 					if (version >= SAVEDATA_VERSION_ADDED_GUIDS)
 					{
 						hotkeyInfo.itemAsset = new AssetReference<ItemAsset>(block.readGUID());
+					}
+					else
+					{
+						hotkeyInfo.id = block.readUInt16();
+						hotkeyInfo.itemAsset = (Assets.find(EAssetType.ITEM, hotkeyInfo.id) as ItemAsset).ToReference();
 					}
 					hotkeyInfo.page = block.readByte();
 					hotkeyInfo.x = block.readByte();
@@ -3563,7 +3568,6 @@ namespace SDG.Unturned
 			for (byte hotkeyIndex = 0; hotkeyIndex < hotkeys.Length; hotkeyIndex++)
 			{
 				HotkeyInfo hotkeyInfo = hotkeys[hotkeyIndex];
-				block.writeUInt16(hotkeyInfo.id);
 				block.writeGUID(hotkeyInfo.itemAsset.GUID);
 				block.writeByte(hotkeyInfo.page);
 				block.writeByte(hotkeyInfo.x);

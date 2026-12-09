@@ -11,12 +11,10 @@ namespace SDG.Unturned
 		protected uint _growth;
 		public uint growth => _growth;
 
-		protected ushort _grow;
-		public ushort grow => _grow;
+		[Obsolete("Marked for removal. Use growItemRef")]
+		public ushort grow => growItemRef.LegacyId;
 
-		protected Guid _growGuid;
-
-		public Guid growGuid => _growGuid;
+		public CachingBcAssetRef growItemRef { get; protected set; }
 
 		public System.Guid growSpawnTableGuid;
 
@@ -67,7 +65,7 @@ namespace SDG.Unturned
 			if (!builder.HasFlag(EItemDescriptionFlags.Uncategorized))
 				return;
 
-			ItemAsset growAsset = Assets.FindByGuidOrLegacyId(_growGuid, EAssetType.ITEM, _grow) as ItemAsset;
+			ItemAsset growAsset = growItemRef.Get<ItemAsset>();
 			if (growAsset != null)
 			{
 				if (growAsset != null)
@@ -124,7 +122,7 @@ namespace SDG.Unturned
 			base.PopulateAsset(in p);
 
 			_growth = p.data.ParseUInt32("Growth");
-			_grow = p.data.ParseGuidOrLegacyId("Grow", out _growGuid);
+			growItemRef = p.data.ParseGuidOrLegacyIdV2("Grow", EAssetType.ITEM);
 			growSpawnTableGuid = p.data.ParseGuid("Grow_SpawnTable");
 			ignoreSoilRestrictions = p.data.ContainsKey("Ignore_Soil_Restrictions");
 			canFertilize = p.data.ParseBool("Allow_Fertilizer", defaultValue: true);

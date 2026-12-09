@@ -794,11 +794,11 @@ namespace SDG.Unturned
 
 			if (drops > 1 || Random.value < Provider.modeConfigData.Zombies.Loot_Chance)
 			{
-				if (LevelZombies.tables[zombie.type].lootID != 0)
+				if (LevelZombies.tables[zombie.type].lootTableRef.IsAssigned)
 				{
 					for (int drop = 0; drop < drops; drop++)
 					{
-						ItemAsset itemAsset = SpawnTableTool.Resolve(LevelZombies.tables[zombie.type].lootID, EAssetType.ITEM, OnGetZombieLootSpawnTableErrorContext) as ItemAsset;
+						ItemAsset itemAsset = SpawnTableTool.Resolve(LevelZombies.tables[zombie.type].lootTableRef.Get<SpawnAsset>(), EAssetType.ITEM, OnGetZombieLootSpawnTableErrorContext) as ItemAsset;
 
 						if (itemAsset != null)
 						{

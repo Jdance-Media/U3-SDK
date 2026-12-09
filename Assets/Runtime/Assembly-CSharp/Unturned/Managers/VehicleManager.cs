@@ -13,6 +13,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Profiling;
+using static SDG.Unturned.EconAssetsReport;
 using Random = UnityEngine.Random;
 
 namespace SDG.Unturned
@@ -617,7 +618,9 @@ namespace SDG.Unturned
 			}
 		}
 
+		[Obsolete("Marked for removal. Use SendVehicleSkinAsset.")]
 		private static readonly ClientStaticMethod<uint, ushort, ushort> SendVehicleSkin = ClientStaticMethod<uint, ushort, ushort>.Get(ReceiveVehicleSkin);
+		[Obsolete("Marked for removal. Use ReceiveVehicleSkinAsset if calling manually.")]
 		[SteamCall(ESteamCallValidation.ONLY_FROM_SERVER, legacyName = nameof(tellVehicleSkin))]
 		public static void ReceiveVehicleSkin(uint instanceID, ushort skinID, ushort mythicID)
 		{
@@ -625,7 +628,21 @@ namespace SDG.Unturned
 			{
 				if (vehicles[index].instanceID == instanceID)
 				{
-					vehicles[index].tellSkin(skinID, mythicID);
+					vehicles[index].TellSkin(Assets.find(EAssetType.SKIN, skinID) as SkinAsset, Assets.find(EAssetType.MYTHIC, mythicID) as MythicAsset);
+					return;
+				}
+			}
+		}
+
+		private static readonly ClientStaticMethod<uint, AssetReference<SkinAsset>, AssetReference<MythicAsset>> SendVehicleSkinAsset = ClientStaticMethod<uint, AssetReference<SkinAsset>, AssetReference<MythicAsset>>.Get(ReceiveVehicleSkinAsset);
+		[SteamCall(ESteamCallValidation.ONLY_FROM_SERVER)]
+		public static void ReceiveVehicleSkinAsset(uint instanceID, AssetReference<SkinAsset> skin, AssetReference<MythicAsset> mythic)
+		{
+			for (int index = 0; index < vehicles.Count; index++)
+			{
+				if (vehicles[index].instanceID == instanceID)
+				{
+					vehicles[index].TellSkin(skin.Find(), mythic.Find());
 					return;
 				}
 			}
@@ -1437,20 +1454,20 @@ namespace SDG.Unturned
 			}
 
 			int item = 0;
-			ushort skinID = 0;
-			ushort mythicID = 0;
+			SkinAsset skinAsset = null;
+			MythicAsset mythicAsset = null;
 			if (player.channel.owner.skinItems != null && player.channel.owner.GetVehicleSkinItemDefId(vehicle, out item))
 			{
-				skinID = Provider.provider.economyService.getInventorySkinID(item);
-				mythicID = Provider.provider.economyService.getInventoryMythicID(item);
+				skinAsset = Provider.provider.economyService.GetInventorySkinAsset(item);
+				mythicAsset = Provider.provider.economyService.GetInventoryMythicAsset(item);
 			}
 
-			if (skinID != 0)
+			if (skinAsset != null)
 			{
-				if (skinID == vehicle.skinID && mythicID == vehicle.mythicID) // If it's not our paintjob then use ours
+				if (vehicle.skinRef.IsReferenceTo(skinAsset) && vehicle.mythicRef.IsReferenceTo(mythicAsset)) // If it's not our paintjob then use ours
 				{
-					skinID = 0;
-					mythicID = 0;
+					skinAsset = null;
+					mythicAsset = null;
 				}
 			}
 			else
@@ -1461,7 +1478,7 @@ namespace SDG.Unturned
 				}
 			}
 
-			SendVehicleSkin.InvokeAndLoopback(ENetReliability.Reliable, Provider.GatherRemoteClientConnections(), vehicle.instanceID, skinID, mythicID);
+			SendVehicleSkinAsset.InvokeAndLoopback(ENetReliability.Reliable, Provider.GatherRemoteClientConnections(), vehicle.instanceID, skinAsset.ToReference(), mythicAsset.ToReference());
 		}
 		
 		private static readonly ServerStaticMethod<bool> SendToggleVehicleHeadlights = ServerStaticMethod<bool>.Get(ReceiveToggleVehicleHeadlights);
@@ -3575,7 +3592,7 @@ namespace SDG.Unturned
 			ReceiveVehicleRecov(instanceID, newPosition, newRecov);
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal. Has no implementation.")]
 		public void tellVehicleStates(CSteamID steamID)
 		{ }
 
@@ -3593,15 +3610,15 @@ namespace SDG.Unturned
 			ReceiveDestroyAllVehicles();
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal. Has no implementation.")]
 		public void tellVehicle(CSteamID steamID)
 		{ }
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal. Has no implementation.")]
 		public void tellVehicles(CSteamID steamID)
 		{ }
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal. Has no implementation.")]
 		public void askVehicles(CSteamID steamID)
 		{ }
 
@@ -3686,7 +3703,7 @@ namespace SDG.Unturned
 			ReceiveSwapVehicleRequest(context, toSeat);
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal. Has no implementation.")]
 		public void sendVehicle(InteractableVehicle vehicle)
 		{ }
 

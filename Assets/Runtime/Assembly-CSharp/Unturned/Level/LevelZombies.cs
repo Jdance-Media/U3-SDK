@@ -2,6 +2,7 @@
 // This file is part of the U3 SDK: https://github.com/smartlydressedgames/u3-sdk/    //
 // Please refer to the included LICENSE.txt for copyright notice and license details. //
 ////////////////////////////////////////////////////////////////////////////////////////
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -11,7 +12,9 @@ namespace SDG.Unturned
 	{
 		public const byte SAVEDATA_TABLE_VERSION_OLDER = 9;
 		public const byte SAVEDATA_TABLE_VERSION_ADDED_UNIQUE_ID = 10;
-		private const byte SAVEDATA_TABLE_VERSION_NEWEST = SAVEDATA_TABLE_VERSION_ADDED_UNIQUE_ID;
+
+		public const byte SAVEDATA_TABLE_VERSION_ADDED_GUIDS = 11;
+		private const byte SAVEDATA_TABLE_VERSION_NEWEST = SAVEDATA_TABLE_VERSION_ADDED_GUIDS;
 		public static readonly byte SAVEDATA_TABLE_VERSION = SAVEDATA_TABLE_VERSION_NEWEST;
 		public static readonly byte SAVEDATA_SPAWN_VERSION = 1;
 
@@ -235,9 +238,12 @@ namespace SDG.Unturned
 						byte loot = block.readByte();
 
 						ushort tableID;
+						Guid tableGuid = Guid.Empty;
 						if (version > 6)
 						{
 							tableID = block.readUInt16();
+							if (version >= SAVEDATA_TABLE_VERSION_ADDED_GUIDS)
+								tableGuid = block.readGUID();
 						}
 						else
 						{
@@ -285,21 +291,25 @@ namespace SDG.Unturned
 							for (byte clothIndex = 0; clothIndex < clothCount; clothIndex++)
 							{
 								ushort item = block.readUInt16();
+								Guid itemGuid = Guid.Empty;
+								if (version >= SAVEDATA_TABLE_VERSION_ADDED_GUIDS)
+									itemGuid = block.readGUID();
 
-								ItemAsset asset = Assets.find(EAssetType.ITEM, item) as ItemAsset;
+								CachingBcAssetRef itemRef = new CachingBcAssetRef(itemGuid, EAssetType.ITEM, item);
+								ItemAsset asset = itemRef.Get<ItemAsset>();
 
 								if (asset == null)
 								{
 									continue;
 								}
 
-								cloths.Add(new ZombieCloth(item));
+								cloths.Add(new ZombieCloth(itemRef));
 							}
 
 							slots[slotIndex] = new ZombieSlot(chance, cloths);
 						}
-
-						tables.Add(new ZombieTable(slots, color, tableName, isMega, health, damage, loot, tableID, xp, regen, difficultyGUID, tableUniqueId));
+						CachingBcAssetRef tableRef = new CachingBcAssetRef(tableGuid, EAssetType.SPAWN, tableID);
+						tables.Add(new ZombieTable(slots, color, tableName, isMega, health, damage, loot, tableRef, xp, regen, difficultyGUID, tableUniqueId));
 					}
 				}
 				else
@@ -326,20 +336,21 @@ namespace SDG.Unturned
 							{
 								ushort item = block.readUInt16();
 
-								ItemAsset asset = Assets.find(EAssetType.ITEM, item) as ItemAsset;
+								CachingBcAssetRef itemRef = new CachingBcAssetRef(EAssetType.ITEM, item);
+								ItemAsset asset = itemRef.Get<ItemAsset>();
 
 								if (asset == null)
 								{
 									continue;
 								}
 
-								cloths.Add(new ZombieCloth(item));
+								cloths.Add(new ZombieCloth(itemRef));
 							}
 
 							slots[slotIndex] = new ZombieSlot(chance, cloths);
 						}
 
-						tables.Add(new ZombieTable(slots, color, tableName, false, 100, 15, loot, 0, 5, 10.0f, string.Empty, tableUniqueId));
+						tables.Add(new ZombieTable(slots, color, tableName, false, 100, 15, loot, CachingBcAssetRef.Empty, 5, 10.0f, string.Empty, tableUniqueId));
 					}
 				}
 			}
@@ -518,7 +529,8 @@ namespace SDG.Unturned
 				block.writeUInt16(table.health);
 				block.writeByte(table.damage);
 				block.writeByte(table.lootIndex);
-				block.writeUInt16(table.lootID);
+				block.writeUInt16(table.lootTableRef.LegacyId);
+				block.writeGUID(table.lootTableRef.Guid);
 				block.writeUInt32(table.xp);
 				block.writeSingle(table.regen);
 				block.writeString(table.difficultyGUID);
@@ -534,7 +546,8 @@ namespace SDG.Unturned
 					{
 						ZombieCloth cloth = slot.table[clothIndex];
 
-						block.writeUInt16(cloth.item);
+						block.writeUInt16(cloth.itemRef.LegacyId);
+						block.writeGUID(cloth.itemRef.Guid);
 					}
 				}
 			}

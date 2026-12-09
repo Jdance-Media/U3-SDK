@@ -2,6 +2,7 @@
 // This file is part of the U3 SDK: https://github.com/smartlydressedgames/u3-sdk/    //
 // Please refer to the included LICENSE.txt for copyright notice and license details. //
 ////////////////////////////////////////////////////////////////////////////////////////
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -204,7 +205,7 @@ namespace SDG.Unturned
 
 				currencyPanel.AddChild(itemImage);
 
-				itemImage.Refresh(itemAsset.id, 100, itemAsset.getState(false), itemAsset, Mathf.RoundToInt(itemImage.SizeOffset_X), Mathf.RoundToInt(itemImage.SizeOffset_Y));
+				itemImage.Refresh(itemAsset, 100, itemAsset.getState(false), Mathf.RoundToInt(itemImage.SizeOffset_X), Mathf.RoundToInt(itemImage.SizeOffset_Y));
 
 				ISleekLabel valueLabel = Glazier.Get().CreateLabel();
 				valueLabel.PositionOffset_X = itemImage.PositionOffset_X;
@@ -488,7 +489,13 @@ namespace SDG.Unturned
 			Player.LocalPlayer.skills.onReputationUpdated += onReputationUpdated;
 			Player.LocalPlayer.quests.onFlagsUpdated += onFlagsUpdated;
 			Player.LocalPlayer.quests.onFlagUpdated += onFlagUpdated;
+			Player.LocalPlayer.quests.OnLocalPlayerQuestsChanged += OnQuestsChanged;
 
+			needsRefresh = true;
+		}
+
+		private void OnQuestsChanged(CachingBcAssetRef @ref)
+		{
 			needsRefresh = true;
 		}
 

@@ -573,9 +573,9 @@ namespace SDG.Unturned
 
 		public void applySkinBaseTextures(Material material)
 		{
-			if (sharedSkinLookupID > 0 && sharedSkinLookupID != id)
+			ItemAsset baseItem = sharedSkinLookupRef.Get<ItemAsset>();
+			if (sharedSkinLookupRef.IsAssigned && baseItem.GUID != this.GUID)
 			{
-				ItemAsset baseItem = Assets.find(EAssetType.ITEM, sharedSkinLookupID) as ItemAsset;
 				if (baseItem != null)
 				{
 					baseItem.applySkinBaseTextures(material);
@@ -593,12 +593,13 @@ namespace SDG.Unturned
 		/// </summary>
 		public ushort sharedSkinLookupID
 		{
-			get;
-			protected set;
+			get { return sharedSkinLookupRef.LegacyId; }
 		}
 
+		public CachingBcAssetRef sharedSkinLookupRef { get; protected set; }
+
 		/// <summary>
-		/// Defaults to true. If false, skin material and mesh are not applied when <see cref="sharedSkinLookupID"/> is
+		/// Defaults to true. If false, skin material and mesh are not applied when <see cref="sharedSkinLookupRef"/> is
 		/// set. For example, a custom axe can transfer the kill counter and ragdoll effect from a vanilla item's skin
 		/// without also transferring the material and mesh.
 		/// </summary>
@@ -904,7 +905,9 @@ namespace SDG.Unturned
 			isEligibleForAutomaticIconMeasurements = p.data.ParseBool("Use_Auto_Icon_Measurements", defaultValue: true);
 			econIconCameraOrthographicSize = p.data.ParseFloat("Size2_Z", defaultValue: -1.0f);
 
-			sharedSkinLookupID = p.data.ParseUInt16("Shared_Skin_Lookup_ID", defaultValue: id);
+			sharedSkinLookupRef = p.data.ParseGuidOrLegacyIdV2("Shared_Skin_Lookup_ID", EAssetType.ITEM);
+			if (sharedSkinLookupRef.IsEmpty)
+				sharedSkinLookupRef = new CachingBcAssetRef(GUID);
 			SharedSkinShouldApplyVisuals = p.data.ParseBool("Shared_Skin_Apply_Visuals", defaultValue: true);
 
 			amount = p.data.ParseUInt8("Amount");
@@ -2329,7 +2332,8 @@ namespace SDG.Unturned
 			data.Append("Pro", isPro);
 			data.Append("Quality_Max", qualityMax);
 			data.Append("Quality_Min", qualityMin);
-			data.Append("Shared_Skin_Lookup_ID", sharedSkinLookupID);
+			// TODO: Change for the new asset ref.
+			data.Append("Shared_Skin_Lookup_ID", sharedSkinLookupRef.LegacyId);
 			data.Append("Shared_Skin_Apply_Visuals", SharedSkinShouldApplyVisuals);
 			data.Append("Should_Delete_At_Zero_Quality", shouldDeleteAtZeroQuality);
 			data.Append("Should_Drop_On_Death", shouldDropOnDeath);

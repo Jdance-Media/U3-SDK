@@ -79,7 +79,7 @@ namespace SDG.Unturned
 
 				if (Provider.isServer)
 				{
-					ItemAsset asset = player.equipment.itemAsset;
+					ItemAsset asset = player.equipment.asset;
 					EItemType type = asset.type;
 					byte quality = player.equipment.quality;
 					byte[] state = player.equipment.state;

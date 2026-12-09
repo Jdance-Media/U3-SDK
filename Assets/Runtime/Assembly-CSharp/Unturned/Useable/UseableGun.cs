@@ -384,7 +384,7 @@ namespace SDG.Unturned
 		private bool fireTacticalInput;
 		private RaycastHit contact;
 
-		public ItemGunAsset equippedGunAsset => player.equipment.itemAsset as ItemGunAsset;
+		public ItemGunAsset equippedGunAsset => player.equipment.asset as ItemGunAsset;
 
 		protected VehicleTurretEventHook GetVehicleTurretEventHook()
 		{
@@ -428,7 +428,7 @@ namespace SDG.Unturned
 				return;
 			}
 
-			if (player.equipment.itemAsset == null)
+			if (player.equipment.asset == null)
 			{
 				return;
 			}
@@ -962,11 +962,11 @@ namespace SDG.Unturned
 					AlertTool.alert(transform.position, equippedGunAsset.alertRadius);
 				}
 
-				if (Provider.modeConfigData.Items.ShouldWeaponTakeDamage && player.equipment.quality > 0 && Random.value < ((ItemWeaponAsset) player.equipment.itemAsset).durability)
+				if (Provider.modeConfigData.Items.ShouldWeaponTakeDamage && player.equipment.quality > 0 && Random.value < ((ItemWeaponAsset) player.equipment.asset).durability)
 				{
-					if (player.equipment.quality > ((ItemWeaponAsset) player.equipment.itemAsset).wear)
+					if (player.equipment.quality > ((ItemWeaponAsset) player.equipment.asset).wear)
 					{
-						player.equipment.quality -= ((ItemWeaponAsset) player.equipment.itemAsset).wear;
+						player.equipment.quality -= ((ItemWeaponAsset) player.equipment.asset).wear;
 					}
 					else
 					{
@@ -2292,7 +2292,7 @@ namespace SDG.Unturned
 				}
 			}
 
-			if (player.equipment.itemAsset != null)
+			if (player.equipment.asset != null)
 			{
 				if (Provider.modeConfigData.Gameplay.Ballistics)
 				{
@@ -2339,7 +2339,7 @@ namespace SDG.Unturned
 				return;
 			}
 
-			if (player.equipment.itemAsset == null)
+			if (player.equipment.asset == null)
 			{
 				return;
 			}
@@ -2464,7 +2464,7 @@ namespace SDG.Unturned
 				return;
 			}
 
-			if (player.equipment.itemAsset == null)
+			if (player.equipment.asset == null)
 			{
 				return;
 			}
@@ -2589,7 +2589,7 @@ namespace SDG.Unturned
 				return;
 			}
 
-			if (player.equipment.itemAsset == null)
+			if (player.equipment.asset == null)
 			{
 				return;
 			}
@@ -2714,7 +2714,7 @@ namespace SDG.Unturned
 				return;
 			}
 
-			if (player.equipment.itemAsset == null)
+			if (player.equipment.asset == null)
 			{
 				return;
 			}
@@ -2841,7 +2841,7 @@ namespace SDG.Unturned
 				return;
 			}
 
-			if (player.equipment.itemAsset == null)
+			if (player.equipment.asset == null)
 			{
 				context.LogWarning("no equipped asset");
 				return;
@@ -4470,7 +4470,7 @@ namespace SDG.Unturned
 			cancelShooting |= isAttaching;
 
 			// Cancel if we walked into water while shooting, otherwise isBusy lasts long enough to continue shooting underwater.
-			cancelShooting |= (player.equipment.itemAsset.canUseUnderwater == false) && (player.stance.isSubmerged || player.stance.stance == EPlayerStance.SWIM);
+			cancelShooting |= (player.equipment.asset.canUseUnderwater == false) && (player.stance.isSubmerged || player.stance.stance == EPlayerStance.SWIM);
 
 			if (cancelShooting)
 			{
@@ -5807,7 +5807,7 @@ namespace SDG.Unturned
 		{
 			if (!Dedicator.IsDedicatedServer)
 			{
-				ItemGunAsset asset = player.equipment.itemAsset as ItemGunAsset;
+				ItemGunAsset asset = player.equipment.asset as ItemGunAsset;
 
 				if (asset != null && asset.action == EAction.Minigun)
 				{
@@ -6559,7 +6559,7 @@ namespace SDG.Unturned
 		{
 			get
 			{
-				if (((ItemWeaponAsset) player.equipment.itemAsset).isInvulnerable)
+				if (((ItemWeaponAsset) player.equipment.asset).isInvulnerable)
 				{
 					return true;
 				}

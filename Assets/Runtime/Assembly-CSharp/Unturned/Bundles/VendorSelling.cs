@@ -180,7 +180,7 @@ namespace SDG.Unturned
 			Item item;
 			if (stateOverride != null)
 			{
-				item = new Item(asset.id, 1, 100, stateOverride);
+				item = new Item(asset, 1, 100, stateOverride);
 			}
 			else
 			{

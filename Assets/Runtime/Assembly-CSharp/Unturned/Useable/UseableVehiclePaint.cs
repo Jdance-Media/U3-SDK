@@ -33,7 +33,7 @@ namespace SDG.Unturned
 
 			if (!Dedicator.IsDedicatedServer)
 			{
-				player.playSound(((ItemToolAsset) player.equipment.itemAsset).use, 1.0f, 0.01f);
+				player.playSound(((ItemToolAsset) player.equipment.asset).use, 1.0f, 0.01f);
 			}
 
 			if (Provider.isServer)
@@ -54,7 +54,7 @@ namespace SDG.Unturned
 
 		private bool IsVehicleAlreadySameColorAsPaint(InteractableVehicle vehicle)
 		{
-			if (player.equipment.itemAsset is ItemVehiclePaintToolAsset paintToolAsset)
+			if (player.equipment.asset is ItemVehiclePaintToolAsset paintToolAsset)
 			{
 				Color32 newColor = paintToolAsset.PaintColor;
 				newColor.a = byte.MaxValue;
@@ -189,7 +189,7 @@ namespace SDG.Unturned
 				if (vehicle != null && vehicle.asset.IsPaintable && vehicle.checkEnter(player))
 				{
 					Color32 color = new Color32(0, 0, 0, byte.MaxValue);
-					if (player.equipment.itemAsset is ItemVehiclePaintToolAsset paintToolAsset)
+					if (player.equipment.asset is ItemVehiclePaintToolAsset paintToolAsset)
 					{
 						color = paintToolAsset.PaintColor;
 						color.a = byte.MaxValue;

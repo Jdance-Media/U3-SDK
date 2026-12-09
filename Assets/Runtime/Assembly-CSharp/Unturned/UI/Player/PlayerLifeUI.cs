@@ -1093,7 +1093,7 @@ namespace SDG.Unturned
 				ItemMaskAsset asset = Player.LocalPlayer.clothing.maskAsset;
 				if (asset != null && asset.proofRadiation)
 				{
-					gasmaskIcon.Refresh(asset.id, Player.LocalPlayer.clothing.maskQuality, Player.LocalPlayer.clothing.maskState, asset);
+					gasmaskIcon.Refresh(asset, Player.LocalPlayer.clothing.maskQuality, Player.LocalPlayer.clothing.maskState);
 
 					gasmaskProgress.state = Player.LocalPlayer.clothing.maskQuality / 100.0f;
 					gasmaskProgress.color = ItemTool.getQualityColor(Player.LocalPlayer.clothing.maskQuality / 100.0f);

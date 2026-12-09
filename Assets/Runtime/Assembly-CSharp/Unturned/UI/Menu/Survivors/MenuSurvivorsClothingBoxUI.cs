@@ -487,8 +487,8 @@ namespace SDG.Unturned
 		{
 			foreach (SteamItemDetails_t item in grantedItems)
 			{
-				ushort mythic_id = Provider.provider.economyService.getInventoryMythicID(item.m_iDefinition.m_SteamItemDef);
-				if (mythic_id != 0)
+				MythicAsset mythicAsset = Provider.provider.economyService.GetInventoryMythicAsset(item.m_iDefinition.m_SteamItemDef);
+				if (mythicAsset != null)
 				{
 					return true;
 				}

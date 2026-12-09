@@ -2,6 +2,7 @@
 // This file is part of the U3 SDK: https://github.com/smartlydressedgames/u3-sdk/    //
 // Please refer to the included LICENSE.txt for copyright notice and license details. //
 ////////////////////////////////////////////////////////////////////////////////////////
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -9,7 +10,11 @@ namespace SDG.Unturned
 {
 	public class LevelVehicles
 	{
-		public static readonly byte SAVEDATA_VERSION = 4;
+		public static readonly byte SAVEDATA_VERSION = SAVEDATA_VERSION_ADDED_GUIDS;
+
+		public const byte SAVEDATA_VERSION_INITIAL = 4;
+
+		public const byte SAVEDATA_VERSION_ADDED_GUIDS = 5;
 
 		private static Transform _models;
 		[System.Obsolete("Was the parent of all vehicles in the past, but now empty for TransformHierarchy performance.")]
@@ -162,9 +167,12 @@ namespace SDG.Unturned
 						string tableName = river.readString();
 
 						ushort tableID;
+						Guid tableGuid = Guid.Empty;
 						if (version > 3)
 						{
 							tableID = river.readUInt16();
+							if (version >= SAVEDATA_VERSION_ADDED_GUIDS)
+								tableGuid = river.readGUID();
 						}
 						else
 						{
@@ -185,14 +193,18 @@ namespace SDG.Unturned
 							for (byte spawnIndex = 0; spawnIndex < spawnCount; spawnIndex++)
 							{
 								ushort vehicle = river.readUInt16();
+								Guid vehicleGuid = Guid.Empty;
+								if (version >= SAVEDATA_VERSION_ADDED_GUIDS)
+									vehicleGuid = river.readGUID();
 
-								vehicles.Add(new VehicleSpawn(vehicle));
+								vehicles.Add(new VehicleSpawn(new CachingBcAssetRef(vehicleGuid, EAssetType.VEHICLE, vehicle)));
 							}
 
 							tiers.Add(new VehicleTier(vehicles, tierName, chance));
 						}
 
-						VehicleTable newTable = new VehicleTable(tiers, color, tableName, tableID);
+						CachingBcAssetRef tableRef = new CachingBcAssetRef(tableGuid, EAssetType.SPAWN, tableID);
+						VehicleTable newTable = new VehicleTable(tiers, color, tableName, tableRef);
 						tables.Add(newTable);
 
 						if (!Level.isEditor)
@@ -200,15 +212,15 @@ namespace SDG.Unturned
 							newTable.buildTable();
 						}
 
-						if (newTable.tableID != 0)
+						if (newTable.tableRef.IsAssigned)
 						{
 							// Nelson 2025-03-10: Previously, this logged a warning if the returned ID was zero. This is
 							// problematic now when (for example) referencing redirector asset that points to an asset
 							// without a legacy ID.
-							Asset test = SpawnTableTool.Resolve(tableID, EAssetType.VEHICLE, newTable.OnGetSpawnTableValidationErrorContext);
+							Asset test = SpawnTableTool.Resolve(newTable.tableRef.Get<SpawnAsset>(), EAssetType.VEHICLE, newTable.OnGetSpawnTableValidationErrorContext);
 							if (test == null && Assets.shouldLoadAnyAssets)
 							{
-								Assets.reportError(Level.info.name + " vehicle table \"" + tableName + "\" references invalid spawn table " + tableID + "!");
+								Assets.reportError(Level.info.name + " vehicle table \"" + tableName + "\" references invalid spawn table " + newTable.tableRef.ToString() + "!");
 							}
 						}
 					}
@@ -240,7 +252,8 @@ namespace SDG.Unturned
 
 				river.writeColor(table.color);
 				river.writeString(table.name);
-				river.writeUInt16(table.tableID);
+				river.writeUInt16(table.tableRef.LegacyId);
+				river.writeGUID(table.tableRef.Guid);
 
 				river.writeByte((byte) table.tiers.Count);
 				for (byte tierIndex = 0; tierIndex < table.tiers.Count; tierIndex++)
@@ -255,7 +268,8 @@ namespace SDG.Unturned
 					{
 						VehicleSpawn vehicle = tier.table[spawnIndex];
 
-						river.writeUInt16(vehicle.vehicle);
+						river.writeUInt16(vehicle.vehicleRef.LegacyId);
+						river.writeGUID(vehicle.vehicleRef.Guid);
 					}
 				}
 			}
@@ -274,13 +288,13 @@ namespace SDG.Unturned
 		}
 
 		#region Obsolete
-		[System.Obsolete("GetRandomAssetForSpawnpoint should be used instead because it properly supports guids in spawn assets.")]
+		[System.Obsolete("Marked for removal. GetRandomAssetForSpawnpoint should be used instead because it properly supports guids in spawn assets.")]
 		public static ushort getVehicle(VehicleSpawnpoint spawn)
 		{
 			return getVehicle(spawn.type);
 		}
 
-		[System.Obsolete("GetRandomAssetForSpawnpoint should be used instead because it properly supports guids in spawn assets.")]
+		[System.Obsolete("Marked for removal. GetRandomAssetForSpawnpoint should be used instead because it properly supports guids in spawn assets.")]
 		public static ushort getVehicle(byte type)
 		{
 			return tables[type].getVehicle();

@@ -8,9 +8,11 @@
 using SDG.NetPak;
 using SDG.NetTransport;
 using Steamworks;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Assertions;
+using Unturned.SystemEx;
 
 namespace SDG.Unturned
 {
@@ -30,12 +32,13 @@ namespace SDG.Unturned
 		private const byte SAVEDATA_VERSION_ADDED_TRACKED_QUEST_GUID = 9;
 		private const byte SAVEDATA_VERSION_ADDED_QUEST_LIST_GUIDS = 10;
 		private const byte SAVEDATA_VERSION_ADDED_NPC_CUTSCENE_MODE = 11;
-		private const byte SAVEDATA_VERSION_NEWEST = SAVEDATA_VERSION_ADDED_NPC_CUTSCENE_MODE;
+
+		private const byte SAVEDATA_VERSION_ADDED_COMPLETED_QUEST_GUIDS = 12;
+		private const byte SAVEDATA_VERSION_NEWEST = SAVEDATA_VERSION_ADDED_COMPLETED_QUEST_GUIDS;
 		public static readonly byte SAVEDATA_VERSION = SAVEDATA_VERSION_NEWEST;
 		public static readonly uint DEFAULT_RADIO_FREQUENCY = 460327;
 
 		private static PlayerQuestFlagComparator flagComparator = new PlayerQuestFlagComparator();
-		private static PlayerQuestComparator questComparator = new PlayerQuestComparator();
 
 		[System.Obsolete("Replaced by DialogueTarget. Will be removed in a future version!")]
 		public InteractableObjectNPC checkNPC;
@@ -72,7 +75,7 @@ namespace SDG.Unturned
 		/// <summary>
 		/// For level objects with QuestCondition called when quests are added or removed.
 		/// </summary>
-		internal event System.Action<ushort> OnLocalPlayerQuestsChanged;
+		internal event System.Action<CachingBcAssetRef> OnLocalPlayerQuestsChanged;
 
 		public delegate void AnyFlagChangedHandler(PlayerQuests quests, PlayerQuestFlag flag);
 		/// <summary>
@@ -170,6 +173,10 @@ namespace SDG.Unturned
 			get;
 			private set;
 		}
+
+		internal HashSet<Guid> _completedQuests;
+
+		public IReadOnlyCollection<Guid> completedQuests => _completedQuests;
 
 		private bool _isMarkerPlaced;
 		public bool isMarkerPlaced
@@ -991,6 +998,8 @@ namespace SDG.Unturned
 		public void setFlag(ushort id, short value)
 		{
 			PlayerQuestFlag flag;
+			QuestAsset questAsset = Assets.find(EAssetType.NPC, id) as QuestAsset;
+
 			if (flagsMap.TryGetValue(id, out flag))
 			{
 				flag.value = value;
@@ -1004,6 +1013,9 @@ namespace SDG.Unturned
 				index = ~index;
 				flagsList.Insert(index, flag);
 			}
+
+			if (questAsset != null)
+				_completedQuests.Add(questAsset.GUID);
 
 			if (channel.IsLocalPlayer)
 			{
@@ -1067,6 +1079,7 @@ namespace SDG.Unturned
 		public void removeFlag(ushort id)
 		{
 			PlayerQuestFlag flag;
+			QuestAsset questAsset = Assets.find(EAssetType.NPC, id) as QuestAsset;
 			if (flagsMap.TryGetValue(id, out flag))
 			{
 				int index = flagsList.BinarySearch(flag, flagComparator);
@@ -1083,6 +1096,10 @@ namespace SDG.Unturned
 						TriggerTrackedQuestUpdated();
 					}
 				}
+			}
+			if (questAsset != null)
+			{
+				_completedQuests.Remove(questAsset.GUID);
 			}
 		}
 
@@ -1116,7 +1133,7 @@ namespace SDG.Unturned
 
 			if (channel.IsLocalPlayer && OnLocalPlayerQuestsChanged != null)
 			{
-				OnLocalPlayerQuestsChanged.Invoke(questAsset.id);
+				OnLocalPlayerQuestsChanged.Invoke(new CachingBcAssetRef(questAsset.GUID, EAssetType.NPC, questAsset.id));
 			}
 		}
 
@@ -1177,7 +1194,7 @@ namespace SDG.Unturned
 			else
 			{
 				short flag;
-				if (getFlag(questAsset.id, out flag)) // already did it
+				if ((questAsset.id != 0 && getFlag(questAsset.id, out flag)) || _completedQuests.Contains(questAsset.GUID)) // already did it
 				{
 					return ENPCQuestStatus.COMPLETED;
 				}
@@ -1188,7 +1205,7 @@ namespace SDG.Unturned
 			}
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal. Use GetQuestStatus(QuestAsset).")]
 		public ENPCQuestStatus getQuestStatus(ushort id)
 		{
 			QuestAsset questAsset = Assets.find(EAssetType.NPC, id) as QuestAsset;
@@ -1233,7 +1250,7 @@ namespace SDG.Unturned
 					}
 				}
 
-				OnLocalPlayerQuestsChanged?.Invoke(questAsset.id);
+				OnLocalPlayerQuestsChanged?.Invoke(new CachingBcAssetRef(questAsset.GUID, EAssetType.NPC, questAsset.id));
 			}
 
 			if (questAsset != null && wasCompleted)
@@ -1418,7 +1435,7 @@ namespace SDG.Unturned
 						continue;
 					}
 
-					if (condition.animal == animal.id)
+					if (condition.animalRef.IsReferenceTo(animal.asset))
 					{
 						short flag;
 						getFlag(condition.id, out flag);
@@ -1463,6 +1480,22 @@ namespace SDG.Unturned
 			}
 		}
 
+		private static readonly ClientInstanceMethod<Guid, bool> SendQuestCompletion = ClientInstanceMethod<Guid, bool>.Get(typeof(PlayerQuests), "ReceiveQuestCompletion");
+
+		[SteamCall(ESteamCallValidation.ONLY_FROM_SERVER)]
+		public void ReceiveQuestCompletion(Guid questGuid, bool completed)
+		{
+			if (questGuid.IsEmpty())
+				return;
+			if (!completed)
+				_completedQuests.Remove(questGuid);
+			else
+				_completedQuests.Add(questGuid);
+			TriggerTrackedQuestUpdated();
+			QuestAsset questAsset = Assets.find<QuestAsset>(questGuid);
+			OnLocalPlayerQuestsChanged?.Invoke(new CachingBcAssetRef(questGuid, EAssetType.NPC, questAsset?.id ?? 0));
+		}
+
 		/// <summary>
 		/// Called on server to finalize and remove quest.
 		/// </summary>
@@ -1490,13 +1523,39 @@ namespace SDG.Unturned
 			}
 
 			ServerRemoveQuest(questAsset, wasCompleted: true);
-			sendSetFlag(questAsset.id, 1);
+			ServerSetQuestCompleted(questAsset);
 
 			questAsset.ApplyConditions(player);
 			questAsset.GrantRewards(player);
 		}
 
-		[System.Obsolete]
+		public void ServerSetQuestCompleted(QuestAsset questAsset)
+		{
+			if (questAsset == null)
+				return;
+
+			_completedQuests.Add(questAsset.GUID);
+			SendQuestCompletion.Invoke(GetNetId(), ENetReliability.Reliable, channel.GetOwnerTransportConnection(), questAsset.GUID, true);
+			if (questAsset.id != 0)
+			{
+				sendSetFlag(questAsset.id, 1);
+			}
+		}
+
+		public void ServerRemoveQuestCompletion(QuestAsset questAsset)
+		{
+			if (questAsset == null)
+				return;
+
+			if (questAsset.id != 0)
+			{
+				sendRemoveFlag(questAsset.id);
+			}
+			_completedQuests.Remove(questAsset.GUID);
+			SendQuestCompletion.Invoke(GetNetId(), ENetReliability.Reliable, channel.GetOwnerTransportConnection(), questAsset.GUID, false);
+		}
+
+		[System.Obsolete("Marked for removal. Use CompleteQuest(QuestAsset, bool).")]
 		public void completeQuest(ushort id, bool ignoreNPC = false)
 		{
 			QuestAsset questAsset = Assets.find(EAssetType.NPC, id) as QuestAsset;
@@ -1506,7 +1565,7 @@ namespace SDG.Unturned
 			}
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal. Has no implementation. Throws exception.")]
 		public void askSellToVendor(CSteamID steamID, ushort id, byte index)
 		{
 			throw new System.NotSupportedException();
@@ -2245,6 +2304,16 @@ namespace SDG.Unturned
 					}
 				}
 
+				int completedQuestCount = 0;
+				reader.ReadInt32(out completedQuestCount);
+				for (int completedQuestIndex = 0; completedQuestIndex < completedQuestCount; ++completedQuestIndex)
+				{
+					reader.ReadGuid(out Guid completedQuestGuid);
+					if (completedQuestGuid.IsEmpty())
+						continue;
+					_completedQuests.Add(completedQuestGuid);
+				}
+
 				System.Guid trackedQuestGuid;
 				reader.ReadGuid(out trackedQuestGuid);
 				_trackedQuest = Assets.find<QuestAsset>(trackedQuestGuid);
@@ -2258,7 +2327,7 @@ namespace SDG.Unturned
 			}
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal. Has no implementation.")]
 		public void askQuests(CSteamID steamID)
 		{ }
 
@@ -2287,6 +2356,12 @@ namespace SDG.Unturned
 			foreach (PlayerQuest quest in questsList)
 			{
 				writer.WriteGuid(quest?.asset?.GUID ?? System.Guid.Empty);
+			}
+
+			writer.WriteInt32(completedQuests.Count);
+			foreach (Guid guid in completedQuests)
+			{
+				writer.WriteGuid(guid);
 			}
 
 			writer.WriteGuid(_trackedQuest?.GUID ?? System.Guid.Empty);
@@ -2578,6 +2653,7 @@ namespace SDG.Unturned
 		internal void InitializePlayer()
 		{
 			flagsMap = new Dictionary<ushort, PlayerQuestFlag>();
+			_completedQuests = new HashSet<Guid>();
 			flagsList = new List<PlayerQuestFlag>();
 			questsList = new List<PlayerQuest>();
 			groupInvites = new HashSet<CSteamID>();
@@ -2732,6 +2808,18 @@ namespace SDG.Unturned
 
 							PlayerQuest quest = new PlayerQuest(id);
 							questsList.Add(quest);
+						}
+					}
+
+					if (version >= SAVEDATA_VERSION_ADDED_COMPLETED_QUEST_GUIDS)
+					{
+						int completedQuestCount = river.readInt32();
+						for (int completedQuestIndex = 0; completedQuestIndex < completedQuestCount; completedQuestIndex++)
+						{
+							Guid completedQuestGuid = river.readGUID();
+							if (completedQuestGuid.IsEmpty())
+								continue;
+							_completedQuests.Add(completedQuestGuid);
 						}
 					}
 
@@ -2895,6 +2983,12 @@ namespace SDG.Unturned
 			foreach (PlayerQuest quest in questsList)
 			{
 				river.writeGUID(quest.asset?.GUID ?? System.Guid.Empty);
+			}
+
+			river.writeInt32(_completedQuests.Count);
+			foreach (Guid completedQuestGuid in _completedQuests)
+			{
+				river.writeGUID(completedQuestGuid);
 			}
 
 			river.writeGUID(_trackedQuest?.GUID ?? System.Guid.Empty);

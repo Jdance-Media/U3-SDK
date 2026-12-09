@@ -2,6 +2,7 @@
 // This file is part of the U3 SDK: https://github.com/smartlydressedgames/u3-sdk/    //
 // Please refer to the included LICENSE.txt for copyright notice and license details. //
 ////////////////////////////////////////////////////////////////////////////////////////
+using System;
 using System.Collections.Generic;
 
 namespace SDG.Unturned
@@ -13,22 +14,32 @@ namespace SDG.Unturned
 
 		public float chance;
 
+		[Obsolete("Marked for removal. Use AddCloth(CachingBcAssetRef) instead.")]
 		public void addCloth(ushort id)
 		{
-			if (table.Count == byte.MaxValue)
+			AddCloth(new CachingBcAssetRef(EAssetType.ITEM, id));
+		}
+
+		public void AddCloth(CachingBcAssetRef assetRef)
+		{
+			if (assetRef.IsEmpty || table.Count == byte.MaxValue)
 			{
 				return;
 			}
 
+			Asset asset = assetRef.Get();
+
 			for (byte index = 0; index < table.Count; index++)
 			{
-				if (table[index].item == id)
+				CachingBcAssetRef existing = table[index].itemRef;
+
+				if (existing == assetRef || (asset != null && existing.IsReferenceTo(asset)))
 				{
 					return;
 				}
 			}
 
-			table.Add(new ZombieCloth(id));
+			table.Add(new ZombieCloth(assetRef));
 		}
 
 		public void removeCloth(byte index)

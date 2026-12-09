@@ -2,6 +2,7 @@
 // This file is part of the U3 SDK: https://github.com/smartlydressedgames/u3-sdk/    //
 // Please refer to the included LICENSE.txt for copyright notice and license details. //
 ////////////////////////////////////////////////////////////////////////////////////////
+using System;
 using System.Collections.Generic;
 using UnityEngine.Profiling;
 
@@ -307,7 +308,7 @@ namespace SDG.Unturned
 			}
 			catch (System.Exception ex)
 			{
-				UnturnedLog.exception(ex, $"Caught exception during addItem (x: {x} y: {y} rot: {rot} item: {item?.id}):");
+				UnturnedLog.exception(ex, $"Caught exception during addItem (x: {x} y: {y} rot: {rot} item GUID: {item?.guid ?? Guid.Empty}):");
 			}
 
 			onStateUpdated?.Invoke();
@@ -349,7 +350,7 @@ namespace SDG.Unturned
 			}
 			catch (System.Exception ex)
 			{
-				UnturnedLog.exception(ex, $"Caught exception during tryAddItem ({item?.id}):");
+				UnturnedLog.exception(ex, $"Caught exception during tryAddItem ({item?.guid ?? Guid.Empty}):");
 			}
 
 			if (isStateUpdatable)
@@ -784,7 +785,7 @@ namespace SDG.Unturned
 		/// • Set IncludeEmpty to findEmpty.
 		/// • Set IncludeMaxQuality to findHealthy.
 		/// </summary>
-		[System.Obsolete("Please use new search API instead! Refer to this method's comment for more information.")]
+		[System.Obsolete("Marked for removal. Please use new search API instead! Refer to this method's comment for more information.")]
 		public List<InventorySearch> search(List<InventorySearch> search, ushort id, bool findEmpty, bool findHealthy)
 		{
 			for (byte index = 0; index < items.Count; index++)
@@ -813,7 +814,7 @@ namespace SDG.Unturned
 		/// • Set IncludeEmpty to false.
 		/// • Set IncludeMaxQuality to true.
 		/// </summary>
-		[System.Obsolete("Please use new search API instead! Refer to this method's comment for more information.")]
+		[System.Obsolete("Marked for removal. Please use new search API instead! Refer to this method's comment for more information.")]
 		public InventorySearch has(ushort id)
 		{
 			for (byte index = 0; index < items.Count; index++)

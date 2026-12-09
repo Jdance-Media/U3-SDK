@@ -798,17 +798,6 @@ namespace SDG.Provider
 			}
 
 			return Assets.find(EAssetType.MYTHIC, (ushort) info.item_effect) as MythicAsset;
-			//string value = getInventoryProperty(item, "item_effect");
-
-			//ushort mythicID;
-			//if(value != null && value.Length > 0 && ushort.TryParse(value, out mythicID))
-			//{
-			//	return mythicID;
-			//}
-			//else
-			//{
-			//	return 0;
-			//}
 		}
 
 		public void getInventoryTargetID(int item, out System.Guid item_guid, out System.Guid vehicle_guid)

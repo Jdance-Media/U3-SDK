@@ -4,8 +4,10 @@
 ////////////////////////////////////////////////////////////////////////////////////////
 using SDG.NetTransport;
 using Steamworks;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 namespace SDG.Unturned
 {
@@ -13,7 +15,11 @@ namespace SDG.Unturned
 
 	public class PlayerAnimator : PlayerCaller
 	{
-		public static readonly byte SAVEDATA_VERSION = 2;
+		public static readonly byte SAVEDATA_VERSION = SAVEDATA_VERSION_ADDED_CAPTOR_GUID;
+
+		public const byte SAVEDATA_VERSION_INITIAL = 2;
+
+		public const byte SAVEDATA_VERSION_ADDED_CAPTOR_GUID = 3;
 
 		private static readonly float BOB_SPRINT = 0.075f;
 		private static readonly float BOB_STAND = 0.05f;
@@ -227,7 +233,11 @@ namespace SDG.Unturned
 		public EPlayerGesture gesture => _gesture;
 
 		public CSteamID captorID;
+
+		[Obsolete("Marked for removal. Do not use under any cirumstances. Use captorAsset.")]
 		public ushort captorItem;
+
+		public CachingBcAssetRef captorItemRef { get; internal set; }
 		public ushort captorStrength;
 
 		public void AddEquippedItemAnimation(AnimationClip clip, Transform firstPersonModel, Transform thirdPersonModel, Transform characterModel)
@@ -606,6 +616,7 @@ namespace SDG.Unturned
 
 				captorID = CSteamID.Nil;
 				captorItem = 0;
+				captorItemRef = CachingBcAssetRef.Empty;
 				captorStrength = 0;
 				_gesture = EPlayerGesture.NONE;
 
@@ -1157,6 +1168,7 @@ namespace SDG.Unturned
 							{
 								captorID = CSteamID.Nil;
 								captorItem = 0;
+								captorItemRef = CachingBcAssetRef.Empty;
 								sendGesture(EPlayerGesture.ARREST_STOP, true);
 
 								EffectAsset metal_1 = Metal_1_Ref.Find();
@@ -1180,7 +1192,7 @@ namespace SDG.Unturned
 
 		private static readonly AssetReference<EffectAsset> Metal_1_Ref = new AssetReference<EffectAsset>("805bb3b0752749d1b5cf9959d17e104e"); // (36)
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal. Has no implementation.")]
 		public void askEmote(CSteamID steamID)
 		{ }
 
@@ -1488,7 +1500,7 @@ namespace SDG.Unturned
 
 				viewmodelItemInertiaRotation.Update(Time.deltaTime);
 
-				if (player.look.perspective == EPlayerPerspective.FIRST && player.equipment.firstModel != null && (player.equipment.itemAsset?.shouldProcedurallyAnimateInertia ?? false))
+				if (player.look.perspective == EPlayerPerspective.FIRST && player.equipment.firstModel != null && (player.equipment.asset?.shouldProcedurallyAnimateInertia ?? false))
 				{
 					// Relative to the fixed-position skeleton root NOT the camera (because camera is affected by this delta)
 					Vector3 itemRelativePosition = viewmodelParentTransform.transform.InverseTransformPoint(player.equipment.firstModel.position);
@@ -1768,15 +1780,24 @@ namespace SDG.Unturned
 
 				_gesture = (EPlayerGesture) block.readByte();
 				captorID = block.readSteamID();
-
+				captorItem = 0;
+				Guid captorGuid = Guid.Empty;
 				if (version > 1)
 				{
-					captorItem = block.readUInt16();
+					if (version >= SAVEDATA_VERSION_ADDED_CAPTOR_GUID)
+						captorGuid = block.readGUID();
+					else
+						captorItem = block.readUInt16();
+					
 				}
 				else
 				{
 					captorItem = 0;
 				}
+
+				CachingBcAssetRef savedRef = new CachingBcAssetRef(captorGuid, EAssetType.ITEM, captorItem);
+				Asset captorAsset = savedRef.Get();
+				captorItemRef = captorAsset != null ? new CachingBcAssetRef(captorAsset) : savedRef;
 
 				captorStrength = block.readUInt16();
 
@@ -1813,7 +1834,7 @@ namespace SDG.Unturned
 
 				block.writeByte((byte) gesture);
 				block.writeSteamID(captorID);
-				block.writeUInt16(captorItem);
+				block.writeGUID(captorItemRef.Guid);
 				block.writeUInt16(captorStrength);
 
 				PlayerSavedata.writeBlock(channel.owner.playerID, "/Player/Anim.dat", block);

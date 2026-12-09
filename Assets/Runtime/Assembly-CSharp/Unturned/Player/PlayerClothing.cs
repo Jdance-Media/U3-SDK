@@ -1613,6 +1613,7 @@ namespace SDG.Unturned
 			}
 		}
 
+		[Obsolete("Marked for removal. Use version that takes item assets.")]
 		public void updateClothes(ushort newShirt, byte newShirtQuality, byte[] newShirtState, ushort newPants, byte newPantsQuality, byte[] newPantsState, ushort newHat, byte newHatQuality, byte[] newHatState, ushort newBackpack, byte newBackpackQuality, byte[] newBackpackState, ushort newVest, byte newVestQuality, byte[] newVestState, ushort newMask, byte newMaskQuality, byte[] newMaskState, ushort newGlasses, byte newGlassesQuality, byte[] newGlassesState)
 		{
 			Asset newShirtAsset = Assets.find(EAssetType.ITEM, newShirt);
@@ -1645,6 +1646,43 @@ namespace SDG.Unturned
 				writer.WriteUInt8(newMaskQuality);
 				writer.WriteStateArray(newMaskState);
 				writer.WriteGuid(newGlassesAsset?.GUID ?? System.Guid.Empty);
+				writer.WriteUInt8(newGlassesQuality);
+				writer.WriteStateArray(newGlassesState);
+				writer.WriteBit(isVisual);
+				writer.WriteBit(isSkinned);
+				writer.WriteBit(isMythic);
+			});
+		}
+
+		public void UpdateClothes(ItemShirtAsset newShirt, byte newShirtQuality, byte[] newShirtState,
+			ItemPantsAsset newPants, byte newPantsQuality, byte[] newPantsState,
+			ItemHatAsset newHat, byte newHatQuality, byte[] newHatState,
+			ItemBackpackAsset newBackpack, byte newBackpackQuality, byte[] newBackpackState,
+			ItemVestAsset newVest, byte newVestQuality, byte[] newVestState,
+			ItemMaskAsset newMask, byte newMaskQuality, byte[] newMaskState,
+			ItemGlassesAsset newGlasses, byte newGlassesQuality, byte[] newGlassesState)
+		{
+			SendClothingState.InvokeAndLoopback(GetNetId(), ENetReliability.Reliable, Provider.GatherRemoteClientConnections(), (NetPakWriter writer) =>
+			{
+				writer.WriteGuid(newShirt?.GUID ?? System.Guid.Empty);
+				writer.WriteUInt8(newShirtQuality);
+				writer.WriteStateArray(newShirtState);
+				writer.WriteGuid(newPants?.GUID ?? System.Guid.Empty);
+				writer.WriteUInt8(newPantsQuality);
+				writer.WriteStateArray(newPantsState);
+				writer.WriteGuid(newHat?.GUID ?? System.Guid.Empty);
+				writer.WriteUInt8(newHatQuality);
+				writer.WriteStateArray(newHatState);
+				writer.WriteGuid(newBackpack?.GUID ?? System.Guid.Empty);
+				writer.WriteUInt8(newBackpackQuality);
+				writer.WriteStateArray(newBackpackState);
+				writer.WriteGuid(newVest?.GUID ?? System.Guid.Empty);
+				writer.WriteUInt8(newVestQuality);
+				writer.WriteStateArray(newVestState);
+				writer.WriteGuid(newMask?.GUID ?? System.Guid.Empty);
+				writer.WriteUInt8(newMaskQuality);
+				writer.WriteStateArray(newMaskState);
+				writer.WriteGuid(newGlasses?.GUID ?? System.Guid.Empty);
 				writer.WriteUInt8(newGlassesQuality);
 				writer.WriteStateArray(newGlassesState);
 				writer.WriteBit(isVisual);
@@ -1949,7 +1987,7 @@ namespace SDG.Unturned
 					}
 					else
 					{
-						thirdClothes.shirt = block.readUInt16();
+						thirdClothes.shirtAsset = Assets.find(EAssetType.ITEM, block.readUInt16()) as ItemShirtAsset;
 					}
 
 					shirtQuality = block.readByte();
@@ -1960,7 +1998,7 @@ namespace SDG.Unturned
 					}
 					else
 					{
-						thirdClothes.pants = block.readUInt16();
+						thirdClothes.pantsAsset = Assets.find(EAssetType.ITEM, block.readUInt16()) as ItemPantsAsset;
 					}
 
 					pantsQuality = block.readByte();
@@ -1971,7 +2009,7 @@ namespace SDG.Unturned
 					}
 					else
 					{
-						thirdClothes.hat = block.readUInt16();
+						thirdClothes.hatAsset = Assets.find(EAssetType.ITEM, block.readUInt16()) as ItemHatAsset;
 					}
 
 					hatQuality = block.readByte();
@@ -1982,7 +2020,7 @@ namespace SDG.Unturned
 					}
 					else
 					{
-						thirdClothes.backpack = block.readUInt16();
+						thirdClothes.backpackAsset = Assets.find(EAssetType.ITEM, block.readUInt16()) as ItemBackpackAsset;
 					}
 
 					backpackQuality = block.readByte();
@@ -1993,7 +2031,7 @@ namespace SDG.Unturned
 					}
 					else
 					{
-						thirdClothes.vest = block.readUInt16();
+						thirdClothes.vestAsset = Assets.find(EAssetType.ITEM, block.readUInt16()) as ItemVestAsset;
 					}
 
 					vestQuality = block.readByte();
@@ -2004,7 +2042,7 @@ namespace SDG.Unturned
 					}
 					else
 					{
-						thirdClothes.mask = block.readUInt16();
+						thirdClothes.maskAsset = Assets.find(EAssetType.ITEM, block.readUInt16()) as ItemMaskAsset;
 					}
 
 					maskQuality = block.readByte();
@@ -2015,7 +2053,7 @@ namespace SDG.Unturned
 					}
 					else
 					{
-						thirdClothes.glasses = block.readUInt16();
+						thirdClothes.glassesAsset = Assets.find(EAssetType.ITEM, block.readUInt16()) as ItemGlassesAsset;
 					}
 
 					glassesQuality = block.readByte();

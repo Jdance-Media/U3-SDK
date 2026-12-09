@@ -114,7 +114,7 @@ namespace SDG.Unturned
 				primaryItemIcon.SizeOffset_Y = primaryItemIcon.SizeOffset_X * iconRatio;
 			}
 
-			primaryItemIcon.Refresh(asset.id, 100, state, asset, Mathf.RoundToInt(primaryItemIcon.SizeOffset_X),
+			primaryItemIcon.Refresh(asset, 100, state, Mathf.RoundToInt(primaryItemIcon.SizeOffset_X),
 				Mathf.RoundToInt(primaryItemIcon.SizeOffset_Y));
 
 			summaryContainer.TooltipText = asset.itemDescription;

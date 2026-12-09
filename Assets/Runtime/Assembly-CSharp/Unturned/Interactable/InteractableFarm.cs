@@ -31,22 +31,16 @@ namespace SDG.Unturned
 		/// <summary>
 		/// Item legacy ID to grant the player.
 		/// </summary>
-		[Obsolete("Marked for removal. Do not use legacy IDs to resolve assets. Use growGuid.")]
+		[Obsolete("Marked for removal. Do not use legacy IDs to resolve assets. Use GetGrowAsset().")]
 		public ushort grow
 		{
 			get
 			{
-				return farmAsset?.grow ?? 0;
+				return farmAsset?.growItemRef.LegacyId ?? 0;
 			}
 		}
 
-		public Guid growGuid
-		{
-			get
-			{
-				return farmAsset != null ? farmAsset.growGuid : Guid.Empty;
-			}
-		}
+		public ItemAsset GetGrowAsset() => farmAsset?.growItemRef.Get<ItemAsset>();
 
 #if !DEDICATED_SERVER
 		private bool _isModelGrown;
@@ -241,7 +235,7 @@ namespace SDG.Unturned
 			{
 				if (farmAsset != null)
 				{
-					ItemAsset growAsset = Assets.FindByGuidOrLegacyId(growGuid, EAssetType.ITEM, grow) as ItemAsset;
+					ItemAsset growAsset = GetGrowAsset();
 					if (growAsset == null)
 					{
 						growAsset = SpawnTableTool.Resolve(farmAsset.growSpawnTableGuid, EAssetType.ITEM, OnGetGrowSpawnTableErrorContext) as ItemAsset;

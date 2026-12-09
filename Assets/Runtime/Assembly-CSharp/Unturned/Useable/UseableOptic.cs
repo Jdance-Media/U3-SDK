@@ -56,7 +56,7 @@ namespace SDG.Unturned
 			player.animator.viewmodelCameraLocalPositionOffset = Vector3.up;
 			player.animator.viewmodelSwayMultiplier = 0;
 
-			player.look.enableZoom(((ItemOpticAsset) player.equipment.itemAsset).zoom, false);
+			player.look.enableZoom(((ItemOpticAsset) player.equipment.asset).zoom, false);
 			player.look.shouldUseZoomFactorForSensitivity = true;
 
 			PlayerUI.updateBinoculars(true);

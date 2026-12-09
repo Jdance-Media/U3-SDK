@@ -28,7 +28,7 @@ namespace SDG.Unturned
 			this.listing = listing;
 			quantityInCart = ItemStore.Get().GetQuantityInCart(listing.itemdefid);
 
-			bool isSkin = Provider.provider.economyService.getInventorySkinID(listing.itemdefid) > 0;
+			bool isSkin = Provider.provider.economyService.GetInventorySkinAsset(listing.itemdefid) != null;
 			bool isInspectable = isSkin;
 			if (!isInspectable)
 			{

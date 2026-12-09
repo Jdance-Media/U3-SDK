@@ -17,8 +17,8 @@ namespace SDG.Unturned
 		private Transform _transform;
 		public Transform transform => _transform;
 
-		private ushort _id;
-		public ushort id => _id;
+		[System.Obsolete("Level buildables are saved by asset GUID. Use the asset property.")]
+		public ushort id => _asset?.id ?? 0;
 
 		private ItemAsset _asset;
 		public ItemAsset asset => _asset;
@@ -57,21 +57,22 @@ namespace SDG.Unturned
 			}
 		}
 
+
+		[System.Obsolete("Replaced by constructor which takes an asset.")]
 		public LevelBuildableObject(Vector3 newPoint, Quaternion newRotation, ushort newID)
+			: this(newPoint, newRotation, Assets.find(EAssetType.ITEM, newID) as ItemAsset)
+		{
+		}
+
+		public LevelBuildableObject(Vector3 newPoint, Quaternion newRotation, ItemAsset newAsset)
 		{
 			point = newPoint;
 			rotation = newRotation;
-			_id = newID;
+			_asset = newAsset;
 
-			_asset = Assets.find(EAssetType.ITEM, id) as ItemAsset;
-			if (asset == null || asset.id != id)
+			if (asset == null)
 			{
-				_asset = Assets.find(EAssetType.ITEM, id) as ItemAsset;
-
-				if (asset == null)
-				{
-					return;
-				}
+				return;
 			}
 
 			if (Level.isEditor)

@@ -597,8 +597,8 @@ namespace SDG.Unturned
 				foreach (SteamItemDetails_t details in Provider.provider.economyService.inventory)
 				{
 					System.Guid item = Provider.provider.economyService.getInventoryItemGuid(details.m_iDefinition.m_SteamItemDef);
-					int skin = Provider.provider.economyService.getInventorySkinID(details.m_iDefinition.m_SteamItemDef);
-					if (item != default && skin != 0)
+					SkinAsset skinAsset = Provider.provider.economyService.GetInventorySkinAsset(details.m_iDefinition.m_SteamItemDef);
+					if (item != default && skinAsset != null)
 					{
 						filteredItems.Add(details);
 					}
@@ -644,8 +644,8 @@ namespace SDG.Unturned
 				foreach (SteamItemDetails_t details in Provider.provider.economyService.inventory)
 				{
 					System.Guid item = Provider.provider.economyService.getInventoryItemGuid(details.m_iDefinition.m_SteamItemDef);
-					int skin = Provider.provider.economyService.getInventorySkinID(details.m_iDefinition.m_SteamItemDef);
-					if (item != default && skin != 0)
+					SkinAsset skinAsset = Provider.provider.economyService.GetInventorySkinAsset(details.m_iDefinition.m_SteamItemDef); ;
+					if (item != default && skinAsset != null)
 					{
 						ERagdollEffect effect;
 						Provider.provider.economyService.getInventoryRagdollEffect(details.m_itemId.m_SteamItemInstanceID, out effect);

@@ -41,7 +41,7 @@ namespace SDG.Unturned
 
 			if (!Dedicator.IsDedicatedServer)
 			{
-				player.playSound(((ItemToolAsset) player.equipment.itemAsset).use);
+				player.playSound(((ItemToolAsset) player.equipment.asset).use);
 			}
 
 			if (Provider.isServer)
@@ -112,7 +112,7 @@ namespace SDG.Unturned
 				}
 
 				isUnlocking = true;
-				if (player.equipment.itemAsset is ItemVehicleLockpickToolAsset asset && asset.CanFail)
+				if (player.equipment.asset is ItemVehicleLockpickToolAsset asset && asset.CanFail)
 				{
 					isUnlockingFailure = Random.value <= asset.FailureProbability;
 				}
@@ -170,7 +170,7 @@ namespace SDG.Unturned
 				{
 					if (isUnlockingFailure)
 					{
-						if (player.equipment.itemAsset is ItemVehicleLockpickToolAsset asset)
+						if (player.equipment.asset is ItemVehicleLockpickToolAsset asset)
 						{
 							EffectAsset effect = asset.FindFailureEffect();
 							if (effect != null)

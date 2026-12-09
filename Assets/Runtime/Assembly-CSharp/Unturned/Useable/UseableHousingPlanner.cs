@@ -148,7 +148,7 @@ namespace SDG.Unturned
 			if (channel.IsLocalPlayer && HasSelection && UpdatePendingPlacement())
 			{
 				int availableAmount;
-				itemAmounts.TryGetValue(selectedOption.asset.id, out availableAmount);
+				itemAmounts.TryGetValue(selectedOption.asset.GUID, out availableAmount);
 				System.Guid blueprintAssetGuid = default;
 				byte blueprintIndex = 0;
 				if (availableAmount < 1 && selectedOption.craftable.status?.blueprint != null)
@@ -219,7 +219,7 @@ namespace SDG.Unturned
 				roofs = new List<ItemOption>();
 				walls = new List<ItemOption>();
 				pillars = new List<ItemOption>();
-				itemAmounts = new Dictionary<ushort, int>();
+				itemAmounts = new Dictionary<System.Guid, int>();
 
 				selectedItemBox = Glazier.Get().CreateBox();
 				selectedItemBox.PositionOffset_Y = -50;
@@ -579,7 +579,7 @@ namespace SDG.Unturned
 				foreach (KeyValuePair<ItemStructureAsset, CraftableBlueprint> kvp in craftableBlueprints)
 				{
 					ItemStructureAsset asset = kvp.Key;
-					if (itemAmounts.ContainsKey(asset.id))
+					if (itemAmounts.ContainsKey(asset.GUID))
 					{
 						// Will already have been added by available items above.
 						continue;
@@ -671,7 +671,7 @@ namespace SDG.Unturned
 				selectedItemNameLabel.TextColor = ItemTool.getRarityColorUI(selectedOption.asset.rarity);
 
 				int availableAmount;
-				itemAmounts.TryGetValue(selectedOption.asset.id, out availableAmount);
+				itemAmounts.TryGetValue(selectedOption.asset.GUID, out availableAmount);
 				int craftableAmount = selectedOption.craftable.status?.EstimateOutputMaxAmount(selectedOption.craftable.structureOutputIndex) ?? 0;
 				selectedItemAvailableAmountLabel.Text = localization.format("AvailableAmount", availableAmount);
 				selectedItemCraftableAmountLabel.Text = localization.format("CraftableAmount", craftableAmount);
@@ -891,19 +891,19 @@ namespace SDG.Unturned
 				PlayerInventorySearchResultV2 item = itemSearchResults[index];
 
 				int amount;
-				if (itemAmounts.TryGetValue(item.Jar.item.id, out amount))
+				if (itemAmounts.TryGetValue(item.Jar.item.guid, out amount))
 				{
 					// Remove duplicate item types from the UI.
 					itemSearchResults.RemoveAtFast(index);
 				}
 
-				itemAmounts[item.Jar.item.id] = amount + item.Jar.item.amount;
+				itemAmounts[item.Jar.item.guid] = amount + item.Jar.item.amount;
 			}
 
 			if (HasSelection)
 			{
 				int availableAmount;
-				itemAmounts.TryGetValue(selectedOption.asset.id, out availableAmount);
+				itemAmounts.TryGetValue(selectedOption.asset.GUID, out availableAmount);
 
 				// Nelson 2025-07-01: we re-find an appropriate blueprint every time inventory changes. At first this
 				// was only done if the recipe became uncraftable, but the benefit of doing it all times is it will
@@ -1018,7 +1018,7 @@ namespace SDG.Unturned
 		private List<ItemOption> roofs;
 		private List<ItemOption> walls;
 		private List<ItemOption> pillars;
-		private Dictionary<ushort, int> itemAmounts;
+		private Dictionary<System.Guid, int> itemAmounts;
 		private int cachedSearchIndex = -1;
 		private int cachedAssetListChangeCounter = -1;
 
@@ -1112,7 +1112,7 @@ namespace SDG.Unturned
 				}
 
 				int availableAmount;
-				useable.itemAmounts.TryGetValue(asset.id, out availableAmount);
+				useable.itemAmounts.TryGetValue(asset.GUID, out availableAmount);
 				int craftableAmount = option.craftable.status?.EstimateOutputMaxAmount(option.craftable.structureOutputIndex) ?? 0;
 				amountLabel.Text = $"{availableAmount}+{craftableAmount}";
 				amountLabel.TextAlignment = TextAnchor.LowerLeft;

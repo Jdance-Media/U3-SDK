@@ -24,7 +24,9 @@ namespace SDG.Unturned
 		private const byte SAVEDATA_VERSION_BEFORE_NAMED_VERSIONS = 10;
 		private const byte SAVEDATA_VERSION_ADDED_MATERIAL_OVERRIDES = 11;
 		private const byte SAVEDATA_VERSION_ADDED_PER_OBJECT_CULLING_OVERRIDES = 12;
-		private const byte SAVEDATA_VERSION_NEWEST = SAVEDATA_VERSION_ADDED_PER_OBJECT_CULLING_OVERRIDES;
+
+		private const byte SAVEDATA_VERSION_ADDED_BUILDABLE_GUID = 13;
+		private const byte SAVEDATA_VERSION_NEWEST = SAVEDATA_VERSION_ADDED_BUILDABLE_GUID;
 		public static readonly byte SAVEDATA_VERSION = SAVEDATA_VERSION_NEWEST;
 
 #if BEAUTIFUL
@@ -374,13 +376,19 @@ namespace SDG.Unturned
 			return null;
 		}
 
+		[System.Obsolete("Replaced by overload which takes an asset.")]
 		public static Transform addBuildable(Vector3 position, Quaternion rotation, ushort id)
+		{
+			return addBuildable(position, rotation, Assets.find(EAssetType.ITEM, id) as ItemAsset);
+		}
+
+		public static Transform addBuildable(Vector3 position, Quaternion rotation, ItemAsset asset)
 		{
 			byte x;
 			byte y;
 			if (Regions.tryGetCoordinate(position, out x, out y))
 			{
-				LevelBuildableObject buildableObject = new LevelBuildableObject(position, rotation, id);
+				LevelBuildableObject buildableObject = new LevelBuildableObject(position, rotation, asset);
 				buildableObject.enable();
 
 				buildables[x, y].Add(buildableObject);
@@ -833,7 +841,7 @@ namespace SDG.Unturned
 				if (ReadWrite.fileExists(Level.info.path + "/Level/Buildables.dat", false, false))
 				{
 					River river = new River(Level.info.path + "/Level/Buildables.dat", false);
-					river.readByte(); // version
+					byte buildablesVersion = river.readByte(); // version
 
 					for (byte x = 0; x < Regions.WORLD_SIZE; x++)
 					{
@@ -844,19 +852,33 @@ namespace SDG.Unturned
 							{
 								Vector3 point = river.readSingleVector3();
 								Quaternion rotation = river.readSingleQuaternion();
-								ushort id = river.readUInt16();
 
-								if (id != 0)
+								ushort id = 0;
+								System.Guid guid = System.Guid.Empty;
+								ItemAsset asset;
+								if (buildablesVersion >= SAVEDATA_VERSION_ADDED_BUILDABLE_GUID)
 								{
-									LevelBuildableObject levelBuildableObject = new LevelBuildableObject(point, rotation, id);
+									guid = river.readGUID();
+									asset = Assets.find<ItemAsset>(guid);
+								}
+								else
+								{
+									id = river.readUInt16();
+									asset = Assets.find(EAssetType.ITEM, id) as ItemAsset;
+								}
 
-									if (levelBuildableObject.asset == null)
+								if (id != 0 || guid != System.Guid.Empty)
+								{
+									LevelBuildableObject levelBuildableObject = new LevelBuildableObject(point, rotation, asset);
+									string label = guid != System.Guid.Empty ? guid.ToString("N") : id.ToString();
+
+									if (asset == null)
 									{
-										UnturnedLog.warn($"Missing asset for default buildable object ID {id} in region ({x}, {y})");
+										UnturnedLog.warn($"Missing asset for default buildable object {label} in region ({x}, {y})");
 									}
-									else if (!(levelBuildableObject.asset is ItemBarricadeAsset || levelBuildableObject.asset is ItemStructureAsset))
+									else if (!(asset is ItemBarricadeAsset || asset is ItemStructureAsset))
 									{
-										UnturnedLog.warn($"Default buildable object ID {id} in region ({x}, {y}) loaded as {levelBuildableObject.asset.name} (this is probably an ID conflict)");
+										UnturnedLog.warn($"Default buildable object {label} in region ({x}, {y}) loaded as {asset.name}");
 									}
 
 									if (Level.isEditor)
@@ -981,19 +1003,19 @@ namespace SDG.Unturned
 						{
 							LevelBuildableObject spawn = spawns[index];
 
-							if (spawn != null && spawn.transform != null && spawn.id != 0)
+							if (spawn != null && spawn.transform != null && spawn.asset != null)
 							{
 								river.writeSingleVector3(spawn.transform.position);
 								river.writeSingleQuaternion(spawn.transform.rotation);
-								river.writeUInt16(spawn.id);
+								river.writeGUID(spawn.asset.GUID);
 							}
 							else
 							{
 								river.writeSingleVector3(Vector3.zero);
 								river.writeSingleQuaternion(Quaternion.identity);
-								river.writeUInt16(0);
+								river.writeGUID(System.Guid.Empty);
 
-								UnturnedLog.error("Found invalid object at " + x + ", " + y + " with model: " + spawn.transform + " and ID: " + spawn.id);
+								UnturnedLog.error("Found invalid buildable at " + x + ", " + y + " with model: " + spawn?.transform + " and asset: " + spawn?.asset?.name);
 							}
 						}
 					}

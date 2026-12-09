@@ -19,11 +19,11 @@ namespace SDG.Unturned
 		private static ISleekButton[] animalButtons;
 
 		private static SleekColorPicker tableColorPicker;
-		private static ISleekUInt16Field tableIDField;
+		private static ISleekField tableIDField;
 		private static ISleekField tierNameField;
 		private static SleekButtonIcon addTierButton;
 		private static SleekButtonIcon removeTierButton;
-		private static ISleekUInt16Field animalIDField;
+		private static ISleekField animalIDField;
 		private static SleekButtonIcon addAnimalButton;
 		private static SleekButtonIcon removeAnimalButton;
 
@@ -102,7 +102,7 @@ namespace SDG.Unturned
 
 				selectedBox.Text = table.name;
 				tableNameField.Text = table.name;
-				tableIDField.Value = table.tableID;
+				tableIDField.Text = EditorSpawns.FormatAssetRef(table.lootTableRef);
 				tableColorPicker.state = table.color;
 
 				if (tierButtons != null)
@@ -167,7 +167,7 @@ namespace SDG.Unturned
 						animalButton.SizeOffset_X = 200;
 						animalButton.SizeOffset_Y = 30;
 
-						AnimalAsset asset = Assets.find(EAssetType.ANIMAL, table.tiers[selectedTier].table[index].animal) as AnimalAsset;
+						AnimalAsset asset = table.tiers[selectedTier].table[index].animalRef.Get<AnimalAsset>();
 
 						string name = "?";
 						if (asset != null)
@@ -207,7 +207,7 @@ namespace SDG.Unturned
 			{
 				selectedBox.Text = "";
 				tableNameField.Text = "";
-				tableIDField.Value = 0;
+				tableIDField.Text = string.Empty;
 				tableColorPicker.state = Color.white;
 
 				if (tierButtons != null)
@@ -267,11 +267,12 @@ namespace SDG.Unturned
 			}
 		}
 
-		private static void onTableIDFieldTyped(ISleekUInt16Field field, ushort state)
+		private static void onTableIDFieldTyped(ISleekField field, string state)
 		{
 			if (EditorSpawns.selectedAnimal < LevelAnimals.tables.Count)
 			{
-				LevelAnimals.tables[EditorSpawns.selectedAnimal].tableID = state;
+				CachingBcAssetRef.TryParse(field.Text, EAssetType.SPAWN, out CachingBcAssetRef assetRef);
+				LevelAnimals.tables[EditorSpawns.selectedAnimal].lootTableRef = assetRef;
 			}
 		}
 
@@ -401,19 +402,19 @@ namespace SDG.Unturned
 
 		private static void onClickedAddAnimalButton(ISleekElement button)
 		{
-			if (EditorSpawns.selectedAnimal < LevelAnimals.tables.Count && selectedTier < LevelAnimals.tables[EditorSpawns.selectedAnimal].tiers.Count)
+			if (EditorSpawns.selectedAnimal < LevelAnimals.tables.Count && selectedTier < LevelAnimals.tables[EditorSpawns.selectedAnimal].tiers.Count && CachingBcAssetRef.TryParse(animalIDField.Text, EAssetType.ANIMAL, out CachingBcAssetRef assetRef))
 			{
-				AnimalAsset asset = Assets.find(EAssetType.ANIMAL, animalIDField.Value) as AnimalAsset;
+				AnimalAsset asset = assetRef.Get<AnimalAsset>();
 
 				if (asset != null)
 				{
-					LevelAnimals.tables[EditorSpawns.selectedAnimal].addAnimal(selectedTier, animalIDField.Value);
+					LevelAnimals.tables[EditorSpawns.selectedAnimal].AddAnimal(selectedTier, assetRef);
 					updateSelection();
 
 					spawnsScrollBox.ScrollToBottom();
 				}
 
-				animalIDField.Value = 0;
+				animalIDField.Text = string.Empty;
 			}
 		}
 
@@ -523,12 +524,13 @@ namespace SDG.Unturned
 			tableColorPicker.onColorPicked = onAnimalColorPicked;
 			spawnsScrollBox.AddChild(tableColorPicker);
 
-			tableIDField = Glazier.Get().CreateUInt16Field();
+			tableIDField = Glazier.Get().CreateStringField();
 			tableIDField.PositionOffset_X = 240;
 			tableIDField.PositionOffset_Y = 130;
 			tableIDField.SizeOffset_X = 200;
 			tableIDField.SizeOffset_Y = 30;
-			tableIDField.OnValueChanged += onTableIDFieldTyped;
+			tableIDField.OnTextChanged += onTableIDFieldTyped;
+			// TODO: Ensure localization mentions GUID.
 			tableIDField.AddLabel(localization.format("TableIDFieldLabelText"), ESleekSide.LEFT);
 			spawnsScrollBox.AddChild(tableIDField);
 
@@ -559,10 +561,11 @@ namespace SDG.Unturned
 			removeTierButton.onClickedButton += onClickedRemoveTierButton;
 			spawnsScrollBox.AddChild(removeTierButton);
 
-			animalIDField = Glazier.Get().CreateUInt16Field();
+			animalIDField = Glazier.Get().CreateStringField();
 			animalIDField.PositionOffset_X = 240;
 			animalIDField.SizeOffset_X = 200;
 			animalIDField.SizeOffset_Y = 30;
+			// TODO: Ensure localization mentions GUID.
 			animalIDField.AddLabel(localization.format("AnimalIDFieldLabelText"), ESleekSide.LEFT);
 			spawnsScrollBox.AddChild(animalIDField);
 

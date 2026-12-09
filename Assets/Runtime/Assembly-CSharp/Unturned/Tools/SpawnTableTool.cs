@@ -5,6 +5,7 @@
 using UnityEngine;
 using Unturned.SystemEx;
 using System.Collections.Generic;
+using System;
 
 namespace SDG.Unturned
 {
@@ -71,6 +72,7 @@ namespace SDG.Unturned
 				{
 					Asset targetAsset = Assets.find(randomEntry.targetGuid);
 					if (targetAsset == null)
+
 					{
 						// We don't check shouldLoadAnyAssets here because we wouldn't have reached this point otherwise.
 						UnturnedLog.warn($"Spawn table \"{spawnAsset.name}\" from {spawnAsset.GetOriginName()} resolved by {errorContextCallback?.Invoke() ?? "Unknown"} unable to find asset matching GUID {randomEntry.targetGuid}");
@@ -140,6 +142,7 @@ namespace SDG.Unturned
 			return Resolve(spawnAssetGuid, legacyTargetAssetType, errorContextCallback) as TAsset;
 		}
 
+		[Obsolete("Marked for removal.")]
 		public static Asset Resolve(ushort spawnAssetLegacyId, EAssetType legacyTargetAssetType, System.Func<string> errorContextCallback)
 		{
 			if (spawnAssetLegacyId == 0)
@@ -170,6 +173,7 @@ namespace SDG.Unturned
 		/// <summary>
 		/// For backwards compatibility with features that still need a legacy ID rather than asset.
 		/// </summary>
+		[Obsolete("Marked for removal.")]
 		public static ushort ResolveLegacyId(SpawnAsset spawnAsset, EAssetType legacyTargetAssetType, System.Func<string> errorContextCallback)
 		{
 			Asset resultAsset = Resolve(spawnAsset, legacyTargetAssetType, errorContextCallback);
@@ -179,6 +183,8 @@ namespace SDG.Unturned
 		/// <summary>
 		/// For backwards compatibility with features that still need a legacy ID rather than asset.
 		/// </summary>
+		///
+		[Obsolete("Marked for removal.")]
 		public static ushort ResolveLegacyId(System.Guid spawnAssetGuid, EAssetType legacyTargetAssetType, System.Func<string> errorContextCallback)
 		{
 			Asset resultAsset = Resolve(spawnAssetGuid, legacyTargetAssetType, errorContextCallback);
@@ -188,13 +194,14 @@ namespace SDG.Unturned
 		/// <summary>
 		/// For backwards compatibility with features that still need a legacy ID rather than asset.
 		/// </summary>
+		[Obsolete("Marked for removal.")]
 		public static ushort ResolveLegacyId(ushort spawnAssetLegacyId, EAssetType legacyTargetAssetType, System.Func<string> errorContextCallback)
 		{
 			Asset resultAsset = Resolve(spawnAssetLegacyId, legacyTargetAssetType, errorContextCallback);
 			return resultAsset?.id ?? 0;
 		}
 
-		[System.Obsolete("Please update to the newer Resolve methods with legacyTargetAssetType parameter which support GUIDs")]
+		[System.Obsolete("Marked for removal. Please update to the newer Resolve methods with legacyTargetAssetType parameter which support GUIDs")]
 		public static ushort resolve(ushort id)
 		{
 			SpawnAsset spawnAsset = Assets.find(EAssetType.SPAWN, id) as SpawnAsset;
@@ -227,7 +234,7 @@ namespace SDG.Unturned
 				return false;
 			}
 
-			ItemAsset asset = Assets.find(EAssetType.ITEM, tier.table[0].item) as ItemAsset;
+			ItemAsset asset = tier.table[0].GetAsset();
 
 			if (asset == null)
 			{
@@ -250,7 +257,7 @@ namespace SDG.Unturned
 
 			for (int index = 1; index < tier.table.Count; index++)
 			{
-				ItemAsset other = Assets.find(EAssetType.ITEM, tier.table[index].item) as ItemAsset;
+				ItemAsset other = tier.table[index].GetAsset();
 
 				if (!other.itemName.Contains(name))
 				{
@@ -269,7 +276,7 @@ namespace SDG.Unturned
 				return false;
 			}
 
-			VehicleAsset asset = Assets.find(EAssetType.VEHICLE, tier.table[0].vehicle) as VehicleAsset;
+			VehicleAsset asset = tier.table[0].vehicleRef.Get<VehicleAsset>();
 
 			if (asset == null)
 			{
@@ -292,7 +299,7 @@ namespace SDG.Unturned
 
 			for (int index = 1; index < tier.table.Count; index++)
 			{
-				VehicleAsset other = Assets.find(EAssetType.VEHICLE, tier.table[index].vehicle) as VehicleAsset;
+				VehicleAsset other = tier.table[index].vehicleRef.Get<VehicleAsset>();
 
 				if (!other.vehicleName.Contains(name))
 				{
@@ -304,18 +311,30 @@ namespace SDG.Unturned
 			return true;
 		}
 
+		private static void WriteExportedSpawnEntry(Data data, int spawnIndex, CachingBcAssetRef assetRef)
+		{
+			if (assetRef.LegacyId != 0)
+			{
+				data.writeUInt16("Table_" + spawnIndex + "_Asset_ID", assetRef.LegacyId);
+			}
+			else
+			{
+				data.writeGUID("Table_" + spawnIndex + "_GUID", assetRef.Guid);
+			}
+		}
+
 		private static void exportItems(string path, Data spawnsData, ref ushort id, bool isLegacy)
 		{
 			for (int tableIndex = 0; tableIndex < LevelItems.tables.Count; tableIndex++)
 			{
 				ItemTable table = LevelItems.tables[tableIndex];
 
-				if (table.tableID != 0)
+				if (table.tableRef.IsAssigned)
 				{
 					continue;
 				}
 
-				table.tableID = id;
+				table.tableRef = new CachingBcAssetRef(EAssetType.SPAWN, id);
 				spawnsData.writeString(id.ToString(), Level.info.name + "_" + table.name);
 				Data proxyData = new Data();
 				proxyData.writeString("Type", "Spawn");
@@ -401,7 +420,7 @@ namespace SDG.Unturned
 									{
 										ItemSpawn spawn = tier.table[spawnIndex];
 
-										tierData.writeUInt16("Table_" + spawnIndex + "_Asset_ID", spawn.item);
+										WriteExportedSpawnEntry(tierData, spawnIndex, spawn.itemRef);
 										tierData.writeInt32("Table_" + spawnIndex + "_Weight", 10);
 									}
 
@@ -425,7 +444,7 @@ namespace SDG.Unturned
 							{
 								ItemSpawn spawn = tier.table[spawnIndex];
 
-								tableData.writeUInt16("Table_" + spawnIndex + "_Asset_ID", spawn.item);
+								WriteExportedSpawnEntry(tableData, spawnIndex, spawn.itemRef);
 								tableData.writeInt32("Table_" + spawnIndex + "_Weight", 10);
 							}
 						}
@@ -444,12 +463,12 @@ namespace SDG.Unturned
 			{
 				VehicleTable table = LevelVehicles.tables[tableIndex];
 
-				if (table.tableID != 0)
+				if (table.tableRef.IsAssigned)
 				{
 					continue;
 				}
 
-				table.tableID = id;
+				table.tableRef = new CachingBcAssetRef(EAssetType.SPAWN, id);
 				spawnsData.writeString(id.ToString(), Level.info.name + "_" + table.name);
 				Data proxyData = new Data();
 				proxyData.writeString("Type", "Spawn");
@@ -535,7 +554,7 @@ namespace SDG.Unturned
 									{
 										VehicleSpawn spawn = tier.table[spawnIndex];
 
-										tierData.writeUInt16("Table_" + spawnIndex + "_Asset_ID", spawn.vehicle);
+										WriteExportedSpawnEntry(tierData, spawnIndex, spawn.vehicleRef);
 										tierData.writeInt32("Table_" + spawnIndex + "_Weight", 10);
 									}
 
@@ -559,7 +578,7 @@ namespace SDG.Unturned
 							{
 								VehicleSpawn spawn = tier.table[spawnIndex];
 
-								tableData.writeUInt16("Table_" + spawnIndex + "_Asset_ID", spawn.vehicle);
+								WriteExportedSpawnEntry(tableData, spawnIndex, spawn.vehicleRef);
 								tableData.writeInt32("Table_" + spawnIndex + "_Weight", 10);
 							}
 						}
@@ -578,9 +597,9 @@ namespace SDG.Unturned
 			{
 				ZombieTable table = LevelZombies.tables[tableIndex];
 
-				if (table.lootID == 0 && table.lootIndex < LevelItems.tables.Count)
+				if (table.lootTableRef.IsEmpty && table.lootIndex < LevelItems.tables.Count)
 				{
-					table.lootID = LevelItems.tables[table.lootIndex].tableID;
+					table.lootTableRef = LevelItems.tables[table.lootIndex].tableRef;
 				}
 			}
 		}
@@ -591,12 +610,12 @@ namespace SDG.Unturned
 			{
 				AnimalTable table = LevelAnimals.tables[tableIndex];
 
-				if (table.tableID != 0)
+				if (table.lootTableRef.IsAssigned)
 				{
 					continue;
 				}
 
-				table.tableID = id;
+				table.lootTableRef = new CachingBcAssetRef(EAssetType.SPAWN, id);
 				spawnsData.writeString(id.ToString(), Level.info.name + "_" + table.name);
 				Data proxyData = new Data();
 				proxyData.writeString("Type", "Spawn");
@@ -657,7 +676,7 @@ namespace SDG.Unturned
 								{
 									AnimalSpawn spawn = tier.table[spawnIndex];
 
-									tierData.writeUInt16("Table_" + spawnIndex + "_Asset_ID", spawn.animal);
+									WriteExportedSpawnEntry(tierData, spawnIndex, spawn.animalRef);
 									tierData.writeInt32("Table_" + spawnIndex + "_Weight", 10);
 								}
 
@@ -673,7 +692,7 @@ namespace SDG.Unturned
 							{
 								AnimalSpawn spawn = tier.table[spawnIndex];
 
-								tableData.writeUInt16("Table_" + spawnIndex + "_Asset_ID", spawn.animal);
+								WriteExportedSpawnEntry(tableData, spawnIndex, spawn.animalRef);
 								tableData.writeInt32("Table_" + spawnIndex + "_Weight", 10);
 							}
 						}

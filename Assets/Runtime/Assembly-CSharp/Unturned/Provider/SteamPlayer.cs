@@ -12,6 +12,7 @@ using Steamworks;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Unturned.SystemEx;
 
 namespace SDG.Unturned
 {
@@ -146,8 +147,10 @@ namespace SDG.Unturned
 		/// Indices correspond to those in skinItems array.
 		/// </summary>
 		public string[] skinDynamicProps;
-
+		[System.Obsolete("Marked for removal.")]
 		public Dictionary<ushort, int> itemSkins;
+
+		private Dictionary<System.Guid, int> itemGuidToSkinItemDefId;
 		[System.Obsolete("This will be removed in a future version!")]
 		public Dictionary<ushort, int> vehicleSkins;
 		private Dictionary<System.Guid, int> vehicleGuidToSkinItemDefId;
@@ -227,6 +230,7 @@ namespace SDG.Unturned
 
 		internal EClientPlatform clientPlatform;
 
+		[Obsolete("Marked for removal. Use GetItemSkinItemDefID(Guid, int).")]
 		public bool getItemSkinItemDefID(ushort itemID, out int itemdefid)
 		{
 			itemdefid = 0;
@@ -237,6 +241,29 @@ namespace SDG.Unturned
 			}
 
 			return itemSkins.TryGetValue(itemID, out itemdefid);
+		}
+
+		public bool GetItemSkinItemDefID(Asset asset, out int itemdefid)
+		{
+			if (asset == null)
+			{
+				itemdefid = 0;
+				return false;
+			}
+
+			return GetItemSkinItemDefID(asset.GUID, out itemdefid);
+		}
+
+		public bool GetItemSkinItemDefID(System.Guid guid, out int itemdefid)
+		{
+			itemdefid = 0;
+
+			if (guid.IsEmpty() || itemGuidToSkinItemDefId == null)
+			{
+				return false;
+			}
+
+			return itemGuidToSkinItemDefId.TryGetValue(guid, out itemdefid);
 		}
 
 		[System.Obsolete("This will be removed in a future version!")]
@@ -317,6 +344,19 @@ namespace SDG.Unturned
 			return getDynamicEconDetailsForItemDef(itemdefid, out details);
 		}
 
+		public bool GetDynamicEconDetails(Asset asset, out DynamicEconDetails details)
+		{
+			int itemdefid;
+			// TODO: Switch to new table.
+			if (!getItemSkinItemDefID(asset.id, out itemdefid))
+			{
+				details = default;
+				return false;
+			}
+
+			return getDynamicEconDetailsForItemDef(itemdefid, out details);
+		}
+
 		public bool getDynamicEconDetailsForItemDef(int itemdefid, out DynamicEconDetails details)
 		{
 			string tags;
@@ -344,6 +384,21 @@ namespace SDG.Unturned
 			return details.getStatTrackerValue(out type, out kills);
 		}
 
+		public bool GetStatTrackerValue(Asset asset, out EStatTrackerType type, out int kills)
+		{
+			DynamicEconDetails details;
+			if (!getDynamicEconDetails(asset.id, out details))
+			{
+				type = EStatTrackerType.NONE;
+				kills = -1;
+				return false;
+			}
+
+			return details.getStatTrackerValue(out type, out kills);
+		}
+
+
+
 		public bool getStatTrackerValueForItemDef(int itemDefId, out EStatTrackerType type, out int kills)
 		{
 			DynamicEconDetails details;
@@ -361,6 +416,18 @@ namespace SDG.Unturned
 		{
 			DynamicEconDetails details;
 			if (!getDynamicEconDetails(itemID, out details))
+			{
+				effect = ERagdollEffect.None;
+				return false;
+			}
+
+			return details.getRagdollEffect(out effect);
+		}
+
+		public bool GetRagdollEffect(Asset asset, out ERagdollEffect effect)
+		{
+			DynamicEconDetails details;
+			if (!GetDynamicEconDetails(asset, out details))
 			{
 				effect = ERagdollEffect.None;
 				return false;
@@ -425,6 +492,21 @@ namespace SDG.Unturned
 		{
 			int itemdefid;
 			if (!getItemSkinItemDefID(itemID, out itemdefid))
+			{
+#if LOG_KILL_COUNTERS
+				UnturnedLog.info($"Not incrementing item {itemID} kills because no skin is equipped");
+#endif
+				return;
+			}
+
+			IncrementStatTrackerValue(itemdefid, stat);
+		}
+
+		public void IncrementStatTrackerValue(ItemAsset itemAsset, EPlayerStat stat)
+		{
+			int itemdefid;
+			// TODO: Switch to different table.
+			if (!getItemSkinItemDefID(itemAsset.id, out itemdefid))
 			{
 #if LOG_KILL_COUNTERS
 				UnturnedLog.info($"Not incrementing item {itemID} kills because no skin is equipped");
@@ -856,6 +938,7 @@ namespace SDG.Unturned
 #pragma warning disable
 			vehicleSkins = new Dictionary<ushort, int>();
 #pragma warning restore
+			itemGuidToSkinItemDefId = new Dictionary<System.Guid, int>();
 			vehicleGuidToSkinItemDefId = new Dictionary<System.Guid, int>();
 			modifiedItems = new HashSet<int>();
 
@@ -880,6 +963,7 @@ namespace SDG.Unturned
 					{
 						itemSkins.Add(itemAsset.id, item);
 					}
+					itemGuidToSkinItemDefId[itemAsset.GUID] = item;
 				}
 				else if (vehicleAsset != null)
 				{

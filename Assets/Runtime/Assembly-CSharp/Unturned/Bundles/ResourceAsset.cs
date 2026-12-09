@@ -125,17 +125,21 @@ namespace SDG.Unturned
 #pragma warning restore
 		}
 
-		[Obsolete("Mark for removal. Do not use legacy IDs for resolving assets.")]
+		/// <summary>
+		/// Use <see cref="logItemRef"/>
+		/// </summary>
+		[Obsolete("Marked for removal. Do not use legacy IDs for resolving assets. Setting will not change log item!")]
 		public ushort log;
 
-		private Guid _logGuid;
-		public Guid logGuid => _logGuid;
+		public CachingBcAssetRef logItemRef { get; protected set; }
 
-		[Obsolete("Mark for removal. Do not use legacy IDs for resolving assets.")]
+		/// <summary>
+		/// Use <see cref="stickItemRef"/>
+		/// </summary>
+		[Obsolete("Marked for removal. Do not use legacy IDs for resolving assets. Setting will not change stick item!")]
 		public ushort stick;
 
-		private Guid _stickGuid;
-		public Guid stickGuid => _stickGuid;
+		public CachingBcAssetRef stickItemRef { get; protected set; }
 
 
 		public byte rewardMin;
@@ -144,7 +148,13 @@ namespace SDG.Unturned
 		public byte rewardMax;
 
 
+		/// <summary>
+		/// Use <see cref="rewardSpawnRef"/>
+		/// </summary>
+		[Obsolete("Marked for removal. Do not use legacy IDs for resolving assets. Setting will not change spawn table!")]
 		public ushort rewardID;
+
+		public CachingBcAssetRef rewardSpawnRef { get; protected set; }
 
 
 		public bool isForage;
@@ -456,10 +466,13 @@ namespace SDG.Unturned
 			DebrisVerticalOffset = p.data.ParseFloat("Debris_Vertical_Offset", 1.0f);
 
 			explosion = p.data.ParseGuidOrLegacyId("Explosion", out _explosionGuid);
-			log = p.data.ParseGuidOrLegacyId("Log", out _logGuid);
-			stick = p.data.ParseGuidOrLegacyId("Stick", out _stickGuid);
+			logItemRef = p.data.ParseGuidOrLegacyIdV2("Log", EAssetType.ITEM);
+			log = logItemRef.LegacyId;
+			stickItemRef = p.data.ParseGuidOrLegacyIdV2("Stick", EAssetType.ITEM);
+			stick = stickItemRef.LegacyId;
 
-			rewardID = p.data.ParseUInt16("Reward_ID");
+			rewardSpawnRef = p.data.ParseGuidOrLegacyIdV2("Reward_ID", EAssetType.SPAWN);
+			rewardID = rewardSpawnRef.LegacyId;
 			rewardXP = p.data.ParseUInt32("Reward_XP");
 
 			if (p.data.ContainsKey("Reward_Min"))

@@ -10,6 +10,8 @@ namespace SDG.Unturned
 {
 	public class ZombieSoulTeleporter : MonoBehaviour
 	{
+		internal static readonly AssetReference<QuestAsset> BossPirateQuestRef = new AssetReference<QuestAsset>("6400e6b9b1e64ac8ad3cfd600003492c");
+
 		private static List<Player> nearbyPlayers = new List<Player>();
 
 		public Transform target;
@@ -50,7 +52,7 @@ namespace SDG.Unturned
 					if (player.quests.getFlag(211, out placed_treasure) && placed_treasure == 1 && player.quests.getFlag(212, out placed_skeleton) && placed_skeleton == 1 && player.quests.getQuestStatus(213) != ENPCQuestStatus.COMPLETED)
 					{
 						player.quests.sendSetFlag(214, 0);
-						player.quests.sendAddQuest(213);
+						player.quests.ServerAddQuest(BossPirateQuestRef.Find());
 #pragma warning restore
 
 						player.teleportToLocationUnsafe(targetBoss.position, targetBoss.rotation.eulerAngles.y);

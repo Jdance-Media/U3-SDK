@@ -49,7 +49,7 @@ namespace SDG.Unturned
 				{
 					SizeOffset_X = displayAsset.size_x * 25;
 					SizeOffset_Y = displayAsset.size_y * 25;
-					icon.Refresh(jar.item.id, jar.item.quality, jar.item.state, displayAsset);
+					icon.Refresh(displayAsset, jar.item.quality, jar.item.state);
 				}
 			}
 

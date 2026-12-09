@@ -156,25 +156,29 @@ namespace SDG.Unturned
 			return asset as VehicleAsset;
 		}
 
+		[Obsolete("Marked for removal. Use version that takes assets.")]
 		public static Transform getVehicle(ushort id, ushort skin, ushort mythic, VehicleAsset vehicleAsset, SkinAsset skinAsset)
+		{
+			return GetVehicle(vehicleAsset, skinAsset, Assets.find(EAssetType.MYTHIC, mythic) as MythicAsset);
+		}
+
+		public static Transform GetVehicle(VehicleAsset vehicleAsset, SkinAsset skinAsset, MythicAsset mythicAsset)
 		{
 			GameObject modelPrefab = vehicleAsset?.GetOrLoadModel();
 			if (modelPrefab != null)
 			{
-				if (id != vehicleAsset.id)
-				{
-					UnturnedLog.error("ID and asset ID are not in sync!");
-				}
 
 				Transform vehicle = Instantiate(modelPrefab).transform;
-				vehicle.name = id.ToString();
+				vehicle.name = vehicleAsset.id.ToString();
 
 				if (skinAsset != null)
 				{
 					InteractableVehicle character = vehicle.gameObject.AddComponent<InteractableVehicle>();
-					character.id = id;
-					character.skinID = skin;
-					character.mythicID = mythic;
+					character.id = vehicleAsset.id;
+					character.skinID = skinAsset?.id ?? 0;
+					character.skinRef = new CachingBcAssetRef(skinAsset);
+					character.mythicID = mythicAsset?.id ?? 0;
+					character.mythicRef = new CachingBcAssetRef(mythicAsset);
 					character.fuel = 10000;
 					character.isExploded = false;
 					character.health = 10000;
@@ -189,7 +193,7 @@ namespace SDG.Unturned
 			else
 			{
 				Transform vehicle = new GameObject().transform;
-				vehicle.name = id.ToString();
+				vehicle.name = vehicleAsset?.id.ToString() ?? "0";
 				vehicle.tag = "Vehicle";
 				vehicle.gameObject.layer = LayerMasks.VEHICLE;
 

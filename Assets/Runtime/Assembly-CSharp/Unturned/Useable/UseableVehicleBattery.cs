@@ -30,7 +30,7 @@ namespace SDG.Unturned
 
 			if (!Dedicator.IsDedicatedServer)
 			{
-				player.playSound(((ItemToolAsset) player.equipment.itemAsset).use);
+				player.playSound(((ItemToolAsset) player.equipment.asset).use);
 			}
 
 			if (Provider.isServer)
@@ -150,7 +150,7 @@ namespace SDG.Unturned
 
 				if (vehicle != null && vehicle.isBatteryReplaceable)
 				{
-					vehicle.replaceBattery(player, player.equipment.quality, player.equipment.itemAsset.GUID);
+					vehicle.replaceBattery(player, player.equipment.quality, player.equipment.asset.GUID);
 					wasSuccessfullyUsed = true;
 					vehicle = null;
 				}

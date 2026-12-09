@@ -2,6 +2,7 @@
 // This file is part of the U3 SDK: https://github.com/smartlydressedgames/u3-sdk/    //
 // Please refer to the included LICENSE.txt for copyright notice and license details. //
 ////////////////////////////////////////////////////////////////////////////////////////
+using System;
 using UnityEngine;
 
 namespace SDG.Unturned
@@ -11,13 +12,20 @@ namespace SDG.Unturned
 	{
 		//private static BarricadeTool tool;
 
+		[Obsolete("Marked for removal. Use version that takes ItemAsset.")]
 		public static Transform getBarricade(Transform parent, byte hp, Vector3 pos, Quaternion rot, ushort id, byte[] state)
 		{
 			ItemBarricadeAsset asset = Assets.find(EAssetType.ITEM, id) as ItemBarricadeAsset;
 
-			return getBarricade(parent, hp, 0, 0, pos, rot, id, state, asset);
+			return GetBarricade(parent, hp, 0, 0, pos, rot, state, asset);
 		}
 
+		public static Transform GetBarricade(Transform parent, byte hp, Vector3 pos, Quaternion rot, ItemBarricadeAsset asset, byte[] state)
+		{ 
+			return GetBarricade(parent, hp, 0, 0, pos, rot, state, asset);
+		}
+
+		[Obsolete("Marked for removal. Use version that takes ItemAsset.")]
 		private static Transform getEmptyBarricade(ushort id)
 		{
 			Transform barricade = new GameObject().transform;
@@ -28,7 +36,23 @@ namespace SDG.Unturned
 			return barricade;
 		}
 
+		private static Transform GetEmptyBarricade(ItemBarricadeAsset asset)
+		{
+			Transform barricade = new GameObject().transform;
+			barricade.name = asset?.id.ToString() ?? "0";
+			barricade.tag = "Barricade";
+			barricade.gameObject.layer = LayerMasks.BARRICADE;
+
+			return barricade;
+		}
+
+		[Obsolete("Marked for removal. Use version without legacy ushort ID.")]
 		public static Transform getBarricade(Transform parent, byte hp, ulong owner, ulong group, Vector3 pos, Quaternion rot, ushort id, byte[] state, ItemBarricadeAsset asset)
+		{
+			return GetBarricade(parent, hp, owner, group, pos, rot, state, asset);
+		}
+
+		public static Transform GetBarricade(Transform parent, byte hp, ulong owner, ulong group, Vector3 pos, Quaternion rot, byte[] state, ItemBarricadeAsset asset)
 		{
 			if (asset != null)
 			{
@@ -51,7 +75,7 @@ namespace SDG.Unturned
 				if (barricade == null)
 				{
 					// Assets log errors for missing game objects, so we return an empty one
-					barricade = getEmptyBarricade(id);
+					barricade = GetEmptyBarricade(asset);
 					barricade.parent = parent;
 					barricade.localPosition = pos;
 					barricade.localRotation = rot;
@@ -62,7 +86,7 @@ namespace SDG.Unturned
 					barricade.gameObject.AddComponent<WaterHeightTransparentSort>();
 				}
 
-				barricade.name = id.ToString();
+				barricade.name = asset?.id.ToString() ?? "0";
 
 				if (Provider.isServer && asset.nav != null)
 				{
@@ -287,7 +311,7 @@ namespace SDG.Unturned
 			}
 			else
 			{
-				return getEmptyBarricade(id);
+				return GetEmptyBarricade(asset);
 			}
 		}
 
