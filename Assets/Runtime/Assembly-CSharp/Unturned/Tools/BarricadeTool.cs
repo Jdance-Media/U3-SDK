@@ -16,11 +16,14 @@ namespace SDG.Unturned
 		public static Transform getBarricade(Transform parent, byte hp, Vector3 pos, Quaternion rot, ushort id, byte[] state)
 		{
 			ItemBarricadeAsset asset = Assets.find(EAssetType.ITEM, id) as ItemBarricadeAsset;
+			IItemState itemState = asset?.GetState();
+			if (state != null)
+				itemState?.FromLegacyState(state);
 
-			return GetBarricade(parent, hp, 0, 0, pos, rot, state, asset);
+			return GetBarricade(parent, hp, 0, 0, pos, rot, itemState, asset);
 		}
 
-		public static Transform GetBarricade(Transform parent, byte hp, Vector3 pos, Quaternion rot, ItemBarricadeAsset asset, byte[] state)
+		public static Transform GetBarricade(Transform parent, byte hp, Vector3 pos, Quaternion rot, ItemBarricadeAsset asset, IItemState state)
 		{ 
 			return GetBarricade(parent, hp, 0, 0, pos, rot, state, asset);
 		}
@@ -49,10 +52,13 @@ namespace SDG.Unturned
 		[Obsolete("Marked for removal. Use version without legacy ushort ID.")]
 		public static Transform getBarricade(Transform parent, byte hp, ulong owner, ulong group, Vector3 pos, Quaternion rot, ushort id, byte[] state, ItemBarricadeAsset asset)
 		{
-			return GetBarricade(parent, hp, owner, group, pos, rot, state, asset);
+			IItemState itemState = asset?.GetState();
+			if (state != null)
+				itemState?.FromLegacyState(state);
+			return GetBarricade(parent, hp, owner, group, pos, rot, itemState, asset);
 		}
 
-		public static Transform GetBarricade(Transform parent, byte hp, ulong owner, ulong group, Vector3 pos, Quaternion rot, byte[] state, ItemBarricadeAsset asset)
+		public static Transform GetBarricade(Transform parent, byte hp, ulong owner, ulong group, Vector3 pos, Quaternion rot, IItemState state, ItemBarricadeAsset asset)
 		{
 			if (asset != null)
 			{
@@ -139,27 +145,27 @@ namespace SDG.Unturned
 				if (asset.build == EBuild.DOOR || asset.build == EBuild.GATE || asset.build == EBuild.SHUTTER || asset.build == EBuild.HATCH)
 				{
 					InteractableDoor door = barricade.gameObject.AddComponent<InteractableDoor>();
-					door.updateState(asset, state);
+					door.UpdateState(asset, state);
 				}
 				else if (asset.build == EBuild.BED)
 				{
-					barricade.gameObject.AddComponent<InteractableBed>().updateState(asset, state);
+					barricade.gameObject.AddComponent<InteractableBed>().UpdateState(asset, state);
 				}
 				else if (asset.build == EBuild.STORAGE || asset.build == EBuild.STORAGE_WALL)
 				{
-					barricade.gameObject.AddComponent<InteractableStorage>().updateState(asset, state);
+					barricade.gameObject.AddComponent<InteractableStorage>().UpdateState(asset, state);
 				}
 				else if (asset.build == EBuild.FARM)
 				{
-					barricade.gameObject.AddComponent<InteractableFarm>().updateState(asset, state);
+					barricade.gameObject.AddComponent<InteractableFarm>().UpdateState(asset, state);
 				}
 				else if (asset.build == EBuild.TORCH || asset.build == EBuild.CAMPFIRE)
 				{
-					barricade.gameObject.AddComponent<InteractableFire>().updateState(asset, state);
+					barricade.gameObject.AddComponent<InteractableFire>().UpdateState(asset, state);
 				}
 				else if (asset.build == EBuild.OVEN)
 				{
-					barricade.gameObject.AddComponent<InteractableOven>().updateState(asset, state);
+					barricade.gameObject.AddComponent<InteractableOven>().UpdateState(asset, state);
 				}
 				else if (asset.build == EBuild.SPIKE || asset.build == EBuild.WIRE)
 				{
@@ -169,36 +175,36 @@ namespace SDG.Unturned
 						InteractableTrapTrigger triggerComponent = trapTrigger.gameObject.AddComponent<InteractableTrapTrigger>();
 						InteractableTrap trap = barricade.gameObject.AddComponent<InteractableTrap>();
 						triggerComponent.parentTrap = trap;
-						trap.updateState(asset, state);
+						trap.UpdateState(asset, state);
 					}
 				}
 				else if (asset.build == EBuild.CHARGE)
 				{
 					InteractableCharge charge = barricade.gameObject.AddComponent<InteractableCharge>();
-					charge.updateState(asset, state);
+					charge.UpdateState(asset, state);
 
 					charge.owner = owner;
 					charge.group = group;
 				}
 				else if (asset.build == EBuild.GENERATOR)
 				{
-					barricade.gameObject.AddComponent<InteractableGenerator>().updateState(asset, state);
+					barricade.gameObject.AddComponent<InteractableGenerator>().UpdateState(asset, state);
 				}
 				else if (asset.build == EBuild.SPOT || asset.build == EBuild.CAGE)
 				{
-					barricade.gameObject.AddComponent<InteractableSpot>().updateState(asset, state);
+					barricade.gameObject.AddComponent<InteractableSpot>().UpdateState(asset, state);
 				}
 				else if (asset.build == EBuild.SAFEZONE)
 				{
-					barricade.gameObject.AddComponent<InteractableSafezone>().updateState(asset, state);
+					barricade.gameObject.AddComponent<InteractableSafezone>().UpdateState(asset, state);
 				}
 				else if (asset.build == EBuild.OXYGENATOR)
 				{
-					barricade.gameObject.AddComponent<InteractableOxygenator>().updateState(asset, state);
+					barricade.gameObject.AddComponent<InteractableOxygenator>().UpdateState(asset, state);
 				}
 				else if (asset.build == EBuild.SIGN || asset.build == EBuild.SIGN_WALL || asset.build == EBuild.NOTE)
 				{
-					barricade.gameObject.AddComponent<InteractableSign>().updateState(asset, state);
+					barricade.gameObject.AddComponent<InteractableSign>().UpdateState(asset, state);
 				}
 				else if (asset.build == EBuild.CLAIM)
 				{
@@ -213,15 +219,15 @@ namespace SDG.Unturned
 				}
 				else if (asset.build == EBuild.BARREL_RAIN)
 				{
-					barricade.gameObject.AddComponent<InteractableRainBarrel>().updateState(asset, state);
+					barricade.gameObject.AddComponent<InteractableRainBarrel>().UpdateState(asset, state);
 				}
 				else if (asset.build == EBuild.OIL)
 				{
-					barricade.gameObject.AddComponent<InteractableOil>().updateState(asset, state);
+					barricade.gameObject.AddComponent<InteractableOil>().UpdateState(asset, state);
 				}
 				else if (asset.build == EBuild.TANK)
 				{
-					barricade.gameObject.AddComponent<InteractableTank>().updateState(asset, state);
+					barricade.gameObject.AddComponent<InteractableTank>().UpdateState(asset, state);
 				}
 				else if (asset.build == EBuild.SENTRY || asset.build == EBuild.SENTRY_FREEFORM)
 				{
@@ -229,26 +235,26 @@ namespace SDG.Unturned
 					InteractablePower power = barricade.gameObject.AddComponent<InteractablePower>();
 
 					sentry.power = power;
-					sentry.updateState(asset, state);
+					sentry.UpdateState(asset, state);
 				}
 				else if (asset.build == EBuild.LIBRARY)
 				{
-					barricade.gameObject.AddComponent<InteractableLibrary>().updateState(asset, state);
+					barricade.gameObject.AddComponent<InteractableLibrary>().UpdateState(asset, state);
 				}
 				else if (asset.build == EBuild.MANNEQUIN)
 				{
-					barricade.gameObject.AddComponent<InteractableMannequin>().updateState(asset, state);
+					barricade.gameObject.AddComponent<InteractableMannequin>().UpdateState(asset, state);
 				}
 				else if (asset.build == EBuild.STEREO)
 				{
-					barricade.gameObject.AddComponent<InteractableStereo>().updateState(asset, state);
+					barricade.gameObject.AddComponent<InteractableStereo>().UpdateState(asset, state);
 				}
 				else if (asset.build == EBuild.CLOCK)
 				{
 					if (!Dedicator.IsDedicatedServer)
 					{
 						InteractableClock clock = barricade.gameObject.AddComponent<InteractableClock>();
-						clock.updateState(asset, state);
+						clock.UpdateState(asset, state);
 					}
 				}
 

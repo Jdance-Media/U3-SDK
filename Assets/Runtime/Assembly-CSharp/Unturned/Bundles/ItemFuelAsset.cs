@@ -22,19 +22,20 @@ namespace SDG.Unturned
 
 		private bool shouldAlwaysSpawnFull;
 
-		private byte[] fuelState;
-
 		public override byte[] getState(EItemOrigin origin)
 		{
-			byte[] state = new byte[2];
+			return GetState(origin).ToLegacyState();
+		}
+
+		public override IItemState GetState(EItemOrigin origin)
+		{
+			FuelState fuelState = new FuelState();
 
 			if (origin == EItemOrigin.ADMIN || shouldAlwaysSpawnFull)
 			{
-				state[0] = fuelState[0];
-				state[1] = fuelState[1];
-			};
-
-			return state;
+				fuelState.amount = _fuel;
+			}
+			return fuelState;
 		}
 
 		public override void BuildDescription(ItemDescriptionBuilder builder, Item itemInstance)
@@ -43,7 +44,7 @@ namespace SDG.Unturned
 
 			if (itemInstance != null)
 			{
-				ushort stateFuel = System.BitConverter.ToUInt16(itemInstance.state, 0);
+				ushort stateFuel = itemInstance.itemState is FuelState fuelState ? fuelState.amount : (ushort) 0;
 				float percentage = (float) stateFuel / (float) fuel;
 				builder.Append(PlayerDashboardInventoryUI.localization.format("ItemDescription_FuelAmountWithCapacity", stateFuel, fuel, percentage.ToString("P")), DescSort_Important);
 			}
@@ -56,7 +57,6 @@ namespace SDG.Unturned
 			_use = p.bundle.load<AudioClip>("Use");
 
 			_fuel = p.data.ParseUInt16("Fuel");
-			fuelState = System.BitConverter.GetBytes(fuel);
 			shouldDeleteAfterFillingTarget = p.data.ParseBool("Delete_After_Filling_Target");
 			shouldAlwaysSpawnFull = p.data.ParseBool("Always_Spawn_Full");
 		}

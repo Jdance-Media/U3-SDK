@@ -150,7 +150,7 @@ namespace SDG.Unturned
 		[System.Obsolete("Marked for removal.")]
 		public Dictionary<ushort, int> itemSkins;
 
-		private Dictionary<System.Guid, int> itemGuidToSkinItemDefId;
+		internal Dictionary<System.Guid, int> itemGuidToSkinItemDefId;
 		[System.Obsolete("This will be removed in a future version!")]
 		public Dictionary<ushort, int> vehicleSkins;
 		private Dictionary<System.Guid, int> vehicleGuidToSkinItemDefId;
@@ -348,7 +348,7 @@ namespace SDG.Unturned
 		{
 			int itemdefid;
 			// TODO: Switch to new table.
-			if (!getItemSkinItemDefID(asset.id, out itemdefid))
+			if (asset == null || !getItemSkinItemDefID(asset.id, out itemdefid))
 			{
 				details = default;
 				return false;
@@ -387,7 +387,7 @@ namespace SDG.Unturned
 		public bool GetStatTrackerValue(Asset asset, out EStatTrackerType type, out int kills)
 		{
 			DynamicEconDetails details;
-			if (!getDynamicEconDetails(asset.id, out details))
+			if (asset == null || !getDynamicEconDetails(asset.id, out details))
 			{
 				type = EStatTrackerType.NONE;
 				kills = -1;
@@ -506,7 +506,7 @@ namespace SDG.Unturned
 		{
 			int itemdefid;
 			// TODO: Switch to different table.
-			if (!getItemSkinItemDefID(itemAsset.id, out itemdefid))
+			if (itemAsset == null || !getItemSkinItemDefID(itemAsset.id, out itemdefid))
 			{
 #if LOG_KILL_COUNTERS
 				UnturnedLog.info($"Not incrementing item {itemID} kills because no skin is equipped");

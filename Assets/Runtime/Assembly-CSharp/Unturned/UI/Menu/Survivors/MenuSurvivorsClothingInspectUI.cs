@@ -150,7 +150,7 @@ namespace SDG.Unturned
 				}
 				else
 				{
-					model = ItemTool.GetItem(100, itemAsset.getState(), false, itemAsset, skinAsset, getInspectedItemStatTrackerValue);
+					model = ItemTool.GetItem(100, itemAsset.GetState(), false, itemAsset, skinAsset, getInspectedItemStatTrackerValue);
 
 					if (mythicAsset != null)
 					{
@@ -169,7 +169,7 @@ namespace SDG.Unturned
 						case EItemType.SHIRT:
 						{
 							// Orange Hoodie
-							model = ItemTool.GetItem(100, itemAsset.getState(), false, OrangeHoodieRef.Find(), null, getInspectedItemStatTrackerValue);
+							model = ItemTool.GetItem(100, itemAsset.GetState(), false, OrangeHoodieRef.Find(), null, getInspectedItemStatTrackerValue);
 							ItemShirtAsset shirtAsset = (ItemShirtAsset) itemAsset;
 							Material shirtMaterial = new Material(Shader.Find("Standard"));
 							shirtMaterial.mainTexture = shirtAsset.shirt;
@@ -202,7 +202,7 @@ namespace SDG.Unturned
 						case EItemType.PANTS:
 						{
 							// Work Jeans
-							model = ItemTool.GetItem(100, itemAsset.getState(), false, WorkJeansRef.Find(), null, getInspectedItemStatTrackerValue);
+							model = ItemTool.GetItem(100, itemAsset.GetState(), false, WorkJeansRef.Find(), null, getInspectedItemStatTrackerValue);
 
 							ItemPantsAsset pantsAsset = (ItemPantsAsset) itemAsset;
 							Material pantsMaterial = new Material(Shader.Find("Standard"));
@@ -252,7 +252,7 @@ namespace SDG.Unturned
 
 				if (model == null)
 				{
-					model = ItemTool.GetItem(100, itemAsset.getState(), false, itemAsset, null, getInspectedItemStatTrackerValue);
+					model = ItemTool.GetItem(100, itemAsset.GetState(), false, itemAsset, null, getInspectedItemStatTrackerValue);
 				}
 
 				if (mythicAsset != null)

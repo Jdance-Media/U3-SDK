@@ -213,8 +213,8 @@ namespace SDG.Unturned
 				else
 				{
 					const bool readableOnCPU = true;
-					ItemTool.GetIcon(100, itemAsset.getState(), itemAsset, skinAsset, string.Empty, string.Empty, 200, 200, true, readableOnCPU, info.onSmallItemIconReady);
-					ItemTool.GetIcon(100, itemAsset.getState(), itemAsset, skinAsset, string.Empty, string.Empty, 400, 400, true, readableOnCPU, info.onLargeItemIconReady);
+					ItemTool.GetIcon(100, itemAsset.GetState(), itemAsset, skinAsset, string.Empty, string.Empty, 200, 200, true, readableOnCPU, info.onSmallItemIconReady);
+					ItemTool.GetIcon(100, itemAsset.GetState(), itemAsset, skinAsset, string.Empty, string.Empty, 400, 400, true, readableOnCPU, info.onLargeItemIconReady);
 				}
 			}
 			else
@@ -234,8 +234,8 @@ namespace SDG.Unturned
 
 				//UnturnedLog.info(itemAsset.name);
 				const bool readableOnCPU = true;
-				ItemTool.GetIcon(100, itemAsset.getState(), itemAsset, null, string.Empty, string.Empty, 200, 200, true, readableOnCPU, info.onSmallItemIconReady);
-				ItemTool.GetIcon(100, itemAsset.getState(), itemAsset, null, string.Empty, string.Empty, 400, 400, true, readableOnCPU, info.onLargeItemIconReady);
+				ItemTool.GetIcon(100, itemAsset.GetState(), itemAsset, null, string.Empty, string.Empty, 200, 200, true, readableOnCPU, info.onSmallItemIconReady);
+				ItemTool.GetIcon(100, itemAsset.GetState(), itemAsset, null, string.Empty, string.Empty, 400, 400, true, readableOnCPU, info.onLargeItemIconReady);
 			}
 
 			icons.Add(info);
@@ -252,7 +252,7 @@ namespace SDG.Unturned
 			ExtraItemIconInfo info = new ExtraItemIconInfo();
 			info.extraPath = ReadWrite.PATH + "/Extras/Icons/" + itemAsset.name + "_" + itemAsset.id;
 			const bool readableOnCPU = true;
-			ItemTool.GetIcon(100, itemAsset.getState(), itemAsset, null, string.Empty, string.Empty, itemAsset.size_x * 512, itemAsset.size_y * 512, false, readableOnCPU, info.onItemIconReady);
+			ItemTool.GetIcon(100, itemAsset.GetState(), itemAsset, null, string.Empty, string.Empty, itemAsset.size_x * 512, itemAsset.size_y * 512, false, readableOnCPU, info.onItemIconReady);
 
 			extraIcons.Add(info);
 		}

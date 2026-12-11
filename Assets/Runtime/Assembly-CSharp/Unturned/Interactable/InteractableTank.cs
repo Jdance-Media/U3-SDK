@@ -29,7 +29,14 @@ namespace SDG.Unturned
 
 		public override void updateState(Asset asset, byte[] state)
 		{
-			_amount = System.BitConverter.ToUInt16(state, 0);
+			TankState tankState = new TankState();
+			tankState.FromLegacyState(state);
+			UpdateState(asset, tankState);
+		}
+
+		public override void UpdateState(Asset asset, IItemState state)
+		{
+			_amount = ((TankState) state).amount;
 			_capacity = ((ItemTankAsset) asset).resource;
 			_source = ((ItemTankAsset) asset).source;
 		}
@@ -75,9 +82,8 @@ namespace SDG.Unturned
 				SendAmount.InvokeAndLoopback(GetNetId(), ENetReliability.Reliable, BarricadeManager.GatherRemoteClientConnections(x, y, plant), newAmount);
 
 				BarricadeDrop barricade = region.FindBarricadeByRootFast(transform);
-				byte[] state = System.BitConverter.GetBytes(newAmount);
-				barricade.serversideData.barricade.state[0] = state[0];
-				barricade.serversideData.barricade.state[1] = state[1];
+				((TankState) barricade.serversideData.barricade.itemState).amount = newAmount;
+				barricade.serversideData.barricade.SyncLegacyState();
 			}
 			else
 			{

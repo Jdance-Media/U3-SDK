@@ -328,6 +328,133 @@ namespace SDG.Unturned
 			writer.WriteUInt32(instanceID);
 			writer.WriteBit(shouldPlayEffect);
 		}
+		[NetInvokableGeneratedMethod(nameof(ItemManager.ReceiveItemAsset), ENetInvokableGeneratedMethodPurpose.Read)]
+		public static void ReceiveItemAsset_Read(in ClientInvocationContext context)
+		{
+			NetPakReader reader = context.reader;
+			System.Byte x;
+#if LOG_INVOKE_READ_ERRORS
+			bool x_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadUInt8(out x);
+#if LOG_INVOKE_READ_ERRORS
+			if (!x_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(x));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			System.Byte y;
+#if LOG_INVOKE_READ_ERRORS
+			bool y_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadUInt8(out y);
+#if LOG_INVOKE_READ_ERRORS
+			if (!y_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(y));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			SDG.Unturned.AssetReference<SDG.Unturned.ItemAsset> itemRef;
+#if LOG_INVOKE_READ_ERRORS
+			bool itemRef_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadAssetReference(out itemRef);
+#if LOG_INVOKE_READ_ERRORS
+			if (!itemRef_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(itemRef));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			System.Byte amount;
+#if LOG_INVOKE_READ_ERRORS
+			bool amount_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadUInt8(out amount);
+#if LOG_INVOKE_READ_ERRORS
+			if (!amount_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(amount));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			System.Byte quality;
+#if LOG_INVOKE_READ_ERRORS
+			bool quality_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadUInt8(out quality);
+#if LOG_INVOKE_READ_ERRORS
+			if (!quality_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(quality));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			SDG.Unturned.IItemState state;
+#if LOG_INVOKE_READ_ERRORS
+			bool state_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadTypedItemState(out state);
+#if LOG_INVOKE_READ_ERRORS
+			if (!state_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(state));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			UnityEngine.Vector3 point;
+#if LOG_INVOKE_READ_ERRORS
+			bool point_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadClampedVector3(out point);
+#if LOG_INVOKE_READ_ERRORS
+			if (!point_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(point));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			System.UInt32 instanceID;
+#if LOG_INVOKE_READ_ERRORS
+			bool instanceID_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadUInt32(out instanceID);
+#if LOG_INVOKE_READ_ERRORS
+			if (!instanceID_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(instanceID));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			System.Boolean shouldPlayEffect;
+#if LOG_INVOKE_READ_ERRORS
+			bool shouldPlayEffect_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadBit(out shouldPlayEffect);
+#if LOG_INVOKE_READ_ERRORS
+			if (!shouldPlayEffect_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(shouldPlayEffect));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			ItemManager.ReceiveItemAsset(x, y, itemRef, amount, quality, state, point, instanceID, shouldPlayEffect);
+		}
+		[NetInvokableGeneratedMethod(nameof(ItemManager.ReceiveItemAsset), ENetInvokableGeneratedMethodPurpose.Write)]
+		public static void ReceiveItemAsset_Write(NetPakWriter writer, System.Byte x, System.Byte y, SDG.Unturned.AssetReference<SDG.Unturned.ItemAsset> itemRef, System.Byte amount, System.Byte quality, SDG.Unturned.IItemState state, UnityEngine.Vector3 point, System.UInt32 instanceID, System.Boolean shouldPlayEffect)
+		{
+			writer.WriteUInt8(x);
+			writer.WriteUInt8(y);
+			writer.WriteAssetReference(itemRef);
+			writer.WriteUInt8(amount);
+			writer.WriteUInt8(quality);
+			writer.WriteTypedItemState(state);
+			writer.WriteClampedVector3(point);
+			writer.WriteUInt32(instanceID);
+			writer.WriteBit(shouldPlayEffect);
+		}
 		// ReceiveItems read will be called directly.
 		// ReceiveItems write will be called directly.
 	}

@@ -37,7 +37,14 @@ namespace SDG.Unturned
 
 		public override void updateState(Asset asset, byte[] state)
 		{
-			_isLit = state[0] == 1;
+			FireState fireState = new FireState();
+			fireState.FromLegacyState(state);
+			UpdateState(asset, fireState);
+		}
+
+		public override void UpdateState(Asset asset, IItemState state)
+		{
+			_isLit = ((FireState) state).isLit;
 
 			if (fire == null)
 			{

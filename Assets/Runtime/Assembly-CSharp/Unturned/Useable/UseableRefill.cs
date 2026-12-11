@@ -39,9 +39,9 @@ namespace SDG.Unturned
 		{
 			get
 			{
-				if (player.equipment.state != null && player.equipment.state.Length > 0)
+				if (player.equipment.itemState is RefillState refillState)
 				{
-					return (ERefillWaterType) player.equipment.state[0];
+					return refillState.waterType;
 				}
 				else
 				{
@@ -477,7 +477,7 @@ namespace SDG.Unturned
 			player.equipment.quality = (byte) (newWaterType == ERefillWaterType.DIRTY ? 0 : 100);
 			player.equipment.updateQuality();
 
-			player.equipment.state[0] = (byte) newWaterType;
+			((RefillState) player.equipment.itemState).waterType = newWaterType;
 			player.equipment.updateState();
 
 			if (Provider.isServer)
@@ -518,7 +518,7 @@ namespace SDG.Unturned
 					player.equipment.quality = (byte) (newWaterType == ERefillWaterType.DIRTY ? 0 : 100);
 					player.equipment.updateQuality();
 
-					player.equipment.state[0] = (byte) ERefillWaterType.EMPTY;
+					((RefillState) player.equipment.itemState).waterType = ERefillWaterType.EMPTY;
 					player.equipment.updateState();
 
 					if (Provider.isServer)

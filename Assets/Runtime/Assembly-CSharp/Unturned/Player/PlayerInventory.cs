@@ -61,7 +61,9 @@ namespace SDG.Unturned
 			new ushort[2] {311, 312} // medic
 		};
 
-		public static readonly byte SAVEDATA_VERSION = 6;
+		private const byte SAVEDATA_VERSION_REPLACED_ITEM_STATES = 6;
+		private const byte SAVEDATA_VERSION_NEWEST = SAVEDATA_VERSION_REPLACED_ITEM_STATES;
+		public static readonly byte SAVEDATA_VERSION = SAVEDATA_VERSION_NEWEST;
 
 		public static readonly byte SLOTS = 2;
 		public static readonly byte PAGES = 9;
@@ -241,14 +243,24 @@ namespace SDG.Unturned
 			}
 		}
 
+		[Obsolete("Marked for removal. Use version that takes IItemState.")]
 		public void updateState(byte page, byte index, byte[] newState)
+		{
+			ItemAsset itemAsset = getItem(page, index)?.GetAsset();
+			IItemState itemState = itemAsset?.GetState();
+			if (newState != null)
+				itemState?.FromLegacyState(newState);
+			UpdateState(page, index, itemState);
+		}
+
+		public void UpdateState(byte page, byte index, IItemState newState)
 		{
 			if (page >= PAGES || items == null || items[page] == null)
 			{
 				return;
 			}
 
-			items[page].updateState(index, newState);
+			items[page].UpdateState(index, newState);
 		}
 
 		public void SearchContents(in PlayerInventorySearchParameters parameters)
@@ -533,43 +545,43 @@ namespace SDG.Unturned
 			{
 				if (player.clothing.hatAsset == null && asset.type == EItemType.HAT)
 				{
-					player.clothing.askWearHat(asset as ItemHatAsset, item.quality, item.state, playEffect);
+					player.clothing.AskWearHat(asset as ItemHatAsset, item.quality, item.itemState, playEffect);
 
 					return true;
 				}
 				else if (player.clothing.shirtAsset == null && asset.type == EItemType.SHIRT)
 				{
-					player.clothing.askWearShirt(asset as ItemShirtAsset, item.quality, item.state, playEffect);
+					player.clothing.AskWearShirt(asset as ItemShirtAsset, item.quality, item.itemState, playEffect);
 
 					return true;
 				}
 				else if (player.clothing.pantsAsset == null && asset.type == EItemType.PANTS)
 				{
-					player.clothing.askWearPants(asset as ItemPantsAsset, item.quality, item.state, playEffect);
+					player.clothing.AskWearPants(asset as ItemPantsAsset, item.quality, item.itemState, playEffect);
 
 					return true;
 				}
 				else if (player.clothing.backpackAsset == null && asset.type == EItemType.BACKPACK)
 				{
-					player.clothing.askWearBackpack(asset as ItemBackpackAsset, item.quality, item.state, playEffect);
+					player.clothing.AskWearBackpack(asset as ItemBackpackAsset, item.quality, item.itemState, playEffect);
 
 					return true;
 				}
 				else if (player.clothing.vestAsset == null && asset.type == EItemType.VEST)
 				{
-					player.clothing.askWearVest(asset as ItemVestAsset, item.quality, item.state, playEffect);
+					player.clothing.AskWearVest(asset as ItemVestAsset, item.quality, item.itemState, playEffect);
 
 					return true;
 				}
 				else if (player.clothing.maskAsset == null && asset.type == EItemType.MASK)
 				{
-					player.clothing.askWearMask(asset as ItemMaskAsset, item.quality, item.state, playEffect);
+					player.clothing.AskWearMask(asset as ItemMaskAsset, item.quality, item.itemState, playEffect);
 
 					return true;
 				}
 				else if (player.clothing.glassesAsset == null && asset.type == EItemType.GLASSES)
 				{
-					player.clothing.askWearGlasses(asset as ItemGlassesAsset, item.quality, item.state, playEffect);
+					player.clothing.AskWearGlasses(asset as ItemGlassesAsset, item.quality, item.itemState, playEffect);
 
 					return true;
 				}
@@ -1066,11 +1078,26 @@ namespace SDG.Unturned
 			updateQuality(page, index, quality);
 		}
 
+		[Obsolete("Marked for removal. Use SendUpdateInvStateV2 instead.")]
 		private static readonly ClientInstanceMethod<byte, byte, byte[]> SendUpdateInvState = ClientInstanceMethod<byte, byte, byte[]>.Get(typeof(PlayerInventory), nameof(ReceiveUpdateInvState));
+
+		[Obsolete("Marked for removal. Use ReceiveUpdateInvStateV2 instead.")]
 		[SteamCall(ESteamCallValidation.ONLY_FROM_SERVER, legacyName = nameof(tellUpdateInvState))]
 		public void ReceiveUpdateInvState(byte page, byte index, byte[] state)
 		{
-			updateState(page, index, state);
+			ItemAsset itemAsset = getItem(page, index)?.GetAsset();
+			IItemState itemState = itemAsset?.GetState();
+			if (state != null)
+				itemState?.FromLegacyState(state);
+			ReceiveUpdateInvStateV2(page, index, itemState);
+		}
+
+		private static readonly ClientInstanceMethod<byte, byte, IItemState> SendUpdateInvStateV2 = ClientInstanceMethod<byte, byte, IItemState>.Get(typeof(PlayerInventory), nameof(ReceiveUpdateInvStateV2));
+
+		[SteamCall(ESteamCallValidation.ONLY_FROM_SERVER)]
+		public void ReceiveUpdateInvStateV2(byte page, byte index, IItemState state)
+		{
+			UpdateState(page, index, state);
 		}
 
 		[Obsolete("Marked for removal. Use SendItemAddAsset.")]
@@ -1081,18 +1108,17 @@ namespace SDG.Unturned
 		[Obsolete("Marked for removal. Use ReceiveItemAddAsset if manually calling.")]
 		public void ReceiveItemAdd(byte page, byte x, byte y, byte rot, ushort id, byte amount, byte quality, byte[] state)
 		{
-			if (page >= PAGES || items == null || items[page] == null)
-			{
-				return;
-			}
-
-			items[page].addItem(x, y, rot, new Item(id, amount, quality, state));
+			ItemAsset itemAsset = Assets.find(EAssetType.ITEM, id) as ItemAsset;
+			IItemState itemState = itemAsset?.GetState();
+			if (state != null)
+				itemState?.FromLegacyState(state);
+			ReceiveItemAddAsset(page, x, y, rot, new AssetReference<ItemAsset>(itemAsset?.GUID ?? Guid.Empty), amount, quality, itemState);
 		}
 
-		private static readonly ClientInstanceMethod<byte, byte, byte, byte, AssetReference<ItemAsset>, byte, byte, byte[]> SendItemAddAsset
-	= ClientInstanceMethod<byte, byte, byte, byte, AssetReference<ItemAsset>, byte, byte, byte[]>.Get(typeof(PlayerInventory), nameof(ReceiveItemAddAsset));
+		private static readonly ClientInstanceMethod<byte, byte, byte, byte, AssetReference<ItemAsset>, byte, byte, IItemState> SendItemAddAsset
+	= ClientInstanceMethod<byte, byte, byte, byte, AssetReference<ItemAsset>, byte, byte, IItemState>.Get(typeof(PlayerInventory), nameof(ReceiveItemAddAsset));
 		[SteamCall(ESteamCallValidation.ONLY_FROM_SERVER)]
-		public void ReceiveItemAddAsset(byte page, byte x, byte y, byte rot, AssetReference<ItemAsset> itemRef, byte amount, byte quality, byte[] state)
+		public void ReceiveItemAddAsset(byte page, byte x, byte y, byte rot, AssetReference<ItemAsset> itemRef, byte amount, byte quality, IItemState state)
 		{
 			if (page >= PAGES || items == null || items[page] == null)
 			{
@@ -1165,10 +1191,8 @@ namespace SDG.Unturned
 				byte quality;
 				reader.ReadUInt8(out quality);
 
-				byte stateLength;
-				reader.ReadUInt8(out stateLength);
-				byte[] state = new byte[stateLength];
-				reader.ReadBytes(state);
+				IItemState state;
+				reader.ReadTypedItemState(out state);
 
 				// Check to see if the asset exists just in case.
 				ItemAsset itemAsset = itemRef.Find();
@@ -1218,10 +1242,8 @@ namespace SDG.Unturned
 					byte quality;
 					reader.ReadUInt8(out quality);
 
-					byte stateLength;
-					reader.ReadUInt8(out stateLength);
-					byte[] state = new byte[stateLength];
-					reader.ReadBytes(state);
+					IItemState state;
+					reader.ReadTypedItemState(out state);
 
 					ItemAsset itemAsset = itemRef.Find();
 					items[page].addItem(x, y, rot, new Item(itemAsset, amount, quality, state));
@@ -1270,8 +1292,7 @@ namespace SDG.Unturned
 					writer.WriteAssetReference(new AssetReference<ItemAsset>(jar.item.guid));
 					writer.WriteUInt8(jar.item.amount);
 					writer.WriteUInt8(jar.item.quality);
-					writer.WriteUInt8((byte) jar.item.state.Length);
-					writer.WriteBytes(jar.item.state);
+					writer.WriteTypedItemState(GetItemState(jar.item));
 				}
 			}
 		}
@@ -1316,8 +1337,7 @@ namespace SDG.Unturned
 				writer.WriteAssetReference(new AssetReference<ItemAsset>(jar.item.guid));
 				writer.WriteUInt8(jar.item.amount);
 				writer.WriteUInt8(jar.item.quality);
-				writer.WriteUInt8((byte) jar.item.state.Length);
-				writer.WriteBytes(jar.item.state);
+				writer.WriteTypedItemState(GetItemState(jar.item));
 			}
 		}
 
@@ -1378,21 +1398,31 @@ namespace SDG.Unturned
 			}
 		}
 
+		[Obsolete("Marked for removal. Use version that takes IItemState.")]
 		public void sendUpdateInvState(byte page, byte x, byte y, byte[] state)
+		{
+			ItemAsset itemAsset = getItem(page, getIndex(page, x, y))?.GetAsset();
+			IItemState itemState = itemAsset?.GetState();
+			if (state != null)
+				itemState?.FromLegacyState(state);
+			sendUpdateInvState(page, x, y, itemState);
+		}
+
+		public void sendUpdateInvState(byte page, byte x, byte y, IItemState state)
 		{
 			byte index = getIndex(page, x, y);
 
-			updateState(page, index, state);
+			UpdateState(page, index, state);
 
 			if (!channel.IsLocalPlayer && ownerHasInventory)
 			{
-				SendUpdateInvState.Invoke(GetNetId(), ENetReliability.Reliable, channel.GetOwnerTransportConnection(), page, index, state);
+				SendUpdateInvStateV2.Invoke(GetNetId(), ENetReliability.Reliable, channel.GetOwnerTransportConnection(), page, index, state);
 			}
 		}
 
 		private void sendItemAdd(byte page, ItemJar jar)
 		{
-			SendItemAddAsset.Invoke(GetNetId(), ENetReliability.Reliable, channel.GetOwnerTransportConnection(), page, jar.x, jar.y, jar.rot, new AssetReference<ItemAsset>(jar.item.guid), jar.item.amount, jar.item.quality, jar.item.state);
+			SendItemAddAsset.Invoke(GetNetId(), ENetReliability.Reliable, channel.GetOwnerTransportConnection(), page, jar.x, jar.y, jar.rot, new AssetReference<ItemAsset>(jar.item.guid), jar.item.amount, jar.item.quality, GetItemState(jar.item));
 		}
 
 		private void sendItemRemove(byte page, ItemJar jar)
@@ -1859,8 +1889,42 @@ namespace SDG.Unturned
 
 			if (PlayerSavedata.fileExists(channel.owner.playerID, "/Player/Inventory.dat") && Level.info.type == ELevelType.SURVIVAL)
 			{
+				River river = PlayerSavedata.openRiver(channel.owner.playerID, "/Player/Inventory.dat", true);
+				byte version = river.readByte();
+
+				if (version >= SAVEDATA_VERSION_REPLACED_ITEM_STATES)
+				{
+					for (byte page = 0; page < PAGES - 2; page++)
+					{
+						items[page].loadSize(river.readByte(), river.readByte());
+						byte count = river.readByte();
+
+						for (byte index = 0; index < count; index++)
+						{
+							byte x = river.readByte();
+							byte y = river.readByte();
+							byte rot = river.readByte();
+							ItemAsset asset = Assets.find<ItemAsset>(river.readGUID());
+							byte amount = river.readByte();
+							byte quality = river.readByte();
+							IItemState itemState = river.ReadItemState();
+
+							if (asset != null)
+							{
+								items[page].loadItem(x, y, rot, new Item(asset, amount, quality, itemState));
+							}
+						}
+					}
+
+					river.closeRiver();
+
+					return;
+				}
+
+				river.closeRiver();
+
 				Block block = PlayerSavedata.readBlock(channel.owner.playerID, "/Player/Inventory.dat", 0);
-				byte version = block.readByte();
+				version = block.readByte();
 
 				if (version > 3)
 				{
@@ -1878,15 +1942,7 @@ namespace SDG.Unturned
 							{
 								rot = block.readByte();
 							}
-							ItemAsset asset;
-							if (version < 6)
-							{
-								asset = Assets.find(EAssetType.ITEM, block.readUInt16()) as ItemAsset;
-							}
-							else
-							{
-								asset = Assets.find<ItemAsset>(block.readGUID());
-							}
+							ItemAsset asset = Assets.find(EAssetType.ITEM, block.readUInt16()) as ItemAsset;
 
 							byte amount = block.readByte();
 							byte quality = block.readByte();
@@ -1894,16 +1950,10 @@ namespace SDG.Unturned
 
 							if (asset != null)
 							{
-								if (version >= 6)
-								{
-									state = NetItemIdRegistry.ConvertToLegacyState(asset, state);
-								}
-								else if (asset is ItemGunAsset gunAsset && state.Length == 18)
-								{
-									state = gunAsset.ConvertStateFromLegacyIds(state);
-								}
+								IItemState itemState = asset.GetState();
+								itemState?.FromLegacyState(state);
 
-								items[page].loadItem(x, y, rot, new Item(asset, amount, quality, state));
+								items[page].loadItem(x, y, rot, new Item(asset, amount, quality, itemState));
 							}
 						}
 					}
@@ -1956,8 +2006,8 @@ namespace SDG.Unturned
 			}
 			else
 			{
-				Block block = new Block();
-				block.writeByte(SAVEDATA_VERSION);
+				River river = PlayerSavedata.openRiver(channel.owner.playerID, "/Player/Inventory.dat", false);
+				river.writeByte(SAVEDATA_VERSION_NEWEST);
 
 				for (byte page = 0; page < PAGES - 2; page++)
 				{
@@ -1996,29 +2046,34 @@ namespace SDG.Unturned
 						itemCount = items[page].getItemCount();
 					}
 
-					block.writeByte(width);
-					block.writeByte(height);
-					block.writeByte(itemCount);
+					river.writeByte(width);
+					river.writeByte(height);
+					river.writeByte(itemCount);
 
 					for (byte index = 0; index < itemCount; index++)
 					{
 						ItemJar jar = items[page].getItem(index);
 						// If jar is somehow null we write zeroed data to keep size valid. Loading handles skipping the item.
 
-						block.writeByte(jar != null ? jar.x : (byte) 0);
-						block.writeByte(jar != null ? jar.y : (byte) 0);
-						block.writeByte(jar != null ? jar.rot : (byte) 0);
+						river.writeByte(jar != null ? jar.x : (byte) 0);
+						river.writeByte(jar != null ? jar.y : (byte) 0);
+						river.writeByte(jar != null ? jar.rot : (byte) 0);
 
 						//block.writeUInt16(jar != null ? jar.item.id : (ushort) 0);
-						block.writeGUID(jar != null ? jar.item.guid : Guid.Empty);
-						block.writeByte(jar != null ? jar.item.amount : (byte) 0);
-						block.writeByte(jar != null ? jar.item.quality : (byte) 0);
-						block.writeByteArray(jar != null ? NetItemIdRegistry.ConvertToSavedataState(jar.GetAsset(), jar.item.state) : new byte[0]);
+						river.writeGUID(jar != null ? jar.item.guid : Guid.Empty);
+						river.writeByte(jar != null ? jar.item.amount : (byte) 0);
+						river.writeByte(jar != null ? jar.item.quality : (byte) 0);
+						river.WriteItemState(jar != null ? GetItemState(jar.item) : null);
 					}
 				}
 
-				PlayerSavedata.writeBlock(channel.owner.playerID, "/Player/Inventory.dat", block);
+				river.closeRiver();
 			}
+		}
+
+		internal static IItemState GetItemState(Item item)
+		{
+			return item?.itemState;
 		}
 
 		#region OBSOLETE
@@ -2052,13 +2107,13 @@ namespace SDG.Unturned
 			ReceiveUpdateQuality(page, index, quality);
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void tellUpdateInvState(CSteamID steamID, byte page, byte index, byte[] state)
 		{
 			ReceiveUpdateInvState(page, index, state);
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal.")]
 		public void tellItemAdd(CSteamID steamID, byte page, byte x, byte y, byte rot, ushort id, byte amount, byte quality, byte[] state)
 		{
 			ReceiveItemAdd(page, x, y, rot, id, amount, quality, state);

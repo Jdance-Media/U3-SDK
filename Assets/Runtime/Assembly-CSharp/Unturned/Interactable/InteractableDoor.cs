@@ -91,11 +91,19 @@ namespace SDG.Unturned
 
 		public override void updateState(Asset asset, byte[] state)
 		{
+			DoorState doorState = new DoorState();
+			doorState.FromLegacyState(state);
+			UpdateState(asset, doorState);
+		}
+
+		public override void UpdateState(Asset asset, IItemState state)
+		{
 			isLocked = ((ItemBarricadeAsset) asset).isLocked;
 
-			_owner = new CSteamID(System.BitConverter.ToUInt64(state, 0));
-			_group = new CSteamID(System.BitConverter.ToUInt64(state, 8));
-			_isOpen = state[16] == 1;
+			DoorState doorState = (DoorState) state;
+			_owner = doorState.owner;
+			_group = doorState.group;
+			_isOpen = doorState.isOpen;
 
 			Animation animationComponent = GetComponent<Animation>();
 			if (animationComponent != null)

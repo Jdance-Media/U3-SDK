@@ -13,7 +13,6 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Profiling;
-using static SDG.Unturned.EconAssetsReport;
 using Random = UnityEngine.Random;
 
 namespace SDG.Unturned
@@ -33,8 +32,8 @@ namespace SDG.Unturned
 		public const byte SAVEDATA_VERSION_ADDED_PAINT_COLOR = 16;
 		public const byte SAVEDATA_VERSION_ADDED_NATURAL_SPAWNED = 17;
 
-		public const byte SAVEDATA_VERSION_ADDED_DYNAMIC_IDS = 18;
-		private const byte SAVEDATA_VERSION_NEWEST = SAVEDATA_VERSION_ADDED_DYNAMIC_IDS;
+		public const byte SAVEDATA_VERSION_REPLACED_ITEM_STATES = 18;
+		private const byte SAVEDATA_VERSION_NEWEST = SAVEDATA_VERSION_REPLACED_ITEM_STATES;
 		public static readonly byte SAVEDATA_VERSION = SAVEDATA_VERSION_NEWEST;
 
 		public static VehicleLockpickedSignature onVehicleLockpicked;
@@ -2180,7 +2179,9 @@ namespace SDG.Unturned
 				character.AssignNetId(netId);
 				character.id = asset.id;
 				character.skinID = skinID;
+				character.skinRef = new CachingBcAssetRef(EAssetType.SKIN, skinID);
 				character.mythicID = mythicID;
+				character.mythicRef = new CachingBcAssetRef(EAssetType.MYTHIC, mythicID);
 				character.fuel = fuel;
 				character.isExploded = isExploded;
 				character.health = health;
@@ -2203,6 +2204,9 @@ namespace SDG.Unturned
 						for (byte turret = 0; turret < character.turrets.Length; turret++)
 						{
 							character.turrets[turret].state = turrets[turret];
+							character.turrets[turret].itemState = asset.turrets[turret].GetGunAsset()?.GetState();
+							if (turrets[turret] != null)
+								character.turrets[turret].itemState?.FromLegacyState(turrets[turret]);
 						}
 					}
 					else
@@ -2213,10 +2217,12 @@ namespace SDG.Unturned
 
 							if (item != null)
 							{
-								character.turrets[turret].state = item.getState();
+								character.turrets[turret].itemState = item.GetState();
+								character.turrets[turret].state = character.turrets[turret].itemState?.ToLegacyState();
 							}
 							else
 							{
+								character.turrets[turret].itemState = null;
 								character.turrets[turret].state = null;
 							}
 						}
@@ -2980,27 +2986,6 @@ namespace SDG.Unturned
 			results.Add($"Vehicles: {vehicles?.Count}");
 		}
 
-		// Jdance 2026-12-1: This may be a temporary solution. I want to get rid of the old state system entirely.
-		private static byte[] ConvertLoadedItemState(byte version, ItemAsset asset, byte[] state)
-		{
-			if (asset == null || state == null || state.Length < 1)
-			{
-				return state;
-			}
-
-			if (version >= SAVEDATA_VERSION_ADDED_DYNAMIC_IDS)
-			{
-				return NetItemIdRegistry.ConvertToLegacyState(asset, state);
-			}
-
-			if (asset is ItemGunAsset gunAsset && state.Length == 18)
-			{
-				return gunAsset.ConvertStateFromLegacyIds(state);
-			}
-
-			return state;
-		}
-
 		public static void load()
 		{
 			uint highestLoadedInstanceID = 0;
@@ -3129,22 +3114,29 @@ namespace SDG.Unturned
 							locked = river.readBoolean();
 						}
 
-						byte[][] turrets = null;
+						IItemState[] turrets = null;
 						if (version > 3)
 						{
-							turrets = new byte[river.readByte()][];
+							turrets = new IItemState[river.readByte()];
 							for (byte turret = 0; turret < turrets.Length; turret++)
 							{
-								byte[] turretState = river.readBytes();
-
-								ItemGunAsset turretGunAsset = null;
-								if (vehicleAsset?.turrets != null && turret < vehicleAsset.turrets.Length)
+								if (version >= SAVEDATA_VERSION_REPLACED_ITEM_STATES)
 								{
-									turretGunAsset = vehicleAsset.turrets[turret].GetGunAsset();
+									turrets[turret] = river.ReadItemState();
 								}
+								else
+								{
+									byte[] turretState = river.readBytes();
 
-								// Jdance 2026-12-1: I've created a helper method for this, but it could potentially be removed.
-								turrets[turret] = ConvertLoadedItemState(version, turretGunAsset, turretState);
+									ItemGunAsset turretGunAsset = null;
+									if (vehicleAsset?.turrets != null && turret < vehicleAsset.turrets.Length)
+									{
+										turretGunAsset = vehicleAsset.turrets[turret].GetGunAsset();
+									}
+
+									turrets[turret] = turretGunAsset?.GetState();
+									turrets[turret]?.FromLegacyState(turretState);
+								}
 							}
 						}
 
@@ -3170,7 +3162,7 @@ namespace SDG.Unturned
 								byte y = river.readByte();
 								byte rot = river.readByte();
 								ItemAsset trunkItemAsset;
-								if (version >= SAVEDATA_VERSION_ADDED_DYNAMIC_IDS)
+								if (version >= SAVEDATA_VERSION_REPLACED_ITEM_STATES)
 								{
 									trunkItemAsset = Assets.find<ItemAsset>(river.readGUID());
 								}
@@ -3181,12 +3173,21 @@ namespace SDG.Unturned
 
 								byte amount = river.readByte();
 								byte quality = river.readByte();
-								byte[] state = river.readBytes();
+								IItemState itemState;
+								if (version >= SAVEDATA_VERSION_REPLACED_ITEM_STATES)
+								{
+									itemState = river.ReadItemState();
+								}
+								else
+								{
+									byte[] state = river.readBytes();
+									itemState = trunkItemAsset?.GetState();
+									itemState?.FromLegacyState(state);
+								}
 
 								if (trunkItemAsset != null)
 								{
-									state = ConvertLoadedItemState(version, trunkItemAsset, state);
-									Item trunkItem = new Item(trunkItemAsset, amount, quality, state);
+									Item trunkItem = new Item(trunkItemAsset, amount, quality, itemState);
 									trunkItems[trunkItemIndex] = new ItemJar(x, y, rot, trunkItem);
 								}
 							}
@@ -3240,10 +3241,22 @@ namespace SDG.Unturned
 							}
 
 							NetId netId = NetIdRegistry.ClaimBlock(NETIDS_PER_VEHICLE);
-							InteractableVehicle character = manager.addVehicle(vehicleAsset.GUID, skinID, mythicID, roadPosition, point, angle, false, false, false, false, fuel, false, health, batteryCharge, owner, group, locked, null, turrets, instanceID, tireAliveMask, netId, paintColor);
+							InteractableVehicle character = manager.addVehicle(vehicleAsset.GUID, skinID, mythicID, roadPosition, point, angle, false, false, false, false, fuel, false, health, batteryCharge, owner, group, locked, null, null, instanceID, tireAliveMask, netId, paintColor);
 							if (character != null)
 							{
 								character.batteryItemGuid = batteryItemGuid;
+
+								if (turrets != null && turrets.Length == character.turrets.Length)
+								{
+									for (byte turret = 0; turret < character.turrets.Length; turret++)
+									{
+										if (turrets[turret] != null)
+										{
+											character.turrets[turret].itemState = turrets[turret];
+											character.turrets[turret].state = turrets[turret].ToLegacyState();
+										}
+									}
+								}
 
 								if (hasTrunkStorage && trunkItems != null && trunkItems.Length > 0 && character.trunkItems != null && character.trunkItems.height > 0)
 								{
@@ -3401,15 +3414,7 @@ namespace SDG.Unturned
 					for (byte turretIndex = 0; turretIndex < turretCount; turretIndex++)
 					{
 						Passenger turret = vehicle.turrets[turretIndex];
-						if (turret != null && turret.state != null)
-						{
-							// TODO
-							river.writeBytes(NetItemIdRegistry.ConvertToSavedataState(turret.turret.GetGunAsset(), turret.state));
-						}
-						else
-						{
-							river.writeBytes(new byte[0]);
-						}
+						river.WriteItemState(turret != null ? turret.itemState : null);
 					}
 				}
 				else
@@ -3435,7 +3440,7 @@ namespace SDG.Unturned
 						river.writeGUID(jar != null ? jar.item.guid : Guid.Empty);
 						river.writeByte(jar != null ? jar.item.amount : zero);
 						river.writeByte(jar != null ? jar.item.quality : zero);
-						river.writeBytes(jar != null ? NetItemIdRegistry.ConvertToSavedataState(jar.GetAsset(), jar.item.state) : new byte[0]);
+						river.WriteItemState(jar != null ? jar.item.itemState : null);
 					}
 				}
 				else

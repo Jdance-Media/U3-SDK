@@ -35,7 +35,7 @@ namespace SDG.Unturned
 		private float lastBurn;
 		private bool isWiring;
 
-		private byte[] metadata;
+		private GeneratorState metadata;
 
 		public void askBurn(ushort amount)
 		{
@@ -97,20 +97,28 @@ namespace SDG.Unturned
 
 		public override void updateState(Asset asset, byte[] state)
 		{
+			GeneratorState generatorState = new GeneratorState();
+			generatorState.FromLegacyState(state);
+			UpdateState(asset, generatorState);
+		}
+
+		public override void UpdateState(Asset asset, IItemState state)
+		{
 			_capacity = ((ItemGeneratorAsset) asset).capacity;
 			_wirerange = ((ItemGeneratorAsset) asset).wirerange;
 			_sqrWirerange = wirerange * wirerange;
 			burn = ((ItemGeneratorAsset) asset).burn;
 
-			_isPowered = state[0] == 1;
-			_fuel = System.BitConverter.ToUInt16(state, 1);
+			GeneratorState generatorState = (GeneratorState) state;
+			_isPowered = generatorState.powerEnabled;
+			_fuel = generatorState.fuelAmount;
 
 			// In the past Engine was client-only, but mod developers want it on the server too.
 			engine = transform.Find("Engine");
 
 			if (Provider.isServer)
 			{
-				metadata = state;
+				metadata = generatorState;
 			}
 
 			updateWire();
@@ -144,7 +152,7 @@ namespace SDG.Unturned
 				return;
 			}
 
-			System.BitConverter.GetBytes(fuel).CopyTo(metadata, 1);
+			metadata.fuelAmount = fuel;
 		}
 
 		/// <summary>

@@ -27,7 +27,7 @@ namespace SDG.Unturned
 		/// <summary>
 		/// Only applicable to barricades.
 		/// </summary>
-		public byte[] state;
+		public IItemState state;
 		public Vector3 position;
 		public Quaternion rotation;
 		public byte hp;

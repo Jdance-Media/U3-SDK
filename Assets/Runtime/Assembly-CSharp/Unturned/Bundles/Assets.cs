@@ -929,9 +929,6 @@ namespace SDG.Unturned
 					switch (type)
 					{
 						case EAssetType.ITEM:
-							needsLegacyId = !(asset is ItemAsset itemAsset && itemAsset.isPro);
-							break;
-
 						case EAssetType.EFFECT:
 						case EAssetType.VEHICLE:
 						case EAssetType.SPAWN:

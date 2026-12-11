@@ -153,7 +153,7 @@ namespace SDG.Unturned
 				icon.rot = jar.rot;
 				icon.SizeOffset_X = asset.size_x * 50;
 				icon.SizeOffset_Y = asset.size_y * 50;
-				icon.Refresh(jar.item.GetAsset<ItemAsset>(), jar.item.quality, jar.item.state);
+				icon.Refresh(jar.item.GetAsset<ItemAsset>(), jar.item.quality, jar.item.itemState);
 
 				if (asset.size_x == 1 || asset.size_y == 1)
 				{

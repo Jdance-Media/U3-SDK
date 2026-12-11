@@ -74,6 +74,7 @@ namespace SDG.Unturned
 			onStateUpdated?.Invoke();
 		}
 
+		[Obsolete("Marked for removal. Use version that takes IItemState.")]
 		public void updateState(byte index, byte[] newState)
 		{
 			if (index < 0 || index >= items.Count)
@@ -81,7 +82,21 @@ namespace SDG.Unturned
 				return;
 			}
 
-			items[index].item.state = newState;
+			IItemState itemState = items[index].GetAsset()?.GetState();
+			if (newState != null)
+				itemState?.FromLegacyState(newState);
+			UpdateState(index, itemState);
+		}
+
+		public void UpdateState(byte index, IItemState newState)
+		{
+			if (index < 0 || index >= items.Count)
+			{
+				return;
+			}
+
+			items[index].item.itemState = newState;
+			items[index].item.state = newState?.ToLegacyState() ?? new byte[0];
 
 			onItemUpdated?.Invoke(page, index, items[index]);
 

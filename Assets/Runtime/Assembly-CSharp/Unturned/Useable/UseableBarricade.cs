@@ -1664,7 +1664,7 @@ namespace SDG.Unturned
 #endif // !DEDICATED_SERVER
 				if (help == null)
 				{
-					help = BarricadeTool.GetBarricade(null, 0, Vector3.zero, Quaternion.identity, player.equipment.asset as ItemBarricadeAsset, player.equipment.state);
+					help = BarricadeTool.GetBarricade(null, 0, Vector3.zero, Quaternion.identity, player.equipment.asset as ItemBarricadeAsset, player.equipment.itemState);
 				}
 				guide = help.Find("Root");
 				if (guide == null)
@@ -1986,37 +1986,57 @@ namespace SDG.Unturned
 							{
 								Barricade barricade = new Barricade(asset);
 
-								if (asset.build == EBuild.DOOR || asset.build == EBuild.GATE || asset.build == EBuild.SHUTTER || asset.build == EBuild.SIGN || asset.build == EBuild.SIGN_WALL || asset.build == EBuild.NOTE || asset.build == EBuild.HATCH)
+								if (barricade.itemState is DoorState doorState)
 								{
-									System.BitConverter.GetBytes(channel.owner.playerID.steamID.m_SteamID).CopyTo(barricade.state, 0);
-									System.BitConverter.GetBytes(player.quests.groupID.m_SteamID).CopyTo(barricade.state, 8);
+									doorState.owner = channel.owner.playerID.steamID;
+									doorState.group = player.quests.groupID;
 								}
-								else if (asset.build == EBuild.BED)
+								else if (barricade.itemState is SignState signState)
 								{
-									System.BitConverter.GetBytes(CSteamID.Nil.m_SteamID).CopyTo(barricade.state, 0);
+									signState.owner = channel.owner.playerID.steamID;
+									signState.group = player.quests.groupID;
 								}
-								else if (asset.build == EBuild.STORAGE || asset.build == EBuild.STORAGE_WALL || asset.build == EBuild.MANNEQUIN || asset.build == EBuild.SENTRY || asset.build == EBuild.SENTRY_FREEFORM || asset.build == EBuild.LIBRARY || asset.build == EBuild.MANNEQUIN)
+								else if (barricade.itemState is BedState bedState)
 								{
-									System.BitConverter.GetBytes(channel.owner.playerID.steamID.m_SteamID).CopyTo(barricade.state, 0);
-									System.BitConverter.GetBytes(player.quests.groupID.m_SteamID).CopyTo(barricade.state, 8);
+									bedState.owner = CSteamID.Nil;
 								}
-								else if (asset.build == EBuild.FARM)
+								else if (barricade.itemState is StorageState storageState)
 								{
-									System.BitConverter.GetBytes(Provider.time - (uint) (((ItemFarmAsset) player.equipment.asset).growth * (player.skills.mastery((int) EPlayerSpeciality.SUPPORT, (int) EPlayerSupport.AGRICULTURE) * 0.25f))).CopyTo(barricade.state, 0);
+									storageState.owner = channel.owner.playerID.steamID;
+									storageState.group = player.quests.groupID;
 								}
-								else if (asset.build == EBuild.TORCH || asset.build == EBuild.CAMPFIRE || asset.build == EBuild.OVEN || asset.build == EBuild.SPOT || asset.build == EBuild.SAFEZONE || asset.build == EBuild.OXYGENATOR || asset.build == EBuild.CAGE)
+								else if (barricade.itemState is MannequinState mannequinState)
 								{
-									barricade.state[0] = 1;
+									mannequinState.owner = channel.owner.playerID.steamID;
+									mannequinState.group = player.quests.groupID;
 								}
-								else if (asset.build == EBuild.GENERATOR)
+								else if (barricade.itemState is LibraryState libraryState)
 								{
-									barricade.state[0] = 1;
-									//System.BitConverter.GetBytes((ushort) (InteractableGenerator.FUEL / 2)).CopyTo(barricade.state, 1);
+									libraryState.owner = channel.owner.playerID.steamID;
+									libraryState.group = player.quests.groupID;
 								}
-								else if (asset.build == EBuild.STEREO)
+								else if (barricade.itemState is FarmState farmState)
 								{
-									barricade.state[16] = 100;
+									farmState.plantedTime = Provider.time - (uint) (((ItemFarmAsset) player.equipment.asset).growth * (player.skills.mastery((int) EPlayerSpeciality.SUPPORT, (int) EPlayerSupport.AGRICULTURE) * 0.25f));
 								}
+								else if (barricade.itemState is FireState fireState)
+								{
+									fireState.isLit = true;
+								}
+								else if (barricade.itemState is PowerState powerState)
+								{
+									powerState.isPowered = true;
+								}
+								else if (barricade.itemState is GeneratorState generatorState)
+								{
+									generatorState.powerEnabled = true;
+								}
+								else if (barricade.itemState is StereoState stereoState)
+								{
+									stereoState.volume = 100;
+								}
+
+								barricade.SyncLegacyState();
 
 								bSuccess = BarricadeManager.dropBarricade(barricade, parent, point, angle_x + rotate_x, angle_y + rotate_y, angle_z + rotate_z, channel.owner.playerID.steamID.m_SteamID, player.quests.groupID.m_SteamID) != null;
 							}

@@ -179,6 +179,10 @@ namespace SDG.Unturned
 			{
 				generator.WriteLine($"reader.ReadAssetReference(out {parameter.Name});");
 			}
+			else if (typeof(IItemState).IsAssignableFrom(parameterType))
+			{
+				generator.WriteLine($"reader.ReadTypedItemState(out {parameter.Name});");
+			}
 			else if (parameter.ParameterType.IsEnum)
 			{
 				generator.WriteLine($"reader.ReadEnum(out {parameter.Name});");
@@ -347,6 +351,10 @@ namespace SDG.Unturned
 			else if (parameterType.IsGenericType && parameterType.GetGenericTypeDefinition() == typeof(AssetReference<>))
 			{
 				generator.WriteLine($"writer.WriteAssetReference({parameter.Name});");
+			}
+			else if (typeof(IItemState).IsAssignableFrom(parameterType))
+			{
+				generator.WriteLine($"writer.WriteTypedItemState({parameter.Name});");
 			}
 			else if (parameter.ParameterType.IsEnum)
 			{

@@ -164,6 +164,71 @@ namespace SDG.Unturned
 			writer.WriteUInt8(state_Length);
 			writer.WriteBytes(state, state_Length);
 		}
+		private static void ReceiveUpdateV2_DeferredRead(object voidNetObj, in ClientInvocationContext context)
+		{
+			InteractableMannequin netObj = voidNetObj as InteractableMannequin;
+			if (netObj == null)
+			{
+				context.LogWarning($"expected target instance to be type InteractableMannequin, but was {voidNetObj.GetType().Name}");
+				return;
+			}
+			NetPakReader reader = context.reader;
+			SDG.Unturned.MannequinState state;
+#if LOG_INVOKE_READ_ERRORS
+			bool state_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadTypedItemState(out state);
+#if LOG_INVOKE_READ_ERRORS
+			if (!state_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(state));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			netObj.ReceiveUpdateV2(state);
+		}
+		[NetInvokableGeneratedMethod(nameof(InteractableMannequin.ReceiveUpdateV2), ENetInvokableGeneratedMethodPurpose.Read)]
+		public static void ReceiveUpdateV2_Read(in ClientInvocationContext context)
+		{
+			NetPakReader reader = context.reader;
+			NetId netId;
+			if (!reader.ReadNetId(out netId))
+			{
+				context.LogWarning("unable to read target instance net id");
+				return;
+			}
+
+			object voidNetObj = NetIdRegistry.Get(netId);
+			if (voidNetObj == null)
+			{
+				NetInvocationDeferralRegistry.Defer(netId, context, ReceiveUpdateV2_DeferredRead);
+				return;
+			}
+			InteractableMannequin netObj = voidNetObj as InteractableMannequin;
+			if (netObj == null)
+			{
+				context.LogWarning($"expected target instance with net id {netId} to be type InteractableMannequin, but was {voidNetObj.GetType().Name}");
+				return;
+			}
+			SDG.Unturned.MannequinState state;
+#if LOG_INVOKE_READ_ERRORS
+			bool state_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadTypedItemState(out state);
+#if LOG_INVOKE_READ_ERRORS
+			if (!state_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(state));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			netObj.ReceiveUpdateV2(state);
+		}
+		[NetInvokableGeneratedMethod(nameof(InteractableMannequin.ReceiveUpdateV2), ENetInvokableGeneratedMethodPurpose.Write)]
+		public static void ReceiveUpdateV2_Write(NetPakWriter writer, SDG.Unturned.MannequinState state)
+		{
+			writer.WriteTypedItemState(state);
+		}
 		[NetInvokableGeneratedMethod(nameof(InteractableMannequin.ReceiveUpdateRequest), ENetInvokableGeneratedMethodPurpose.Read)]
 		public static void ReceiveUpdateRequest_Read(in ServerInvocationContext context)
 		{

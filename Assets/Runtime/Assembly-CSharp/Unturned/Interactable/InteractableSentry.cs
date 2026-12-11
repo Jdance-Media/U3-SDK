@@ -95,7 +95,7 @@ namespace SDG.Unturned
 				return;
 			}
 
-			if (attachments.barrelModel != null && attachments.barrelAsset.isBraked && displayItem.state[16] > 0)
+			if (attachments.barrelModel != null && attachments.barrelAsset.isBraked && ((GunState) displayItem.itemState).barrelQuality > 0)
 			{
 				return;
 			}
@@ -116,7 +116,7 @@ namespace SDG.Unturned
 					AudioClip clip = ((ItemGunAsset) displayAsset).shoot;
 					float volume = 1.0f;
 					float maxDistance = ((ItemGunAsset) displayAsset).gunshotRolloffDistance;
-					if (attachments.barrelAsset != null && displayItem.state[16] > 0)
+					if (attachments.barrelAsset != null && ((GunState) displayItem.itemState).barrelQuality > 0)
 					{
 						if (attachments.barrelAsset.shoot != null)
 						{
@@ -141,7 +141,7 @@ namespace SDG.Unturned
 					}
 				}
 
-				if (attachments.barrelModel == null || !attachments.barrelAsset.isBraked || displayItem.state[16] == 0)
+				if (attachments.barrelModel == null || !attachments.barrelAsset.isBraked || ((GunState) displayItem.itemState).barrelQuality == 0)
 				{
 					if (muzzleEmitter != null)
 					{
@@ -171,13 +171,13 @@ namespace SDG.Unturned
 
 			if (attachments.barrelAsset != null && attachments.barrelAsset.durability > 0)
 			{
-				if (attachments.barrelAsset.durability > displayItem.state[16])
+				if (attachments.barrelAsset.durability > ((GunState) displayItem.itemState).barrelQuality)
 				{
-					displayItem.state[16] = 0;
+					((GunState) displayItem.itemState).barrelQuality = 0;
 				}
 				else
 				{
-					displayItem.state[16] -= attachments.barrelAsset.durability;
+					((GunState) displayItem.itemState).barrelQuality -= attachments.barrelAsset.durability;
 				}
 			}
 		}
@@ -190,7 +190,7 @@ namespace SDG.Unturned
 			lastAlert = Time.timeAsDouble;
 		}
 
-		public override void updateState(Asset asset, byte[] state)
+		public override void UpdateState(Asset asset, IItemState state)
 		{
 			sentryAsset = asset as ItemSentryAsset;
 
@@ -257,7 +257,7 @@ namespace SDG.Unturned
 			targetZombie = null;
 			targetVehicle = null;
 
-			base.updateState(asset, state);
+			base.UpdateState(asset, state);
 		}
 
 		public override void refreshDisplay()
@@ -283,7 +283,7 @@ namespace SDG.Unturned
 			hasWeapon = true;
 			attachments = displayModel.gameObject.GetComponent<Attachments>();
 
-			interact = displayItem.state[12] == 1;
+			interact = ((GunState) displayItem.itemState).isTacticalActive;
 
 			if (!Dedicator.IsDedicatedServer)
 			{
@@ -537,7 +537,7 @@ namespace SDG.Unturned
 					}
 					else
 					{
-						hasEnoughAmmoToFire = displayItem.state[10] >= ((ItemGunAsset) displayAsset).ammoPerShot;
+						hasEnoughAmmoToFire = ((GunState) displayItem.itemState).ammo >= ((ItemGunAsset) displayAsset).ammoPerShot;
 					}
 
 					if (hasEnoughAmmoToFire && Time.timeAsDouble - lastFire > fireTime)
@@ -559,11 +559,11 @@ namespace SDG.Unturned
 						{
 							if (Random.value <= sentryAsset.AmmoConsumptionProbability)
 							{
-								displayItem.state[10] -= ((ItemGunAsset) displayAsset).ammoPerShot;
+								((GunState) displayItem.itemState).ammo -= ((ItemGunAsset) displayAsset).ammoPerShot;
 							}
 						}
 
-						if (attachments.barrelAsset == null || !attachments.barrelAsset.isSilenced || displayItem.state[16] == 0)
+						if (attachments.barrelAsset == null || !attachments.barrelAsset.isSilenced || ((GunState) displayItem.itemState).barrelQuality == 0)
 						{
 							AlertTool.alert(transform.position, 48);
 						}

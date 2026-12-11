@@ -20,17 +20,17 @@ namespace SDG.Unturned
 				itemResult = status.searchResults[0];
 			}
 			byte quality;
-			byte[] state;
+			IItemState state;
 			Item item = itemResult?.Jar?.item ?? null;
 			if (item != null)
 			{
 				quality = item.quality;
-				state = item.state;
+				state = item.itemState;
 			}
 			else
 			{
 				quality = 100;
-				state = itemAsset.getState(false);
+				state = itemAsset.GetState(false);
 			}
 			SetItemAsset(itemAsset, quality, state);
 
@@ -69,7 +69,7 @@ namespace SDG.Unturned
 			ItemAsset itemAsset = output.FindItemAsset();
 
 			byte quality;
-			byte[] state;
+			IItemState state;
 			if (blueprintStatus.blueprint.transferState)
 			{
 				blueprintStatus.GetPreviewOutputTransferState(itemAsset, out quality, out state);
@@ -77,7 +77,7 @@ namespace SDG.Unturned
 			else
 			{
 				quality = 100;
-				state = itemAsset.getState();
+				state = itemAsset.GetState();
 			}
 			SetItemAsset(itemAsset, quality, state);
 
@@ -111,7 +111,7 @@ namespace SDG.Unturned
 			nameLabel.SizeScale_Y = descriptionLabel.IsVisible ? 0.5f : 1.0f;
 		}
 
-		private void SetItemAsset(ItemAsset itemAsset, byte quality, byte[] state)
+		private void SetItemAsset(ItemAsset itemAsset, byte quality, IItemState state)
 		{
 			if (currentAsset != itemAsset)
 			{

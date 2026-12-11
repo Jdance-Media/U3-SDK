@@ -130,6 +130,13 @@ namespace SDG.Unturned
 
 		public override void updateState(Asset asset, byte[] state)
 		{
+			SignState signState = new SignState();
+			signState.FromLegacyState(state);
+			UpdateState(asset, signState);
+		}
+
+		public override void UpdateState(Asset asset, IItemState state)
+		{
 			isLocked = ((ItemBarricadeAsset) asset).isLocked;
 
 			if (!Dedicator.IsDedicatedServer && !hasInitializedTextComponents)
@@ -173,21 +180,11 @@ namespace SDG.Unturned
 				}
 			}
 
-			_owner = new CSteamID(System.BitConverter.ToUInt64(state, 0));
-			_group = new CSteamID(System.BitConverter.ToUInt64(state, 8));
+			SignState signState = (SignState) state;
+			_owner = signState.owner;
+			_group = signState.group;
 
-			byte length = state[16];
-			if (length > 0)
-			{
-				Profiler.BeginSample("InteractableSign.UpdateState.ParseUTF8");
-				string loadedText = System.Text.Encoding.UTF8.GetString(state, 17, length);
-				Profiler.EndSample();
-				updateText(loadedText);
-			}
-			else
-			{
-				updateText(string.Empty);
-			}
+			updateText(signState.text ?? string.Empty);
 		}
 
 		public override bool checkUseable()

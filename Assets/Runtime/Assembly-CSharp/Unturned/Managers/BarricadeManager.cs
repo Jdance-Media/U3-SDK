@@ -49,8 +49,8 @@ namespace SDG.Unturned
 		/// </summary>
 		public const byte SAVEDATA_VERSION_INCLUDE_BUILD_ENUM = 18;
 		public const byte SAVEDATA_VERSION_REPLACE_EULER_ANGLES_WITH_QUATERNION = 19;
-		public const byte SAVEDATA_VERSION_ADDED_DYNAMIC_IDS = 20;
-		private const byte SAVEDATA_VERSION_NEWEST = SAVEDATA_VERSION_ADDED_DYNAMIC_IDS;
+		public const byte SAVEDATA_VERSION_REPLACED_ITEM_STATES = 20;
+		private const byte SAVEDATA_VERSION_NEWEST = SAVEDATA_VERSION_REPLACED_ITEM_STATES;
 		public static readonly byte SAVEDATA_VERSION = SAVEDATA_VERSION_NEWEST;
 		public static readonly byte BARRICADE_REGIONS = 2;
 
@@ -468,18 +468,8 @@ namespace SDG.Unturned
 			InteractableSign.SendChangeText.InvokeAndLoopback(sign.GetNetId(), ENetReliability.Reliable, GatherRemoteClientConnections(x, y, plant), trimmedText);
 
 			BarricadeDrop barricade = region.FindBarricadeByRootFast(sign.transform);
-			byte[] oldState = barricade.serversideData.barricade.state;
-			byte[] textState = System.Text.Encoding.UTF8.GetBytes(trimmedText);
-			byte[] newState = new byte[16 + 1 + textState.Length];
-
-			System.Buffer.BlockCopy(oldState, 0, newState, 0, 16);
-			newState[16] = (byte) textState.Length;
-			if (textState.Length > 0)
-			{
-				System.Buffer.BlockCopy(textState, 0, newState, 17, textState.Length);
-			}
-
-			barricade.serversideData.barricade.state = newState;
+			((SignState) barricade.serversideData.barricade.itemState).text = trimmedText;
+			barricade.serversideData.barricade.SyncLegacyState();
 		}
 
 		[System.Obsolete("Marked for removal.")]
@@ -519,9 +509,8 @@ namespace SDG.Unturned
 			InteractableStereo.SendTrack.InvokeAndLoopback(stereo.GetNetId(), ENetReliability.Reliable, GatherRemoteClientConnections(x, y, plant), track);
 
 			BarricadeDrop barricade = region.FindBarricadeByRootFast(stereo.transform);
-			byte[] state = barricade.serversideData.barricade.state;
-			System.GuidBuffer buffer = new System.GuidBuffer(track);
-			buffer.Write(state, 0);
+			((StereoState) barricade.serversideData.barricade.itemState).songGuid = track;
+			barricade.serversideData.barricade.SyncLegacyState();
 		}
 
 		[System.Obsolete("Marked for removal.")]
@@ -610,7 +599,8 @@ namespace SDG.Unturned
 		{
 			InteractableSafezone.SendPowered.InvokeAndLoopback(safezone.GetNetId(), ENetReliability.Reliable, GatherRemoteClientConnections(x, y, plant), isPowered);
 			BarricadeDrop barricade = region.FindBarricadeByRootFast(safezone.transform);
-			barricade.serversideData.barricade.state[0] = (byte) (safezone.isPowered ? 1 : 0);
+			((PowerState) barricade.serversideData.barricade.itemState).isPowered = safezone.isPowered;
+			barricade.serversideData.barricade.SyncLegacyState();
 		}
 
 		[System.Obsolete("Marked for removal.")]
@@ -655,7 +645,8 @@ namespace SDG.Unturned
 		{
 			BarricadeDrop barricade = region.FindBarricadeByRootFast(oxygenator.transform);
 			InteractableOxygenator.SendPowered.InvokeAndLoopback(oxygenator.GetNetId(), ENetReliability.Reliable, GatherRemoteClientConnections(x, y, plant), isPowered);
-			barricade.serversideData.barricade.state[0] = (byte) (oxygenator.isPowered ? 1 : 0);
+			((PowerState) barricade.serversideData.barricade.itemState).isPowered = oxygenator.isPowered;
+			barricade.serversideData.barricade.SyncLegacyState();
 		}
 
 		[System.Obsolete("Marked for removal.")]
@@ -700,7 +691,8 @@ namespace SDG.Unturned
 		{
 			BarricadeDrop barricade = region.FindBarricadeByRootFast(spot.transform);
 			InteractableSpot.SendPowered.InvokeAndLoopback(spot.GetNetId(), ENetReliability.Reliable, GatherRemoteClientConnections(x, y, plant), isPowered);
-			barricade.serversideData.barricade.state[0] = (byte) (spot.isPowered ? 1 : 0);
+			((PowerState) barricade.serversideData.barricade.itemState).isPowered = spot.isPowered;
+			barricade.serversideData.barricade.SyncLegacyState();
 		}
 
 		[System.Obsolete("Marked for removal.")]
@@ -767,7 +759,8 @@ namespace SDG.Unturned
 		{
 			BarricadeDrop barricade = region.FindBarricadeByRootFast(generator.transform);
 			InteractableGenerator.SendPowered.InvokeAndLoopback(generator.GetNetId(), ENetReliability.Reliable, GatherRemoteClientConnections(x, y, plant), isPowered);
-			barricade.serversideData.barricade.state[0] = (byte) (generator.isPowered ? 1 : 0);
+			((GeneratorState) barricade.serversideData.barricade.itemState).powerEnabled = generator.isPowered;
+			barricade.serversideData.barricade.SyncLegacyState();
 		}
 
 		[System.Obsolete("Marked for removal.")]
@@ -812,7 +805,8 @@ namespace SDG.Unturned
 		{
 			BarricadeDrop barricade = region.FindBarricadeByRootFast(fire.transform);
 			InteractableFire.SendLit.InvokeAndLoopback(fire.GetNetId(), ENetReliability.Reliable, GatherRemoteClientConnections(x, y, plant), isLit);
-			barricade.serversideData.barricade.state[0] = (byte) (fire.isLit ? 1 : 0);
+			((FireState) barricade.serversideData.barricade.itemState).isLit = fire.isLit;
+			barricade.serversideData.barricade.SyncLegacyState();
 		}
 
 		[System.Obsolete("Marked for removal.")]
@@ -857,7 +851,8 @@ namespace SDG.Unturned
 		{
 			BarricadeDrop barricade = region.FindBarricadeByRootFast(oven.transform);
 			InteractableOven.SendLit.InvokeAndLoopback(oven.GetNetId(), ENetReliability.Reliable, GatherRemoteClientConnections(x, y, plant), isLit);
-			barricade.serversideData.barricade.state[0] = (byte) (oven.isLit ? 1 : 0);
+			((FireState) barricade.serversideData.barricade.itemState).isLit = oven.isLit;
+			barricade.serversideData.barricade.SyncLegacyState();
 		}
 
 		[System.Obsolete("Marked for removal.")]
@@ -913,7 +908,8 @@ namespace SDG.Unturned
 					}
 
 					BarricadeDrop barricade = region.FindBarricadeByRootFast(transform);
-					System.BitConverter.GetBytes(planted).CopyTo(barricade.serversideData.barricade.state, 0);
+					((FarmState) barricade.serversideData.barricade.itemState).plantedTime = planted;
+					barricade.serversideData.barricade.SyncLegacyState();
 				}
 			}
 		}
@@ -963,7 +959,8 @@ namespace SDG.Unturned
 					}
 
 					BarricadeDrop barricade = region.FindBarricadeByRootFast(transform);
-					barricade.serversideData.barricade.state[0] = (byte) (isFull ? 1 : 0);
+					((RainBarrelState) barricade.serversideData.barricade.itemState).isFull = isFull;
+					barricade.serversideData.barricade.SyncLegacyState();
 				}
 			}
 		}
@@ -988,20 +985,20 @@ namespace SDG.Unturned
 				{
 					ushort id;
 					byte quality;
-					byte[] state;
+					IItemState state;
 					if (item != null)
 					{
 						id = item.id;
 						itemAsset = item.GetAsset();
 						quality = item.quality;
-						state = item.state;
+						state = item.itemState;
 					}
 					else
 					{
 						id = 0;
 						itemAsset = null;
 						quality = 0;
-						state = new byte[0];
+						state = null;
 					}
 					InteractableStorage.SendDisplayAsset.Invoke(storage.GetNetId(), ENetReliability.Reliable, GatherClientConnections(x, y, plant), itemAsset.ToReference(), quality, state, skin.ToReference(), mythic.ToReference(), tags, dynamicProps);
 				}
@@ -1066,7 +1063,8 @@ namespace SDG.Unturned
 		{
 			BarricadeDrop barricade = region.FindBarricadeByRootFast(door.transform);
 			InteractableDoor.SendOpen.InvokeAndLoopback(door.GetNetId(), ENetReliability.Reliable, GatherRemoteClientConnections(x, y, plant), isOpen);
-			barricade.serversideData.barricade.state[16] = (byte) (isOpen ? 1 : 0);
+			((DoorState) barricade.serversideData.barricade.itemState).isOpen = isOpen;
+			barricade.serversideData.barricade.SyncLegacyState();
 		}
 
 		[System.Obsolete("Marked for removal.")]
@@ -1081,7 +1079,7 @@ namespace SDG.Unturned
 			{
 				BarricadeData data = barricade.serversideData;
 
-				if (data.barricade.state.Length > 0)
+				if (data.barricade.itemState != null)
 				{
 					InteractableBed bed = barricade.interactable as InteractableBed;
 
@@ -1143,14 +1141,15 @@ namespace SDG.Unturned
 			for (ushort index = 0; index < region.drops.Count; index++)
 			{
 				BarricadeDrop barricade = region.drops[index];
-				if (barricade.serversideData.barricade.state.Length > 0)
+				if (barricade.serversideData.barricade.itemState != null)
 				{
 					InteractableBed bed = barricade.interactable as InteractableBed;
 
 					if (bed != null && bed.owner == owner)
 					{
 						InteractableBed.SendClaim.InvokeAndLoopback(bed.GetNetId(), ENetReliability.Reliable, GatherRemoteClientConnections(x, y, plant), CSteamID.Nil);
-						System.BitConverter.GetBytes(bed.owner.m_SteamID).CopyTo(barricade.serversideData.barricade.state, 0);
+						((BedState) barricade.serversideData.barricade.itemState).owner = bed.owner;
+						barricade.serversideData.barricade.SyncLegacyState();
 
 						return true;
 					}
@@ -1242,7 +1241,8 @@ namespace SDG.Unturned
 		{
 			BarricadeDrop barricade = region.FindBarricadeByRootFast(bed.transform);
 			InteractableBed.SendClaim.InvokeAndLoopback(bed.GetNetId(), ENetReliability.Reliable, GatherRemoteClientConnections(x, y, plant), steamID);
-			System.BitConverter.GetBytes(bed.owner.m_SteamID).CopyTo(barricade.serversideData.barricade.state, 0);
+			((BedState) barricade.serversideData.barricade.itemState).owner = bed.owner;
+			barricade.serversideData.barricade.SyncLegacyState();
 		}
 
 		[System.Obsolete("Marked for removal.")]
@@ -1510,7 +1510,7 @@ namespace SDG.Unturned
 			BarricadeData data = new BarricadeData(barricade, point, rotation, owner, group, Provider.time, instanceID);
 			NetId netId = NetIdRegistry.ClaimBlock(NETIDS_PER_BARRICADE);
 
-			Transform result = manager.spawnBarricade(region, barricade.asset.GUID, barricade.state, data.point, rotation, 100, data.owner, data.group, netId);
+			Transform result = manager.spawnBarricade(region, barricade.asset.GUID, barricade.itemState, data.point, rotation, 100, data.owner, data.group, netId);
 			if (result != null)
 			{
 				BarricadeDrop drop = region.drops.GetTail();
@@ -1541,7 +1541,7 @@ namespace SDG.Unturned
 				BarricadeDrop drop = region.drops.GetTail();
 				BarricadeData data = drop.serversideData;
 
-				SendSingleBarricade.Invoke(ENetReliability.Reliable, Provider.GatherRemoteClientConnections(), region._netId, barricade.asset.GUID, barricade.state, data.point, data.rotation, data.owner, data.group, drop.GetNetId());
+				SendSingleBarricadeV2.Invoke(ENetReliability.Reliable, Provider.GatherRemoteClientConnections(), region._netId, barricade.asset.GUID, GetReplicatedState(drop), data.point, data.rotation, data.owner, data.group, drop.GetNetId());
 
 				onBarricadeSpawned?.Invoke(region, drop);
 
@@ -1578,7 +1578,7 @@ namespace SDG.Unturned
 				BarricadeDrop drop = region.drops.GetTail();
 				BarricadeData data = drop.serversideData;
 
-				SendSingleBarricade.Invoke(ENetReliability.Reliable, Regions.GatherRemoteClientConnections(x, y, BARRICADE_REGIONS), NetId.INVALID, barricade.asset.GUID, barricade.state, data.point, data.rotation, data.owner, data.group, drop.GetNetId());
+				SendSingleBarricadeV2.Invoke(ENetReliability.Reliable, Regions.GatherRemoteClientConnections(x, y, BARRICADE_REGIONS), NetId.INVALID, barricade.asset.GUID, GetReplicatedState(drop), data.point, data.rotation, data.owner, data.group, drop.GetNetId());
 
 				onBarricadeSpawned?.Invoke(region, drop);
 
@@ -1732,7 +1732,7 @@ namespace SDG.Unturned
 			return rotation;
 		}
 
-		private Transform spawnBarricade(BarricadeRegion region, System.Guid assetGuid, byte[] state, Vector3 point, Quaternion rotation, byte hp, ulong owner, ulong group, NetId netId)
+		private Transform spawnBarricade(BarricadeRegion region, System.Guid assetGuid, IItemState state, Vector3 point, Quaternion rotation, byte hp, ulong owner, ulong group, NetId netId)
 		{
 			ThreadUtil.ConditionalAssertIsGameThread();
 
@@ -1855,27 +1855,27 @@ namespace SDG.Unturned
 				if (asset.build == EBuild.DOOR || asset.build == EBuild.GATE || asset.build == EBuild.SHUTTER || asset.build == EBuild.HATCH)
 				{
 					InteractableDoor door = barricade.GetOrAddComponent<InteractableDoor>();
-					door.updateState(asset, state);
+					door.UpdateState(asset, state);
 				}
 				else if (asset.build == EBuild.BED)
 				{
-					barricade.GetOrAddComponent<InteractableBed>().updateState(asset, state);
+					barricade.GetOrAddComponent<InteractableBed>().UpdateState(asset, state);
 				}
 				else if (asset.build == EBuild.STORAGE || asset.build == EBuild.STORAGE_WALL)
 				{
-					barricade.GetOrAddComponent<InteractableStorage>().updateState(asset, state);
+					barricade.GetOrAddComponent<InteractableStorage>().UpdateState(asset, state);
 				}
 				else if (asset.build == EBuild.FARM)
 				{
-					barricade.GetOrAddComponent<InteractableFarm>().updateState(asset, state);
+					barricade.GetOrAddComponent<InteractableFarm>().UpdateState(asset, state);
 				}
 				else if (asset.build == EBuild.TORCH || asset.build == EBuild.CAMPFIRE)
 				{
-					barricade.GetOrAddComponent<InteractableFire>().updateState(asset, state);
+					barricade.GetOrAddComponent<InteractableFire>().UpdateState(asset, state);
 				}
 				else if (asset.build == EBuild.OVEN)
 				{
-					barricade.GetOrAddComponent<InteractableOven>().updateState(asset, state);
+					barricade.GetOrAddComponent<InteractableOven>().UpdateState(asset, state);
 				}
 				else if (asset.build == EBuild.SPIKE || asset.build == EBuild.WIRE)
 				{
@@ -1885,36 +1885,36 @@ namespace SDG.Unturned
 						InteractableTrapTrigger triggerComponent = trapTrigger.gameObject.GetOrAddComponent<InteractableTrapTrigger>();
 						InteractableTrap trap = barricade.gameObject.GetOrAddComponent<InteractableTrap>();
 						triggerComponent.parentTrap = trap;
-						trap.updateState(asset, state);
+						trap.UpdateState(asset, state);
 					}
 				}
 				else if (asset.build == EBuild.CHARGE)
 				{
 					InteractableCharge charge = barricade.GetOrAddComponent<InteractableCharge>();
-					charge.updateState(asset, state);
+					charge.UpdateState(asset, state);
 
 					charge.owner = owner;
 					charge.group = group;
 				}
 				else if (asset.build == EBuild.GENERATOR)
 				{
-					barricade.GetOrAddComponent<InteractableGenerator>().updateState(asset, state);
+					barricade.GetOrAddComponent<InteractableGenerator>().UpdateState(asset, state);
 				}
 				else if (asset.build == EBuild.SPOT || asset.build == EBuild.CAGE)
 				{
-					barricade.GetOrAddComponent<InteractableSpot>().updateState(asset, state);
+					barricade.GetOrAddComponent<InteractableSpot>().UpdateState(asset, state);
 				}
 				else if (asset.build == EBuild.SAFEZONE)
 				{
-					barricade.GetOrAddComponent<InteractableSafezone>().updateState(asset, state);
+					barricade.GetOrAddComponent<InteractableSafezone>().UpdateState(asset, state);
 				}
 				else if (asset.build == EBuild.OXYGENATOR)
 				{
-					barricade.GetOrAddComponent<InteractableOxygenator>().updateState(asset, state);
+					barricade.GetOrAddComponent<InteractableOxygenator>().UpdateState(asset, state);
 				}
 				else if (asset.build == EBuild.SIGN || asset.build == EBuild.SIGN_WALL || asset.build == EBuild.NOTE)
 				{
-					barricade.GetOrAddComponent<InteractableSign>().updateState(asset, state);
+					barricade.GetOrAddComponent<InteractableSign>().UpdateState(asset, state);
 				}
 				else if (asset.build == EBuild.CLAIM)
 				{
@@ -1929,15 +1929,15 @@ namespace SDG.Unturned
 				}
 				else if (asset.build == EBuild.BARREL_RAIN)
 				{
-					barricade.GetOrAddComponent<InteractableRainBarrel>().updateState(asset, state);
+					barricade.GetOrAddComponent<InteractableRainBarrel>().UpdateState(asset, state);
 				}
 				else if (asset.build == EBuild.OIL)
 				{
-					barricade.GetOrAddComponent<InteractableOil>().updateState(asset, state);
+					barricade.GetOrAddComponent<InteractableOil>().UpdateState(asset, state);
 				}
 				else if (asset.build == EBuild.TANK)
 				{
-					barricade.GetOrAddComponent<InteractableTank>().updateState(asset, state);
+					barricade.GetOrAddComponent<InteractableTank>().UpdateState(asset, state);
 				}
 				else if (asset.build == EBuild.SENTRY || asset.build == EBuild.SENTRY_FREEFORM)
 				{
@@ -1945,27 +1945,27 @@ namespace SDG.Unturned
 					InteractablePower power = barricade.GetOrAddComponent<InteractablePower>();
 
 					sentry.power = power;
-					sentry.updateState(asset, state);
+					sentry.UpdateState(asset, state);
 					power.RefreshIsConnectedToPower();
 				}
 				else if (asset.build == EBuild.LIBRARY)
 				{
-					barricade.GetOrAddComponent<InteractableLibrary>().updateState(asset, state);
+					barricade.GetOrAddComponent<InteractableLibrary>().UpdateState(asset, state);
 				}
 				else if (asset.build == EBuild.MANNEQUIN)
 				{
-					barricade.GetOrAddComponent<InteractableMannequin>().updateState(asset, state);
+					barricade.GetOrAddComponent<InteractableMannequin>().UpdateState(asset, state);
 				}
 				else if (asset.build == EBuild.STEREO)
 				{
-					barricade.GetOrAddComponent<InteractableStereo>().updateState(asset, state);
+					barricade.GetOrAddComponent<InteractableStereo>().UpdateState(asset, state);
 				}
 				else if (asset.build == EBuild.CLOCK)
 				{
 					if (!Dedicator.IsDedicatedServer)
 					{
 						InteractableClock clock = barricade.GetOrAddComponent<InteractableClock>();
-						clock.updateState(asset, state);
+						clock.UpdateState(asset, state);
 					}
 				}
 				Profiler.EndSample();
@@ -2120,10 +2120,25 @@ namespace SDG.Unturned
 			throw new System.NotSupportedException("Barricades no longer function without a unique NetId");
 		}
 
+		[Obsolete("Marked for removal. Use SendSingleBarricadeV2.")]
 		private static readonly ClientStaticMethod<NetId, System.Guid, byte[], Vector3, Quaternion, ulong, ulong, NetId> SendSingleBarricade =
 			ClientStaticMethod<NetId, System.Guid, byte[], Vector3, Quaternion, ulong, ulong, NetId>.Get(ReceiveSingleBarricade);
+		[Obsolete("Marked for removal. Use ReceiveSingleBarricadeV2.")]
 		[SteamCall(ESteamCallValidation.ONLY_FROM_SERVER)]
 		public static void ReceiveSingleBarricade(in ClientInvocationContext context, NetId parentNetId, System.Guid assetId, byte[] state, [NetPakVector3(fracBitCount: POSITION_FRAC_BIT_COUNT)] Vector3 point, [NetPakSpecialQuaternion(yawBitCount: YAW_BIT_COUNT)] Quaternion rotation, ulong owner, ulong group, NetId netId)
+		{
+			ItemBarricadeAsset asset = Assets.find(assetId) as ItemBarricadeAsset;
+			IItemState itemState = asset?.GetState();
+			if (state != null)
+				itemState?.FromLegacyState(state);
+			ReceiveSingleBarricadeV2(context, parentNetId, assetId, itemState, point, rotation, owner, group, netId);
+		}
+
+		private static readonly ClientStaticMethod<NetId, System.Guid, IItemState, Vector3, Quaternion, ulong, ulong, NetId> SendSingleBarricadeV2 =
+			ClientStaticMethod<NetId, System.Guid, IItemState, Vector3, Quaternion, ulong, ulong, NetId>.Get(ReceiveSingleBarricadeV2);
+
+		[SteamCall(ESteamCallValidation.ONLY_FROM_SERVER)]
+		public static void ReceiveSingleBarricadeV2(in ClientInvocationContext context, NetId parentNetId, System.Guid assetId, IItemState state, [NetPakVector3(fracBitCount: POSITION_FRAC_BIT_COUNT)] Vector3 point, [NetPakSpecialQuaternion(yawBitCount: YAW_BIT_COUNT)] Quaternion rotation, ulong owner, ulong group, NetId netId)
 		{
 			BarricadeRegion region;
 			if (parentNetId.IsNull())
@@ -2256,11 +2271,7 @@ namespace SDG.Unturned
 
 					reader.ReadGuid(out instantiation.assetId);
 
-					byte stateLength;
-					reader.ReadUInt8(out stateLength);
-					byte[] state = new byte[stateLength];
-					reader.ReadBytes(state);
-					instantiation.state = state;
+					reader.ReadTypedItemState(out instantiation.state);
 
 					reader.ReadClampedVector3(out instantiation.position, fracBitCount: POSITION_FRAC_BIT_COUNT);
 					reader.ReadSpecialYawOrQuaternion(out instantiation.rotation, yawBitCount: YAW_BIT_COUNT);
@@ -2302,7 +2313,7 @@ namespace SDG.Unturned
 						// instanceID = 4
 						// health = 1
 						// TOTAL = 38 + unknown state length
-						size += 44 + region.drops[count].serversideData.barricade.state.Length;
+						size += 44 + region.drops[count].serversideData.barricade.state.Length + (region.drops[count].serversideData.barricade.itemState != null ? 128 : 0);
 
 						count++;
 
@@ -2362,58 +2373,9 @@ namespace SDG.Unturned
 			{
 				BarricadeDrop barricade = p.region.drops[p.index];
 				BarricadeData data = barricade.serversideData;
-				InteractableStorage storage = barricade.interactable as InteractableStorage;
 
 				writer.WriteGuid(barricade.asset.GUID);
-
-				if (storage != null) // this is far from ideal
-				{
-					byte[] state;
-
-					if (storage.isDisplay)
-					{
-						// Nelson 2024-04-30: Looks like UTF8.GetBytes throws an exception if input string
-						// is null, so I'm going through and ensuring we never pass null to it. I wonder if
-						// this is also the potential cause of some barricade networking issues.
-						string displayTags = storage.displayTags != null ? storage.displayTags : string.Empty;
-						byte[] tagsBytes = System.Text.Encoding.UTF8.GetBytes(displayTags);
-						string displayDynamicProps = storage.displayDynamicProps != null ? storage.displayDynamicProps : string.Empty;
-						byte[] dynamicPropsBytes = System.Text.Encoding.UTF8.GetBytes(displayDynamicProps);
-
-						state = new byte[16 + 2 + 1 + 1 + (storage.displayItem != null ? storage.displayItem.state.Length : 0) + 4 + 1 + tagsBytes.Length + 1 + dynamicPropsBytes.Length + 1];
-
-						if (storage.displayItem != null)
-						{
-							System.Array.Copy(System.BitConverter.GetBytes(NetItemIdRegistry.GetId(storage.displayItem.GetAsset()).DynamicId), 0, state, 16, 2);
-							state[18] = storage.displayItem.quality;
-							state[19] = (byte) storage.displayItem.state.Length;
-							System.Array.Copy(storage.displayItem.state, 0, state, 20, storage.displayItem.state.Length);
-							System.Array.Copy(System.BitConverter.GetBytes((ushort) (storage.GetDisplaySkinAsset()?.id ?? 0)), 0, state, 20 + storage.displayItem.state.Length, 2);
-							System.Array.Copy(System.BitConverter.GetBytes((ushort) (storage.GetDisplayMythicAsset()?.id ?? 0)), 0, state, 20 + storage.displayItem.state.Length + 2, 2);
-
-							state[20 + storage.displayItem.state.Length + 4] = (byte) tagsBytes.Length;
-							System.Array.Copy(tagsBytes, 0, state, 20 + storage.displayItem.state.Length + 5, tagsBytes.Length);
-
-							state[20 + storage.displayItem.state.Length + 5 + tagsBytes.Length] = (byte) dynamicPropsBytes.Length;
-							System.Array.Copy(dynamicPropsBytes, 0, state, 20 + storage.displayItem.state.Length + 5 + tagsBytes.Length + 1, dynamicPropsBytes.Length);
-
-							state[20 + storage.displayItem.state.Length + 5 + tagsBytes.Length + 1 + dynamicPropsBytes.Length] = storage.rot_comp;
-						}
-					}
-					else
-					{
-						state = new byte[16];
-					}
-					System.Array.Copy(data.barricade.state, 0, state, 0, 16);
-
-					writer.WriteUInt8((byte) state.Length);
-					writer.WriteBytes(state);
-				}
-				else
-				{
-					writer.WriteUInt8((byte) data.barricade.state.Length);
-					writer.WriteBytes(data.barricade.state);
-				}
+				writer.WriteTypedItemState(GetReplicatedState(barricade));
 
 				writer.WriteClampedVector3(data.point, fracBitCount: POSITION_FRAC_BIT_COUNT);
 				writer.WriteSpecialYawOrQuaternion(data.rotation, yawBitCount: YAW_BIT_COUNT);
@@ -2790,11 +2752,62 @@ namespace SDG.Unturned
 
 				System.Array.Copy(state, barricade.serversideData.barricade.state, size); // we copy it over because storage uses the steampacker to build its state
 
+				if (barricade.serversideData.barricade.itemState == null)
+				{
+					barricade.serversideData.barricade.itemState = barricade.asset.GetState();
+				}
+
+				barricade.serversideData.barricade.itemState?.FromLegacyState(new System.ReadOnlySpan<byte>(state, 0, size));
+
 				if (shouldReplicate)
 				{
 					BarricadeDrop.SendUpdateState.InvokeAndLoopback(barricade.GetNetId(), ENetReliability.Reliable, GatherRemoteClientConnections(x, y, plant), state);
 				}
 			}
+		}
+
+		public static void UpdateState(Transform transform, IItemState state)
+		{
+			UpdateStateInternal(transform, state, shouldReplicate: false);
+		}
+
+		public static void UpdateReplicatedState(Transform transform, IItemState state)
+		{
+			UpdateStateInternal(transform, state, shouldReplicate: true);
+		}
+
+		private static void UpdateStateInternal(Transform transform, IItemState state, bool shouldReplicate)
+		{
+#if WITH_GAME_THREAD_ASSERTIONS
+			ThreadUtil.assertIsGameThread();
+#endif
+
+			byte x;
+			byte y;
+			ushort plant;
+			BarricadeRegion region;
+			if (tryGetRegion(transform, out x, out y, out plant, out region))
+			{
+				BarricadeDrop barricade = region.FindBarricadeByRootTransform(transform);
+
+				barricade.serversideData.barricade.itemState = state;
+				barricade.serversideData.barricade.SyncLegacyState();
+
+				if (shouldReplicate)
+				{
+					BarricadeDrop.SendUpdateStateV2.InvokeAndLoopback(barricade.GetNetId(), ENetReliability.Reliable, GatherRemoteClientConnections(x, y, plant), state);
+				}
+			}
+		}
+
+		private static IItemState GetReplicatedState(BarricadeDrop drop)
+		{
+			if (drop.interactable is InteractableStorage storage)
+			{
+				return storage.GetClientStorageState();
+			}
+
+			return drop.serversideData.barricade.itemState;
 		}
 
 		private static void updateActivity(BarricadeRegion region, CSteamID owner, CSteamID group)
@@ -3104,7 +3117,7 @@ namespace SDG.Unturned
 							BarricadeData data = new BarricadeData(barricade, buildable.point, buildable.rotation, 0, 0, uint.MaxValue, ++instanceCount);
 							NetId netId = NetIdRegistry.ClaimBlock(NETIDS_PER_BARRICADE);
 
-							Transform spawnedInstance = manager.spawnBarricade(region, barricade.asset.GUID, barricade.state, data.point, data.rotation, (byte) Mathf.RoundToInt(barricade.health / (float) asset.health * 100), 0, 0, netId);
+							Transform spawnedInstance = manager.spawnBarricade(region, barricade.asset.GUID, barricade.itemState, data.point, data.rotation, (byte) Mathf.RoundToInt(barricade.health / (float) asset.health * 100), 0, 0, netId);
 							if (spawnedInstance != null)
 							{
 								BarricadeDrop drop = region.drops.GetTail();
@@ -3206,45 +3219,19 @@ namespace SDG.Unturned
 			UnturnedLog.info(message);
 		}
 
-		private static byte[] ConvertLoadedState(byte version, ItemBarricadeAsset asset, byte[] state)
+		private static IItemState CreateItemStateFromLegacy(byte version, ItemBarricadeAsset asset, byte[] state)
 		{
-			if (state == null || state.Length < 1)
+			IItemState itemState = asset.GetState();
+			if (itemState is StorageState storageState)
 			{
-				return state;
+				storageState.FromLegacyState(state, version);
+			}
+			else
+			{
+				itemState?.FromLegacyState(state);
 			}
 
-			try
-			{
-				if (version >= SAVEDATA_VERSION_ADDED_DYNAMIC_IDS)
-				{
-					return NetItemIdRegistry.ConvertToLegacyState(asset, state);
-				}
-
-				if (asset is ItemStorageAsset storageAsset)
-				{
-					return storageAsset.ConvertStateFromLegacyIds(state, version > 7);
-				}
-
-				return asset.ConvertStateFromLegacyIds(state);
-			}
-			catch (Exception e)
-			{
-				UnturnedLog.exception(e, $"Caught exception converting loaded state for barricade \"{asset.FriendlyName}\":");
-				return state;
-			}
-		}
-
-		private static byte[] ConvertStateForSave(ItemBarricadeAsset asset, byte[] state)
-		{
-			try
-			{
-				return NetItemIdRegistry.ConvertToSavedataState(asset, state);
-			}
-			catch (Exception e)
-			{
-				UnturnedLog.exception(e, $"Caught exception converting state to save for barricade \"{asset.FriendlyName}\":");
-				return state;
-			}
+			return itemState;
 		}
 
 		private static void loadRegion(byte version, River river, BarricadeRegion regionOverride)
@@ -3288,8 +3275,18 @@ namespace SDG.Unturned
 				ushort health = river.readUInt16();
 				LogLoading($"[{index + 1} of {count}] Health: {health}");
 
-				byte[] state = river.readBytes();
-				LogLoading($"[{index + 1} of {count}] State: {state.Length}");
+				IItemState itemState = null;
+				byte[] state = null;
+				if (version >= SAVEDATA_VERSION_REPLACED_ITEM_STATES)
+				{
+					itemState = river.ReadItemState();
+					LogLoading($"[{index + 1} of {count}] State: {itemState}");
+				}
+				else
+				{
+					state = river.readBytes();
+					LogLoading($"[{index + 1} of {count}] State: {state.Length}");
+				}
 
 				Vector3 point = river.readSingleVector3();
 				LogLoading($"[{index + 1} of {count}] Position: {point}");
@@ -3373,16 +3370,26 @@ namespace SDG.Unturned
 						}
 					}
 
-					state = ConvertLoadedState(version, asset, state);
-
-					if (asset.type == EItemType.TANK && state.Length < 2)
+					if (version >= SAVEDATA_VERSION_REPLACED_ITEM_STATES)
 					{
-						state = asset.getState(EItemOrigin.ADMIN);
+						if (itemState == null)
+						{
+							itemState = asset.GetState(EItemOrigin.ADMIN);
+						}
 					}
-
-					if (asset.build == EBuild.OIL && state.Length < 2)
+					else
 					{
-						state = asset.getState(EItemOrigin.ADMIN);
+						if (asset.type == EItemType.TANK && state.Length < 2)
+						{
+							state = asset.getState(EItemOrigin.ADMIN);
+						}
+
+						if (asset.build == EBuild.OIL && state.Length < 2)
+						{
+							state = asset.getState(EItemOrigin.ADMIN);
+						}
+
+						itemState = CreateItemStateFromLegacy(version, asset, state);
 					}
 
 					BarricadeRegion region = regionOverride;
@@ -3398,11 +3405,11 @@ namespace SDG.Unturned
 					}
 
 					NetId netId = NetIdRegistry.ClaimBlock(NETIDS_PER_BARRICADE);
-					Transform spawnedInstance = manager.spawnBarricade(region, asset.GUID, state, point, rotation, (byte) Mathf.RoundToInt(health / (float) asset.health * 100), owner, group, netId);
+					Transform spawnedInstance = manager.spawnBarricade(region, asset.GUID, itemState, point, rotation, (byte) Mathf.RoundToInt(health / (float) asset.health * 100), owner, group, netId);
 					if (spawnedInstance != null)
 					{
 						BarricadeDrop drop = region.drops.GetTail();
-						BarricadeData serversideData = new BarricadeData(new Barricade(asset, health, state), point, rotation, owner, group, activeDate, instanceID);
+						BarricadeData serversideData = new BarricadeData(new Barricade(asset, health, itemState), point, rotation, owner, group, activeDate, instanceID);
 						drop.serversideData = serversideData;
 #pragma warning disable
 						region.barricades.Add(serversideData);
@@ -3440,7 +3447,7 @@ namespace SDG.Unturned
 						river.writeGUID(barricade.asset.GUID);
 						river.writeUInt32(data.instanceID);
 						river.writeUInt16(data.barricade.health);
-						river.writeBytes(ConvertStateForSave(data.barricade.asset, data.barricade.state));
+						river.WriteItemState(data.barricade.itemState);
 						river.writeSingleVector3(data.point);
 						river.writeSingleQuaternion(data.rotation);
 						river.writeUInt64(data.owner);

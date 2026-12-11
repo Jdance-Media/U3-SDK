@@ -61,11 +61,15 @@ namespace SDG.Unturned
 			set => quality = value;
 		}
 
+		[Obsolete("Marked for removal. Use itemState. Read-only mirror.")]
 		public byte[] state;
+
+		public IItemState itemState { get; internal set; }
 
 		/// <summary>
 		/// Exposed for Rocket transition to modules backwards compatibility.
 		/// </summary>
+		[Obsolete("Marked for removal. Use itemState. Read-only mirror.")]
 		public byte[] metadata
 		{
 			get => state;
@@ -124,7 +128,8 @@ namespace SDG.Unturned
 				quality = MathfEx.Clamp(asset.quality, 0, 100);
 			}
 
-			state = asset.getState(origin);
+			itemState = asset.GetState(origin);
+			state = itemState?.ToLegacyState() ?? new byte[0];
 		}
 
 		[Obsolete("Marked for removal. Do not use legacy IDs for resolving assets. Use ctor (ItemAsset, EItemOrigin).")]
@@ -159,7 +164,8 @@ namespace SDG.Unturned
 				quality = MathfEx.Clamp(asset.quality, 0, 100);
 			}
 
-			state = asset.getState(origin);
+			itemState = asset.GetState(origin);
+			state = itemState?.ToLegacyState() ?? new byte[0];
 		}
 
 		[Obsolete("Marked for removal. Do not use legacy IDs for resolving assets. Use ctor (ItemAsset, bool, byte).")]
@@ -190,7 +196,8 @@ namespace SDG.Unturned
 				amount = MathfEx.Max(asset.count, 1);
 			}
 
-			state = asset.getState(origin);
+			itemState = asset.GetState(origin);
+			state = itemState?.ToLegacyState() ?? new byte[0];
 		}
 
 		[Obsolete("Marked for removal. Do not use legacy IDs for resolving assets. Use ctor (ItemAsset, EItemOrigin, byte).")]
@@ -217,7 +224,8 @@ namespace SDG.Unturned
 				amount = MathfEx.Max(asset.count, 1);
 			}
 
-			state = asset.getState(origin);
+			itemState = asset.GetState(origin);
+			state = itemState?.ToLegacyState() ?? new byte[0];
 		}
 
 		[Obsolete("Marked for removal. Do not use legacy IDs for resolving assets. Use ctor (ItemAsset, byte, byte).")]
@@ -236,7 +244,8 @@ namespace SDG.Unturned
 				return;
 			}
 
-			state = asset.getState();
+			itemState = asset.GetState();
+			state = itemState?.ToLegacyState() ?? new byte[0];
 		}
 
 		public Item(ItemAsset asset, byte newAmount, byte newQuality)
@@ -252,10 +261,11 @@ namespace SDG.Unturned
 			quality = newQuality;
 			amount = newAmount;
 
-			state = asset.getState();
+			itemState = asset.GetState();
+			state = itemState?.ToLegacyState() ?? new byte[0];
 		}
 
-		[Obsolete("Marked for removal. Do not use legacy IDs for resolving assets. Use ctor (ItemAsset, byte, byte, byte[]).")]
+		[Obsolete("Marked for removal. Do not use legacy IDs for resolving assets. Use ctor (ItemAsset, byte, byte, IItemState).")]
 		public Item(ushort newID, byte newAmount, byte newQuality, byte[] newState)
 		{
 			_id = newID;
@@ -264,9 +274,11 @@ namespace SDG.Unturned
 			amount = newAmount;
 			quality = newQuality;
 			state = newState != null ? newState : new byte[0]; // All code assumes state is not null.
+			itemState = asset?.GetState();
+			itemState?.FromLegacyState(state);
 		}
 
-		public Item(ItemAsset asset, byte newAmount, byte newQuality, byte[] newState)
+		public Item(ItemAsset asset, byte newAmount, byte newQuality, IItemState newState)
 		{
 			if (asset == null)
 			{
@@ -278,7 +290,17 @@ namespace SDG.Unturned
 			_guid = asset.GUID;
 			amount = newAmount;
 			quality = newQuality;
-			state = newState != null ? newState : new byte[0];
+			itemState = newState;
+			state = newState?.ToLegacyState() ?? new byte[0];
+		}
+
+		internal Item(Guid newGuid, byte newAmount, byte newQuality, IItemState newState)
+		{
+			_guid = newGuid;
+			amount = newAmount;
+			quality = newQuality;
+			itemState = newState;
+			state = newState?.ToLegacyState() ?? new byte[0];
 		}
 
 		public override string ToString()

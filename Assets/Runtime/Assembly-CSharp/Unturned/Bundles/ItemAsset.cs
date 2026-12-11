@@ -256,19 +256,37 @@ namespace SDG.Unturned
 			protected set;
 		}
 
+		[System.Obsolete("Marked for removal.")]
 		public byte[] getState()
 		{
-			return getState(false);
+			return GetState(false)?.ToLegacyState() ?? new byte[0];
 		}
 
+		public IItemState GetState()
+		{
+			return GetState(false);
+		}
+
+		[System.Obsolete("Marked for removal.")]
 		public byte[] getState(bool isFull)
 		{
-			return getState(isFull ? EItemOrigin.ADMIN : EItemOrigin.WORLD);
+			return GetState(isFull ? EItemOrigin.ADMIN : EItemOrigin.WORLD)?.ToLegacyState() ?? new byte[0];
 		}
 
+		public IItemState GetState(bool isFull)
+		{
+			return GetState(isFull ? EItemOrigin.ADMIN : EItemOrigin.WORLD);
+		}
+
+		[System.Obsolete("Marked for removal.")]
 		public virtual byte[] getState(EItemOrigin origin)
 		{
-			return new byte[0];
+			return GetState(origin)?.ToLegacyState() ?? new byte[0];
+		}
+
+		public virtual IItemState GetState(EItemOrigin origin)
+		{
+			return null;
 		}
 
 		public virtual void BuildDescription(ItemDescriptionBuilder builder, Item itemInstance)
@@ -574,7 +592,7 @@ namespace SDG.Unturned
 		public void applySkinBaseTextures(Material material)
 		{
 			ItemAsset baseItem = sharedSkinLookupRef.Get<ItemAsset>();
-			if (sharedSkinLookupRef.IsAssigned && baseItem.GUID != this.GUID)
+			if (baseItem != null && baseItem.GUID != this.GUID)
 			{
 				if (baseItem != null)
 				{
@@ -593,7 +611,7 @@ namespace SDG.Unturned
 		/// </summary>
 		public ushort sharedSkinLookupID
 		{
-			get { return sharedSkinLookupRef.LegacyId; }
+			get { return sharedSkinLookupRef.LegacyId != 0 ? sharedSkinLookupRef.LegacyId : (sharedSkinLookupRef.Get()?.id ?? id); }
 		}
 
 		public CachingBcAssetRef sharedSkinLookupRef { get; protected set; }
@@ -810,7 +828,7 @@ namespace SDG.Unturned
 
 			isPro = p.data.ContainsKey("Pro");
 
-			if (id < 2000 && !OriginAllowsVanillaLegacyId && !p.data.ContainsKey("Bypass_ID_Limit"))
+			if (id != 0 && id < 2000 && !OriginAllowsVanillaLegacyId && !p.data.ContainsKey("Bypass_ID_Limit"))
 			{
 				throw new System.NotSupportedException("ID < 2000");
 			}
@@ -1056,7 +1074,7 @@ namespace SDG.Unturned
 						}
 					}
 
-					if (id < 2000 && (type == EItemType.GUN || type == EItemType.MELEE))
+					if (id != 0 && id < 2000 && (type == EItemType.GUN || type == EItemType.MELEE))
 					{
 						if (item.transform.Find("Stat_Tracker") == null)
 						{
@@ -1226,7 +1244,7 @@ namespace SDG.Unturned
 			}
 
 			// Only official content has skins, so we only check the official ID range of [1, 2000).
-			if (!Dedicator.IsDedicatedServer && id < 2000 && doesItemTypeHaveSkins)
+			if (!Dedicator.IsDedicatedServer && id != 0 && id < 2000 && doesItemTypeHaveSkins)
 			{
 				_albedoBase = p.bundle.load<Texture2D>("Albedo_Base");
 				_metallicBase = p.bundle.load<Texture2D>("Metallic_Base");

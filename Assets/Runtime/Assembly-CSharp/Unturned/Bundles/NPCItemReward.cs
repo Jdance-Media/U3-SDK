@@ -115,7 +115,7 @@ namespace SDG.Unturned
 						ItemMagazineAsset magazineAsset = hasMagazineOverride ? magazineRef.Get<ItemMagazineAsset>() : gunAsset.SelectDefaultMagazine();
 
 						byte spawnAmmo = ammo > -1 ? MathfEx.ClampToByte(ammo) : gunAsset.ammoMax;
-						byte[] state = gunAsset.GetState(sightAsset, tacticalAsset, gripAsset, barrelAsset, magazineAsset, spawnAmmo);
+						GunState state = gunAsset.GetState(sightAsset, tacticalAsset, gripAsset, barrelAsset, magazineAsset, spawnAmmo);
 						item = new Item(asset, 1, 100, state);
 					}
 					else
@@ -202,7 +202,7 @@ namespace SDG.Unturned
 
 			rewardBox.AddChild(itemImage);
 
-			itemImage.Refresh(itemAsset, 100, itemAsset.getState(false), Mathf.RoundToInt(itemImage.SizeOffset_X), Mathf.RoundToInt(itemImage.SizeOffset_Y));
+			itemImage.Refresh(itemAsset, 100, itemAsset.GetState(false), Mathf.RoundToInt(itemImage.SizeOffset_X), Mathf.RoundToInt(itemImage.SizeOffset_Y));
 
 			ISleekLabel rewardLabel = Glazier.Get().CreateLabel();
 			rewardLabel.PositionOffset_X = 10 + itemImage.SizeOffset_X;

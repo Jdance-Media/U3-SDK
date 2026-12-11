@@ -43,16 +43,16 @@ namespace SDG.Unturned
 		public void Refresh(ItemAsset itemAsset, int widthOverride, int heightOverride)
 		{
 			ValidateNotDestroyed();
-			expectedHandle = ItemTool.GetIcon(itemAsset, 100, itemAsset.getState(), widthOverride, heightOverride, OnIconReady);
+			expectedHandle = ItemTool.GetIcon(itemAsset, 100, itemAsset.GetState(), widthOverride, heightOverride, OnIconReady);
 		}
 
-		public void Refresh(ItemAsset itemAsset, byte quality, byte[] state)
+		public void Refresh(ItemAsset itemAsset, byte quality, IItemState state)
 		{
 			ValidateNotDestroyed();
 			expectedHandle = ItemTool.GetIcon(itemAsset, quality, state, OnIconReady);
 		}
 
-		public void Refresh(ItemAsset itemAsset, byte quality, byte[] state, int widthOverride, int heightOverride)
+		public void Refresh(ItemAsset itemAsset, byte quality, IItemState state, int widthOverride, int heightOverride)
 		{
 			ValidateNotDestroyed();
 			expectedHandle = ItemTool.GetIcon(itemAsset, quality, state, widthOverride, heightOverride, OnIconReady);

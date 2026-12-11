@@ -150,12 +150,22 @@ namespace SDG.Unturned
 		/// </summary>
 		private SkinAsset useableSkin;
 
-		private byte[] _state;
+		[Obsolete("Marked for removal. Use itemState. Read-only mirror.")]
 		public byte[] state
 		{
-			set => _state = value;
-			get => _state;
+			set
+			{
+				IItemState newState = asset?.GetState();
+				if (value != null)
+					newState?.FromLegacyState(value);
+				_state = newState;
+			}
+			get => _state?.ToLegacyState() ?? new byte[0];
 		}
+
+		internal IItemState _state;
+
+		public IItemState itemState { get => _state; set => _state = value; }
 
 		private byte _quality;
 		public byte quality
@@ -510,7 +520,7 @@ namespace SDG.Unturned
 
 		public bool getUseableStatTrackerValue(out EStatTrackerType type, out int kills)
 		{
-			return channel.owner.GetStatTrackerValue(asset?.sharedSkinLookupRef.Get<ItemAsset>(), out type, out kills);
+			return channel.owner.GetStatTrackerValue(asset?.sharedSkinLookupRef.Get<ItemAsset>() ?? asset, out type, out kills);
 		}
 
 		protected bool getSlot0StatTrackerValue(out EStatTrackerType type, out int kills)
@@ -518,7 +528,7 @@ namespace SDG.Unturned
 			ItemJar jar = player.inventory.getItem(0, 0);
 			if (jar != null)
 			{
-				return channel.owner.GetStatTrackerValue(jar.GetAsset()?.sharedSkinLookupRef.Get<ItemAsset>(), out type, out kills);
+				return channel.owner.GetStatTrackerValue(jar.GetAsset()?.sharedSkinLookupRef.Get<ItemAsset>() ?? jar.item.GetAsset(), out type, out kills);
 			}
 			else
 			{
@@ -848,10 +858,14 @@ namespace SDG.Unturned
 		[Obsolete("Marked for removal. Use version that takes ItemAsset.")]
 		private void updateSlot(byte slot, ushort id, byte[] state)
 		{
-			UpdateSlot(slot, Assets.find(EAssetType.ITEM, id) as ItemAsset, state);
+			ItemAsset itemAsset = Assets.find(EAssetType.ITEM, id) as ItemAsset;
+			IItemState newState = itemAsset?.GetState();
+			if (state != null)
+				newState?.FromLegacyState(state);
+			UpdateSlot(slot, itemAsset, newState);
 		}
 
-		private void UpdateSlot(byte slot, ItemAsset itemAsset, byte[] state)
+		private void UpdateSlot(byte slot, ItemAsset itemAsset, IItemState itemState)
 		{
 			if (Dedicator.IsDedicatedServer)
 			{
@@ -897,13 +911,15 @@ namespace SDG.Unturned
 				{
 					Characters.active.primaryItem = itemAsset?.id ?? 0;
 					Characters.active.primaryAsset = itemAsset;
-					Characters.active.primaryState = NetItemIdRegistry.ConvertToSavedataState(itemAsset, state);
+					Characters.active.primaryState = itemState?.ToLegacyState() ?? new byte[0];
+					Characters.active.primaryItemState = itemState;
 				}
 				else if (slot == 1)
 				{
 					Characters.active.secondaryItem = itemAsset?.id ?? 0;
 					Characters.active.secondaryAsset = itemAsset;
-					Characters.active.secondaryState = NetItemIdRegistry.ConvertToSavedataState(itemAsset, state);
+					Characters.active.secondaryState = itemState?.ToLegacyState() ?? new byte[0];
+					Characters.active.secondaryItemState = itemState;
 				}
 			}
 
@@ -919,7 +935,7 @@ namespace SDG.Unturned
 				MythicAsset mythicAsset = null;
 				bool isSharedSkin = itemAsset != null && !itemAsset.sharedSkinLookupRef.IsReferenceTo(itemAsset);
 				ItemAsset skinLookupAsset = isSharedSkin ? itemAsset.sharedSkinLookupRef.Get<ItemAsset>() : itemAsset;
-				if (channel.owner.skinItems != null && channel.owner.itemSkins != null && channel.owner.GetItemSkinItemDefID(skinLookupAsset, out item))
+				if (channel.owner.skinItems != null && channel.owner.itemGuidToSkinItemDefId != null && channel.owner.GetItemSkinItemDefID(skinLookupAsset, out item))
 				{
 					if (!isSharedSkin || itemAsset.SharedSkinShouldApplyVisuals)
 					{
@@ -942,7 +958,7 @@ namespace SDG.Unturned
 					statTrackerCallback = getSlot1StatTrackerValue;
 				}
 
-				Transform model = ItemTool.InstantiateItem(100, state, false, itemAsset, skinAsset, /*shouldDestroyColliders*/ true, tempThirdMeshes[slot], out tempThirdMaterials[slot], statTrackerCallback);
+				Transform model = ItemTool.InstantiateItem(100, itemState, false, itemAsset, skinAsset, /*shouldDestroyColliders*/ true, tempThirdMeshes[slot], out tempThirdMaterials[slot], statTrackerCallback);
 
 				// Without rigidbody the vehicle physics get stuck driving straight...
 				// Keep this for mods that disable collider removal.
@@ -1013,7 +1029,7 @@ namespace SDG.Unturned
 				if (characterSlots != null)
 				{
 					// characterModel keeps colliders so it can be clicked in the inventory screen.
-					model = ItemTool.getItem(100, state, false, itemAsset, skinAsset, tempCharacterMeshes[slot], out tempCharacterMaterials[slot], statTrackerCallback);
+					model = ItemTool.GetItem(100, itemState, false, itemAsset, skinAsset, tempCharacterMeshes[slot], out tempCharacterMaterials[slot], statTrackerCallback);
 					fixStatTrackerHookScale(model);
 					syncStatTrackTrackerVisibility(model);
 
@@ -1092,7 +1108,7 @@ namespace SDG.Unturned
 				return;
 			}
 
-			if (player.clothing.glassesState.Length != 1)
+			if (player.clothing.glassesItemState == null)
 			{
 				return;
 			}
@@ -1136,12 +1152,16 @@ namespace SDG.Unturned
 				return;
 			}
 
-			if (player.clothing.glassesState.Length != 1)
+			if (player.clothing.glassesItemState == null)
 			{
 				return;
 			}
 
-			player.clothing.glassesState[0] = (byte) (player.clothing.glassesState[0] == 0 ? 1 : 0);
+			if (player.clothing.glassesItemState is GlassesState glassesState)
+			{
+				glassesState.visionEnabled = !glassesState.visionEnabled;
+				player.clothing.glassesState = glassesState.ToLegacyState();
+			}
 			updateVision();
 		}
 
@@ -1158,13 +1178,17 @@ namespace SDG.Unturned
 		[SteamCall(ESteamCallValidation.ONLY_FROM_SERVER, legacyName = nameof(tellSlot))]
 		public void ReceiveSlot(byte slot, ushort id, byte[] state)
 		{
-			UpdateSlot(slot, Assets.find(EAssetType.ITEM, id) as ItemAsset, state);
+			ItemAsset itemAsset = Assets.find(EAssetType.ITEM, id) as ItemAsset;
+			IItemState itemState = itemAsset?.GetState();
+			if (state != null)
+				itemState?.FromLegacyState(state);
+			UpdateSlot(slot, itemAsset, itemState);
 		}
 
-		private static readonly ClientInstanceMethod<byte, AssetReference<ItemAsset>, byte[]> SendSlotAsset = ClientInstanceMethod<byte, AssetReference<ItemAsset>, byte[]>.Get(typeof(PlayerEquipment), nameof(ReceiveSlotAsset));
+		private static readonly ClientInstanceMethod<byte, AssetReference<ItemAsset>, IItemState> SendSlotAsset = ClientInstanceMethod<byte, AssetReference<ItemAsset>, IItemState>.Get(typeof(PlayerEquipment), nameof(ReceiveSlotAsset));
 
 		[SteamCall(ESteamCallValidation.ONLY_FROM_SERVER)]
-		public void ReceiveSlotAsset(byte slot, AssetReference<ItemAsset> itemRef, byte[] state)
+		public void ReceiveSlotAsset(byte slot, AssetReference<ItemAsset> itemRef, IItemState state)
 		{
 			UpdateSlot(slot, itemRef.Find(), state);
 		}
@@ -1175,21 +1199,33 @@ namespace SDG.Unturned
 			ReceiveUpdateStateTemp(newState);
 		}
 
+		[Obsolete("Marked for removal. Use SendUpdateStateTempV2.")]
 		private static readonly ClientInstanceMethod<byte[]> SendUpdateStateTemp = ClientInstanceMethod<byte[]>.Get(typeof(PlayerEquipment), nameof(ReceiveUpdateStateTemp));
+		[Obsolete("Marked for removal. Use ReceiveUpdateStateTempV2.")]
 		[SteamCall(ESteamCallValidation.ONLY_FROM_SERVER, legacyName = nameof(tellUpdateStateTemp))]
 		public void ReceiveUpdateStateTemp(byte[] newState)
 		{
+			IItemState itemState = asset?.GetState();
+			itemState?.FromLegacyState(newState);
+			ReceiveUpdateStateTempV2(itemState);
+		}
+
+		private static readonly ClientInstanceMethod<IItemState> SendUpdateStateTempV2 = ClientInstanceMethod<IItemState>.Get(typeof(PlayerEquipment), nameof(ReceiveUpdateStateTempV2));
+
+		[SteamCall(ESteamCallValidation.ONLY_FROM_SERVER)]
+		public void ReceiveUpdateStateTempV2(IItemState newState)
+		{
 			_state = newState;
 
-			if (useable != null)
+			if (useable != null && _state != null)
 			{
 				try
 				{
-					useable.updateState(state);
+					useable.UpdateState(_state);
 				}
 				catch (System.Exception exception)
 				{
-					UnturnedLog.warn("{0} raised an exception during ReceiveUpdateStateTemp.updateState:", asset);
+					UnturnedLog.warn("{0} raised an exception during ReceiveUpdateStateTempV2.UpdateState:", asset);
 					UnturnedLog.exception(exception);
 				}
 			}
@@ -1201,9 +1237,21 @@ namespace SDG.Unturned
 			ReceiveUpdateState(page, index, newState);
 		}
 
+		[Obsolete("Marked for removal. Use SendUpdateStateV2.")]
 		private static readonly ClientInstanceMethod<byte, byte, byte[]> SendUpdateState = ClientInstanceMethod<byte, byte, byte[]>.Get(typeof(PlayerEquipment), nameof(ReceiveUpdateState));
+		[Obsolete("Marked for removal. Use ReceiveUpdateStateV2.")]
 		[SteamCall(ESteamCallValidation.ONLY_FROM_SERVER, legacyName = nameof(tellUpdateState))]
 		public void ReceiveUpdateState(byte page, byte index, byte[] newState)
+		{
+			IItemState itemState = asset?.GetState();
+			itemState?.FromLegacyState(newState);
+			ReceiveUpdateStateV2(page, index, itemState);
+		}
+
+		private static readonly ClientInstanceMethod<byte, byte, IItemState> SendUpdateStateV2 = ClientInstanceMethod<byte, byte, IItemState>.Get(typeof(PlayerEquipment), nameof(ReceiveUpdateStateV2));
+
+		[SteamCall(ESteamCallValidation.ONLY_FROM_SERVER)]
+		public void ReceiveUpdateStateV2(byte page, byte index, IItemState newState)
 		{
 			if (thirdSlots == null)
 			{
@@ -1228,18 +1276,18 @@ namespace SDG.Unturned
 
 			if (channel.IsLocalPlayer || Provider.isServer)
 			{
-				player.inventory.updateState(page, index, state);
+				player.inventory.UpdateState(page, index, _state);
 			}
 
-			if (useable != null)
+			if (useable != null && _state != null)
 			{
 				try
 				{
-					useable.updateState(state);
+					useable.UpdateState(_state);
 				}
 				catch (System.Exception exception)
 				{
-					UnturnedLog.warn("{0} raised an exception during tellUpdateState.updateState:", asset);
+					UnturnedLog.warn("{0} raised an exception during ReceiveUpdateStateV2.UpdateState:", asset);
 					UnturnedLog.exception(exception);
 				}
 			}
@@ -1281,7 +1329,7 @@ namespace SDG.Unturned
 					GameObject prefab = asset.equipablePrefab != null ? asset.equipablePrefab : asset.item;
 
 					// characterModel keeps colliders so it can be clicked in the inventory screen.
-					_characterModel = ItemTool.getItem(100, state, false, asset, skinAsset, tempCharacterMesh, out tempCharacterMaterial, getUseableStatTrackerValue, prefabOverride: prefab);
+					_characterModel = ItemTool.GetItem(100, _state, false, asset, skinAsset, tempCharacterMesh, out tempCharacterMaterial, getUseableStatTrackerValue, prefabOverride: prefab);
 					fixStatTrackerHookScale(_characterModel);
 					syncStatTrackTrackerVisibility(_characterModel);
 					characterEventComponent = _characterModel.GetComponent<UseableEventHook>();
@@ -1342,10 +1390,24 @@ namespace SDG.Unturned
 			ReceiveEquip(page, x, y, asset?.GUID ?? System.Guid.Empty, newQuality, newState, new NetId());
 		}
 
+		[Obsolete("Marked for removal. Use SendEquipV2.")]
 		private static readonly ClientInstanceMethod<byte, byte, byte, System.Guid, byte, byte[], NetId> SendEquip
 			= ClientInstanceMethod<byte, byte, byte, System.Guid, byte, byte[], NetId>.Get(typeof(PlayerEquipment), nameof(ReceiveEquip));
+		[Obsolete("Marked for removal. Use ReceiveEquipV2.")]
 		[SteamCall(ESteamCallValidation.ONLY_FROM_SERVER, legacyName = nameof(tellEquip))]
 		public void ReceiveEquip(byte page, byte x, byte y, System.Guid newAssetGuid, byte newQuality, byte[] newState, NetId useableNetId)
+		{
+			ItemAsset itemAsset = Assets.find(newAssetGuid) as ItemAsset;
+			IItemState itemState = itemAsset?.GetState();
+			itemState?.FromLegacyState(newState);
+			ReceiveEquipV2(page, x, y, newAssetGuid, newQuality, itemState, useableNetId);
+		}
+
+		private static readonly ClientInstanceMethod<byte, byte, byte, System.Guid, byte, IItemState, NetId> SendEquipV2
+			= ClientInstanceMethod<byte, byte, byte, System.Guid, byte, IItemState, NetId>.Get(typeof(PlayerEquipment), nameof(ReceiveEquipV2));
+
+		[SteamCall(ESteamCallValidation.ONLY_FROM_SERVER)]
+		public void ReceiveEquipV2(byte page, byte x, byte y, System.Guid newAssetGuid, byte newQuality, IItemState newState, NetId useableNetId)
 		{
 			if (thirdSlots == null)
 			{
@@ -1513,7 +1575,7 @@ namespace SDG.Unturned
 				{
 					ClientAssetIntegrity.QueueRequest(_asset);
 
-					_firstModel = ItemTool.InstantiateItem(quality, state, true, asset, useableSkin, /*shouldDestroyColliders*/ true, tempFirstMesh, out tempFirstMaterial, getUseableStatTrackerValue, prefabOverride: prefab);
+					_firstModel = ItemTool.InstantiateItem(quality, _state, true, asset, useableSkin, /*shouldDestroyColliders*/ true, tempFirstMesh, out tempFirstMaterial, getUseableStatTrackerValue, prefabOverride: prefab);
 					fixStatTrackerHookScale(_firstModel);
 					syncStatTrackTrackerVisibility(_firstModel);
 					firstEventComponent = firstModel.GetComponent<UseableEventHook>();
@@ -1567,7 +1629,7 @@ namespace SDG.Unturned
 					}
 
 					// characterModel keeps colliders so it can be clicked in the inventory screen.
-					_characterModel = ItemTool.getItem(quality, state, false, asset, useableSkin, tempCharacterMesh, out tempCharacterMaterial, getUseableStatTrackerValue, prefabOverride: prefab);
+					_characterModel = ItemTool.GetItem(quality, _state, false, asset, useableSkin, tempCharacterMesh, out tempCharacterMaterial, getUseableStatTrackerValue, prefabOverride: prefab);
 					fixStatTrackerHookScale(_characterModel);
 					syncStatTrackTrackerVisibility(_characterModel);
 
@@ -1619,7 +1681,7 @@ namespace SDG.Unturned
 					}
 				}
 
-				_thirdModel = ItemTool.InstantiateItem(quality, state, false, asset, useableSkin, /*shouldDestroyColliders*/ true, tempThirdMesh, out tempThirdMaterial, getUseableStatTrackerValue, prefabOverride: prefab);
+				_thirdModel = ItemTool.InstantiateItem(quality, _state, false, asset, useableSkin, /*shouldDestroyColliders*/ true, tempThirdMesh, out tempThirdMaterial, getUseableStatTrackerValue, prefabOverride: prefab);
 				fixStatTrackerHookScale(_thirdModel);
 				syncStatTrackTrackerVisibility(_thirdModel);
 				thirdEventComponent = _thirdModel.GetComponent<UseableEventHook>();
@@ -1818,14 +1880,7 @@ namespace SDG.Unturned
 					}
 
 					NetId useableNetId = NetIdRegistry.Claim();
-					if (jar.item.state != null)
-					{
-						SendEquip.InvokeAndLoopback(GetNetId(), ENetReliability.Reliable, Provider.GatherRemoteClientConnections(), page, x, y, asset.GUID, jar.item.quality, jar.item.state, useableNetId);
-					}
-					else
-					{
-						SendEquip.InvokeAndLoopback(GetNetId(), ENetReliability.Reliable, Provider.GatherRemoteClientConnections(), page, x, y, asset.GUID, jar.item.quality, new byte[0], useableNetId);
-					}
+					SendEquipV2.InvokeAndLoopback(GetNetId(), ENetReliability.Reliable, Provider.GatherRemoteClientConnections(), page, x, y, asset.GUID, jar.item.quality, PlayerInventory.GetItemState(jar.item), useableNetId);
 				}
 			}
 		}
@@ -1835,23 +1890,23 @@ namespace SDG.Unturned
 			isTurret = true;
 		}
 
-		[Obsolete("Marked for removal. Do not use legacy IDs to resolve assets. Use TurretEquipServer(ItemAsset, byte[]) instead.")]
+		[Obsolete("Marked for removal. Do not use legacy IDs to resolve assets. Use TurretEquipServer(ItemAsset, IItemState) instead.")]
 		public void turretEquipServer(ushort id, byte[] state)
 		{
-			Asset asset = Assets.find(EAssetType.ITEM, id);
-			System.Guid newAssetGuid = asset?.GUID ?? System.Guid.Empty;
-			NetId useableNetId = NetIdRegistry.Claim();
-			SendEquip.Invoke(GetNetId(), ENetReliability.Reliable, Provider.GatherRemoteClientConnections(), 254, 254, 254, newAssetGuid, 100, state, useableNetId);
-			ReceiveEquip(254, 254, 254, newAssetGuid, 100, state, useableNetId);
+			ItemAsset asset = Assets.find(EAssetType.ITEM, id) as ItemAsset;
+			IItemState itemState = asset?.GetState();
+			if (state != null)
+				itemState?.FromLegacyState(state);
+			TurretEquipServer(asset, itemState);
 		}
 
-		public void TurretEquipServer(ItemAsset asset, byte[] state)
+		public void TurretEquipServer(ItemAsset asset, IItemState state)
 		{
 			// NOT loopback because we do not want a new copy of the array!
 			System.Guid newAssetGuid = asset?.GUID ?? System.Guid.Empty;
 			NetId useableNetId = NetIdRegistry.Claim();
-			SendEquip.Invoke(GetNetId(), ENetReliability.Reliable, Provider.GatherRemoteClientConnections(), 254, 254, 254, newAssetGuid, 100, state, useableNetId);
-			ReceiveEquip(254, 254, 254, newAssetGuid, 100, state, useableNetId);
+			SendEquipV2.Invoke(GetNetId(), ENetReliability.Reliable, Provider.GatherRemoteClientConnections(), 254, 254, 254, newAssetGuid, 100, state, useableNetId);
+			ReceiveEquipV2(254, 254, 254, newAssetGuid, 100, state, useableNetId);
 		}
 
 
@@ -1862,7 +1917,7 @@ namespace SDG.Unturned
 
 		public void turretDequipServer()
 		{
-			SendEquip.InvokeAndLoopback(GetNetId(), ENetReliability.Reliable, Provider.GatherRemoteClientConnections(), 255, 255, 255, System.Guid.Empty, 0, new byte[0], new NetId());
+			SendEquipV2.InvokeAndLoopback(GetNetId(), ENetReliability.Reliable, Provider.GatherRemoteClientConnections(), 255, 255, 255, System.Guid.Empty, 0, null, new NetId());
 		}
 
 		[System.Obsolete("Marked for removal. Use ServerEquip instead.")]
@@ -1890,18 +1945,11 @@ namespace SDG.Unturned
 
 				if (jar != null)
 				{
-					if (jar.item.state != null)
-					{
-						SendSlotAsset.Invoke(GetNetId(), ENetReliability.Reliable, client.transportConnection, slot, jar.item.GetAsset().ToReference(), jar.item.state);
-					}
-					else
-					{
-						SendSlotAsset.Invoke(GetNetId(), ENetReliability.Reliable, client.transportConnection, slot, jar.item.GetAsset().ToReference(), new byte[0]);
-					}
+					SendSlotAsset.Invoke(GetNetId(), ENetReliability.Reliable, client.transportConnection, slot, jar.item.GetAsset().ToReference(), PlayerInventory.GetItemState(jar.item));
 				}
 				else
 				{
-					SendSlotAsset.Invoke(GetNetId(), ENetReliability.Reliable, client.transportConnection, slot, AssetReference<ItemAsset>.invalid, new byte[0]);
+					SendSlotAsset.Invoke(GetNetId(), ENetReliability.Reliable, client.transportConnection, slot, AssetReference<ItemAsset>.invalid, null);
 				}
 			}
 
@@ -1909,14 +1957,7 @@ namespace SDG.Unturned
 			{
 				System.Guid assetGuid = asset?.GUID ?? System.Guid.Empty;
 				NetId useableNetId = useable.GetNetId();
-				if (state != null)
-				{
-					SendEquip.Invoke(GetNetId(), ENetReliability.Reliable, client.transportConnection, equippedPage, equipped_x, equipped_y, assetGuid, quality, state, useableNetId);
-				}
-				else
-				{
-					SendEquip.Invoke(GetNetId(), ENetReliability.Reliable, client.transportConnection, equippedPage, equipped_x, equipped_y, assetGuid, quality, new byte[0], useableNetId);
-				}
+				SendEquipV2.Invoke(GetNetId(), ENetReliability.Reliable, client.transportConnection, equippedPage, equipped_x, equipped_y, assetGuid, quality, _state, useableNetId);
 			}
 		}
 
@@ -1928,18 +1969,11 @@ namespace SDG.Unturned
 
 				if (jar != null)
 				{
-					if (jar.item.state != null)
-					{
-						SendSlotAsset.Invoke(GetNetId(), ENetReliability.Reliable, transportConnections, slot, jar.item.GetAsset().ToReference(), jar.item.state);
-					}
-					else
-					{
-						SendSlotAsset.Invoke(GetNetId(), ENetReliability.Reliable, transportConnections, slot, jar.item.GetAsset().ToReference(), new byte[0]);
-					}
+					SendSlotAsset.Invoke(GetNetId(), ENetReliability.Reliable, transportConnections, slot, jar.item.GetAsset().ToReference(), PlayerInventory.GetItemState(jar.item));
 				}
 				else
 				{
-					SendSlotAsset.Invoke(GetNetId(), ENetReliability.Reliable, transportConnections, slot, AssetReference<ItemAsset>.invalid, new byte[0]);
+					SendSlotAsset.Invoke(GetNetId(), ENetReliability.Reliable, transportConnections, slot, AssetReference<ItemAsset>.invalid, null);
 				}
 			}
 
@@ -1947,14 +1981,7 @@ namespace SDG.Unturned
 			{
 				System.Guid assetGuid = asset?.GUID ?? System.Guid.Empty;
 				NetId useableNetId = useable.GetNetId();
-				if (state != null)
-				{
-					SendEquip.Invoke(GetNetId(), ENetReliability.Reliable, transportConnections, equippedPage, equipped_x, equipped_y, assetGuid, quality, state, useableNetId);
-				}
-				else
-				{
-					SendEquip.Invoke(GetNetId(), ENetReliability.Reliable, transportConnections, equippedPage, equipped_x, equipped_y, assetGuid, quality, new byte[0], useableNetId);
-				}
+				SendEquipV2.Invoke(GetNetId(), ENetReliability.Reliable, transportConnections, equippedPage, equipped_x, equipped_y, assetGuid, quality, _state, useableNetId);
 			}
 		}
 
@@ -1968,7 +1995,7 @@ namespace SDG.Unturned
 			byte index = player.inventory.getIndex(equippedPage, equipped_x, equipped_y);
 			if (index != byte.MaxValue)
 			{
-				player.inventory.updateState(equippedPage, index, state);
+				player.inventory.UpdateState(equippedPage, index, _state);
 			}
 		}
 
@@ -1991,15 +2018,15 @@ namespace SDG.Unturned
 			if (isTurret)
 			{
 				// NOT loopback because we do not want a new copy of the array!
-				SendUpdateStateTemp.Invoke(GetNetId(), ENetReliability.Reliable, Provider.GatherRemoteClientConnections(), state);
-				ReceiveUpdateStateTemp(state);
+				SendUpdateStateTempV2.Invoke(GetNetId(), ENetReliability.Reliable, Provider.GatherRemoteClientConnections(), _state);
+				ReceiveUpdateStateTempV2(_state);
 			}
 			else
 			{
 				byte index = player.inventory.getIndex(equippedPage, equipped_x, equipped_y);
 				if (index != byte.MaxValue)
 				{
-					SendUpdateState.InvokeAndLoopback(GetNetId(), ENetReliability.Reliable, Provider.GatherRemoteClientConnections(), equippedPage, index, state);
+					SendUpdateStateV2.InvokeAndLoopback(GetNetId(), ENetReliability.Reliable, Provider.GatherRemoteClientConnections(), equippedPage, index, _state);
 				}
 			}
 		}
@@ -2020,18 +2047,11 @@ namespace SDG.Unturned
 
 			if (jar != null)
 			{
-				if (jar.item.state != null)
-				{
-					SendSlotAsset.InvokeAndLoopback(GetNetId(), ENetReliability.Reliable, Provider.GatherRemoteClientConnections(), slot, jar.item.GetAsset().ToReference(), jar.item.state);
-				}
-				else
-				{
-					SendSlotAsset.InvokeAndLoopback(GetNetId(), ENetReliability.Reliable, Provider.GatherRemoteClientConnections(), slot, jar.item.GetAsset().ToReference(), new byte[0]);
-				}
+				SendSlotAsset.InvokeAndLoopback(GetNetId(), ENetReliability.Reliable, Provider.GatherRemoteClientConnections(), slot, jar.item.GetAsset().ToReference(), PlayerInventory.GetItemState(jar.item));
 			}
 			else
 			{
-				SendSlotAsset.InvokeAndLoopback(GetNetId(), ENetReliability.Reliable, Provider.GatherRemoteClientConnections(), slot, AssetReference<ItemAsset>.invalid, new byte[0]);
+				SendSlotAsset.InvokeAndLoopback(GetNetId(), ENetReliability.Reliable, Provider.GatherRemoteClientConnections(), slot, AssetReference<ItemAsset>.invalid, null);
 			}
 		}
 
@@ -2114,7 +2134,7 @@ namespace SDG.Unturned
 
 			if (Provider.isServer)
 			{
-				SendEquip.InvokeAndLoopback(GetNetId(), ENetReliability.Reliable, Provider.GatherRemoteClientConnections(), 255, 255, 255, System.Guid.Empty, 0, new byte[0], new NetId());
+				SendEquipV2.InvokeAndLoopback(GetNetId(), ENetReliability.Reliable, Provider.GatherRemoteClientConnections(), 255, 255, 255, System.Guid.Empty, 0, null, new NetId());
 			}
 			else
 			{
@@ -2915,7 +2935,7 @@ namespace SDG.Unturned
 
 		internal void updateVision()
 		{
-			if (hasVision && player.clothing.glassesState != null && player.clothing.glassesState.Length > 0 && player.clothing.glassesState[0] != 0)
+			if (hasVision && player.clothing.glassesItemState is GlassesState glassesState && glassesState.visionEnabled)
 			{
 				if (player.clothing.glassesAsset.vision == ELightingVision.HEADLAMP)
 				{
@@ -3018,7 +3038,7 @@ namespace SDG.Unturned
 				{
 					for (byte slot = 0; slot < PlayerInventory.SLOTS; slot++)
 					{
-						UpdateSlot(slot, null, new byte[0]);
+						UpdateSlot(slot, null, null);
 					}
 				}
 

@@ -55,6 +55,11 @@ namespace SDG.Unturned
 		public virtual void updateState(byte[] newState)
 		{ }
 
+		public virtual void UpdateState(IItemState newState)
+		{
+			updateState(newState?.ToLegacyState() ?? new byte[0]);
+		}
+
 		internal float movementSpeedMultiplier = 1.0f;
 	}
 }

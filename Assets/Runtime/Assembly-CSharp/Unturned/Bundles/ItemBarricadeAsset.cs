@@ -2,6 +2,7 @@
 // This file is part of the U3 SDK: https://github.com/smartlydressedgames/u3-sdk/    //
 // Please refer to the included LICENSE.txt for copyright notice and license details. //
 ////////////////////////////////////////////////////////////////////////////////////////
+using Steamworks;
 using System;
 using System.Buffers.Binary;
 using UnityEngine;
@@ -9,7 +10,7 @@ using UnityEngine.Profiling;
 
 namespace SDG.Unturned
 {
-	public class ItemBarricadeAsset : ItemPlaceableAsset, IStateConversion
+	public class ItemBarricadeAsset : ItemPlaceableAsset
 	{
 		protected GameObject _barricade;
 		public GameObject barricade => _barricade;
@@ -25,16 +26,88 @@ namespace SDG.Unturned
 
 		public override byte[] getState(EItemOrigin origin)
 		{
+			//if (build == EBuild.DOOR || build == EBuild.GATE || build == EBuild.SHUTTER || build == EBuild.HATCH)
+			//{
+			//	return new byte[17];
+			//	// 0-7 owner
+			//	// 8-15 group
+			//	// 16 interact state
+			//}
+			//else if (build == EBuild.BED)
+			//{
+			//	return new byte[8];
+			//}
+			////else if(build == EBuild.STORAGE || build == EBuild.STORAGE_WALL)
+			////{
+			////	return new byte[17];
+			////	// 0-7 owner
+			////	// 8-15 group
+			////	// 16 interact state
+			////}
+			//else if (build == EBuild.FARM)
+			//{
+			//	// Nelson 2024-02-05: Previously, this returned a 4 byte array of zeroes.
+			//	// Now we default to the current time so that plants spawned by default
+			//	// can grow properly. (public issue #4320)
+			//	byte[] newState = new byte[4];
+			//	System.BitConverter.TryWriteBytes(newState, Provider.time);
+			//	return newState;
+			//}
+			//else if (build == EBuild.TORCH || build == EBuild.CAMPFIRE || build == EBuild.OVEN || build == EBuild.SPOT || build == EBuild.SAFEZONE || build == EBuild.OXYGENATOR || build == EBuild.BARREL_RAIN || build == EBuild.CAGE)
+			//{
+			//	return new byte[1];
+			//	// lit
+			//}
+			//else if (build == EBuild.OIL)
+			//{
+			//	return new byte[2];
+			//}
+			//else if (build == EBuild.SIGN || build == EBuild.SIGN_WALL || build == EBuild.NOTE)
+			//{
+			//	return new byte[17];
+			//	// 0-7 owner
+			//	// 8-15 group
+			//	// 16 text length
+			//}
+			//else if (build == EBuild.STEREO)
+			//{
+			//	return new byte[17];
+			//	// 0-15 song GUID
+			//	// 16 volume
+			//}
+			//else if (build == EBuild.MANNEQUIN)
+			//{
+			//	return new byte[73];
+			//	// 16 bytes for owner
+			//	// 28 cosmetic int ids
+			//	// 21 bytes for items/quality
+			//	// 7 bytes for 0 length states
+			//}
+			//else
+			//{
+			//	return new byte[0];
+			//}
+			return GetState(origin)?.ToLegacyState() ?? new byte[0];
+		}
+
+		public override IItemState GetState(EItemOrigin origin)
+		{
 			if (build == EBuild.DOOR || build == EBuild.GATE || build == EBuild.SHUTTER || build == EBuild.HATCH)
 			{
-				return new byte[17];
+				DoorState doorState = new DoorState();
+				doorState.owner = CSteamID.Nil;
+				doorState.group = CSteamID.Nil;
+				doorState.isOpen = false;
+				return doorState;
 				// 0-7 owner
 				// 8-15 group
 				// 16 interact state
 			}
 			else if (build == EBuild.BED)
 			{
-				return new byte[8];
+				BedState bedState = new BedState();
+				bedState.owner = CSteamID.Nil;
+				return bedState;
 			}
 			//else if(build == EBuild.STORAGE || build == EBuild.STORAGE_WALL)
 			//{
@@ -48,43 +121,59 @@ namespace SDG.Unturned
 				// Nelson 2024-02-05: Previously, this returned a 4 byte array of zeroes.
 				// Now we default to the current time so that plants spawned by default
 				// can grow properly. (public issue #4320)
-				byte[] newState = new byte[4];
-				System.BitConverter.TryWriteBytes(newState, Provider.time);
-				return newState;
+				// Jdance 2026-12-09: No longer a byte array, but still set to the current time.
+				FarmState farmState = new FarmState();
+				farmState.plantedTime = Provider.time;
+				return farmState;
 			}
-			else if (build == EBuild.TORCH || build == EBuild.CAMPFIRE || build == EBuild.OVEN || build == EBuild.SPOT || build == EBuild.SAFEZONE || build == EBuild.OXYGENATOR || build == EBuild.BARREL_RAIN || build == EBuild.CAGE)
+			else if (build == EBuild.TORCH || build == EBuild.CAMPFIRE || build == EBuild.OVEN)
 			{
-				return new byte[1];
+				FireState fireState = new FireState();
+				fireState.isLit = false;
+				return fireState;
 				// lit
+			}
+			else if (build == EBuild.SPOT || build == EBuild.SAFEZONE || build == EBuild.OXYGENATOR || build == EBuild.CAGE)
+			{
+				PowerState powerState = new PowerState();
+				powerState.isPowered = false;
+				return powerState;
+			}
+			else if (build == EBuild.BARREL_RAIN)
+			{
+				RainBarrelState rainBarrelState = new RainBarrelState();
+				rainBarrelState.isFull = false;
+				return rainBarrelState;
 			}
 			else if (build == EBuild.OIL)
 			{
-				return new byte[2];
+				OilState oilState = new OilState();
+				oilState.amount = 0;
+				return oilState;
 			}
 			else if (build == EBuild.SIGN || build == EBuild.SIGN_WALL || build == EBuild.NOTE)
 			{
-				return new byte[17];
-				// 0-7 owner
-				// 8-15 group
-				// 16 text length
+				SignState signState = new SignState();
+				signState.owner = CSteamID.Nil;
+				signState.group = CSteamID.Nil;
+				signState.text = string.Empty;
+				return signState;
 			}
 			else if (build == EBuild.STEREO)
 			{
-				return new byte[17];
-				// 0-15 song GUID
-				// 16 volume
+				StereoState stereoState = new StereoState();
+				stereoState.songGuid = Guid.Empty;
+				stereoState.volume = 0;
+				return stereoState;
 			}
 			else if (build == EBuild.MANNEQUIN)
 			{
-				return new byte[73];
-				// 16 bytes for owner
-				// 28 cosmetic int ids
-				// 21 bytes for items/quality
-				// 7 bytes for 0 length states
+				MannequinState mannequinState = new MannequinState();
+				return mannequinState;
 			}
 			else
 			{
-				return new byte[0];
+				return null;
 			}
 		}
 
@@ -602,79 +691,6 @@ namespace SDG.Unturned
 			{
 				return new AudioReference("core.masterbundle", "Sounds/Inventory/HeavyMetalEquipment.asset");
 			}
-		}
-
-		public byte[] ConvertStateToSavedata(byte[] state)
-		{
-			if (build != EBuild.MANNEQUIN || state == null || state.Length < 65)
-				return state;
-
-			byte[] savedataState = new byte[state.Length + 98];
-			Span<byte> savedataSpan = new Span<byte>(savedataState);
-			Span<byte> stateSpan = new Span<byte>(state);
-			stateSpan[..44].CopyTo(savedataSpan);
-			(NetItemIdRegistry.Get(new NetItemId(BitConverter.ToUInt16(state, 44)))?.GUID ?? Guid.Empty).TryWriteBytes(savedataSpan[44..]);
-			stateSpan.Slice(46, 1).CopyTo(savedataSpan[60..]);
-			(NetItemIdRegistry.Get(new NetItemId(BitConverter.ToUInt16(state, 47)))?.GUID ?? Guid.Empty).TryWriteBytes(savedataSpan[61..]);
-			stateSpan.Slice(49, 1).CopyTo(savedataSpan[77..]);
-			(NetItemIdRegistry.Get(new NetItemId(BitConverter.ToUInt16(state, 50)))?.GUID ?? Guid.Empty).TryWriteBytes(savedataSpan[78..]);
-			stateSpan.Slice(52, 1).CopyTo(savedataSpan[94..]);
-			(NetItemIdRegistry.Get(new NetItemId(BitConverter.ToUInt16(state, 53)))?.GUID ?? Guid.Empty).TryWriteBytes(savedataSpan[95..]);
-			stateSpan.Slice(55, 1).CopyTo(savedataSpan[111..]);
-			(NetItemIdRegistry.Get(new NetItemId(BitConverter.ToUInt16(state, 56)))?.GUID ?? Guid.Empty).TryWriteBytes(savedataSpan[112..]);
-			stateSpan.Slice(58, 1).CopyTo(savedataSpan[128..]);
-			(NetItemIdRegistry.Get(new NetItemId(BitConverter.ToUInt16(state, 59)))?.GUID ?? Guid.Empty).TryWriteBytes(savedataSpan[129..]);
-			stateSpan.Slice(61, 1).CopyTo(savedataSpan[145..]);
-			(NetItemIdRegistry.Get(new NetItemId(BitConverter.ToUInt16(state, 62)))?.GUID ?? Guid.Empty).TryWriteBytes(savedataSpan[146..]);
-			stateSpan.Slice(64, 1).CopyTo(savedataSpan[162..]);
-			stateSpan[65..].CopyTo(savedataSpan[163..]);
-
-			return savedataState;
-
-		}
-
-		public byte[] ConvertStateFromSavedata(byte[] state)
-		{
-			if (build != EBuild.MANNEQUIN || state == null || state.Length < 163)
-				return state;
-
-			byte[] legacyState = new byte[state.Length - 98];
-			Span<byte> legacySpan = new Span<byte>(legacyState);
-			Span<byte> savedataSpan = new Span<byte>(state);
-			savedataSpan[..44].CopyTo(legacySpan);
-			BinaryPrimitives.WriteUInt16LittleEndian(legacySpan[44..], NetItemIdRegistry.GetId(new Guid(savedataSpan.Slice(44, 16))).DynamicId);
-			savedataSpan.Slice(60, 1).CopyTo(legacySpan[46..]);
-			BinaryPrimitives.WriteUInt16LittleEndian(legacySpan[47..], NetItemIdRegistry.GetId(new Guid(savedataSpan.Slice(61, 16))).DynamicId);
-			savedataSpan.Slice(77, 1).CopyTo(legacySpan[49..]);
-			BinaryPrimitives.WriteUInt16LittleEndian(legacySpan[50..], NetItemIdRegistry.GetId(new Guid(savedataSpan.Slice(78, 16))).DynamicId);
-			savedataSpan.Slice(94, 1).CopyTo(legacySpan[52..]);
-			BinaryPrimitives.WriteUInt16LittleEndian(legacySpan[53..], NetItemIdRegistry.GetId(new Guid(savedataSpan.Slice(95, 16))).DynamicId);
-			savedataSpan.Slice(111, 1).CopyTo(legacySpan[55..]);
-			BinaryPrimitives.WriteUInt16LittleEndian(legacySpan[56..], NetItemIdRegistry.GetId(new Guid(savedataSpan.Slice(112, 16))).DynamicId);
-			savedataSpan.Slice(128, 1).CopyTo(legacySpan[58..]);
-			BinaryPrimitives.WriteUInt16LittleEndian(legacySpan[59..], NetItemIdRegistry.GetId(new Guid(savedataSpan.Slice(129, 16))).DynamicId);
-			savedataSpan.Slice(145, 1).CopyTo(legacySpan[61..]);
-			BinaryPrimitives.WriteUInt16LittleEndian(legacySpan[62..], NetItemIdRegistry.GetId(new Guid(savedataSpan.Slice(146, 16))).DynamicId);
-			savedataSpan.Slice(162, 1).CopyTo(legacySpan[64..]);
-			savedataSpan[163..].CopyTo(legacySpan[65..]);
-
-			return legacyState;
-		}
-
-		public byte[] ConvertStateFromLegacyIds(byte[] state)
-		{
-			if (build != EBuild.MANNEQUIN || state == null || state.Length < 65)
-				return state;
-
-			byte[] dynamicState = (byte[]) state.Clone();
-			Span<byte> span = new Span<byte>(dynamicState);
-			for (int offset = 44; offset < 65; offset += 3)
-			{
-				ushort legacyId = BinaryPrimitives.ReadUInt16LittleEndian(span.Slice(offset, 2));
-				BinaryPrimitives.WriteUInt16LittleEndian(span.Slice(offset, 2), NetItemIdRegistry.GetIdFromLegacyId(legacyId).DynamicId);
-			}
-
-			return dynamicState;
 		}
 	}
 }

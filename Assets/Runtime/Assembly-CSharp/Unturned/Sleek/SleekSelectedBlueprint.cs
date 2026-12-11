@@ -96,7 +96,7 @@ namespace SDG.Unturned
 		}
 
 		private ItemAsset currentPrimaryItemAsset;
-		private void SetPrimaryItem(ItemAsset asset, byte[] state)
+		private void SetPrimaryItem(ItemAsset asset, IItemState state)
 		{
 			if (currentPrimaryItemAsset != asset)
 			{
@@ -141,10 +141,10 @@ namespace SDG.Unturned
 				}
 
 				Item targetItemInstance = status.targetStatus.FirstItemOrNull;
-				byte[] targetItemState = targetItemInstance?.state;
+				IItemState targetItemState = targetItemInstance?.itemState;
 				if (targetItemState == null)
 				{
-					targetItemState = targetAsset.getState();
+					targetItemState = targetAsset.GetState();
 				}
 				SetPrimaryItem(targetAsset, targetItemState);
 
@@ -207,10 +207,10 @@ namespace SDG.Unturned
 				titleLabel.Text = l10n.format("Details_SalvageTitle", inputAsset.RarityRichTextName);
 
 				Item itemInstance = status.inputItems[0].FirstItemOrNull;
-				byte[] itemState = itemInstance?.state;
+				IItemState itemState = itemInstance?.itemState;
 				if (itemState == null)
 				{
-					itemState = inputAsset.getState();
+					itemState = inputAsset.GetState();
 				}
 				SetPrimaryItem(inputAsset, itemState);
 
@@ -244,7 +244,7 @@ namespace SDG.Unturned
 				titleLabel.Text = l10n.format("Details_CraftTitle", outputAsset.RarityRichTextName);
 
 				byte outputQuality;
-				byte[] outputState;
+				IItemState outputState;
 				if (SelectedBlueprint.transferState)
 				{
 					status.GetPreviewOutputTransferState(outputAsset, out outputQuality, out outputState);
@@ -252,7 +252,7 @@ namespace SDG.Unturned
 				else
 				{
 					outputQuality = 100;
-					outputState = outputAsset.getState();
+					outputState = outputAsset.GetState();
 				}
 				SetPrimaryItem(outputAsset, outputState);
 

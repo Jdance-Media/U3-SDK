@@ -54,13 +54,27 @@ namespace SDG.Unturned
 		public byte maskQuality;
 		public byte glassesQuality;
 
+		[Obsolete("Marked for removal. Use shirtItemState. Read-only mirror.")]
 		public byte[] shirtState;
+		public IItemState shirtItemState { get; set; }
+		[Obsolete("Marked for removal. Use pantsItemState. Read-only mirror.")]
 		public byte[] pantsState;
+		public IItemState pantsItemState { get; set; }
+		[Obsolete("Marked for removal. Use hatItemState. Read-only mirror.")]
 		public byte[] hatState;
+		public IItemState hatItemState { get; set; }
+		[Obsolete("Marked for removal. Use backpackItemState. Read-only mirror.")]
 		public byte[] backpackState;
+		public IItemState backpackItemState { get; set; }
+		[Obsolete("Marked for removal. Use vestItemState. Read-only mirror.")]
 		public byte[] vestState;
+		public IItemState vestItemState { get; set; }
+		[Obsolete("Marked for removal. Use maskItemState. Read-only mirror.")]
 		public byte[] maskState;
+		public IItemState maskItemState { get; set; }
+		[Obsolete("Marked for removal. Use glassesItemState. Read-only mirror.")]
 		public byte[] glassesState;
+		public IItemState glassesItemState { get; set; }
 
 		public int visualShirt => clothes.visualShirt;
 
@@ -159,48 +173,47 @@ namespace SDG.Unturned
 			updatePose();
 		}
 
+		private MannequinState GetMannequinState()
+		{
+			MannequinState mannequinState = new MannequinState();
+			mannequinState.owner = owner;
+			mannequinState.group = group;
+
+			mannequinState.cosmeticShirt = visualShirt;
+			mannequinState.cosmeticPants = visualPants;
+			mannequinState.cosmeticHat = visualHat;
+			mannequinState.cosmeticBackpack = visualBackpack;
+			mannequinState.cosmeticVest = visualVest;
+			mannequinState.cosmeticMask = visualMask;
+			mannequinState.cosmeticGlasses = visualGlasses;
+
+			mannequinState.shirtRef = new AssetReference<ItemShirtAsset>(clothes.shirtGuid);
+			mannequinState.shirtQuality = shirtQuality;
+			mannequinState.pantsRef = new AssetReference<ItemPantsAsset>(clothes.pantsGuid);
+			mannequinState.pantsQuality = pantsQuality;
+			mannequinState.hatRef = new AssetReference<ItemHatAsset>(clothes.hatGuid);
+			mannequinState.hatQuality = hatQuality;
+			mannequinState.backpackRef = new AssetReference<ItemBackpackAsset>(clothes.backpackGuid);
+			mannequinState.backpackQuality = backpackQuality;
+			mannequinState.vestRef = new AssetReference<ItemVestAsset>(clothes.vestGuid);
+			mannequinState.vestQuality = vestQuality;
+			mannequinState.maskRef = new AssetReference<ItemMaskAsset>(clothes.maskGuid);
+			mannequinState.maskQuality = maskQuality;
+			mannequinState.glassesRef = new AssetReference<ItemGlassesAsset>(clothes.glassesGuid);
+			mannequinState.glassesQuality = glassesQuality;
+
+			if (glassesItemState is GlassesState glassesStateValue)
+			{
+				mannequinState.glassesState = glassesStateValue;
+			}
+
+			mannequinState.pose = pose_comp;
+			return mannequinState;
+		}
+
 		public void rebuildState()
 		{
-			Block block = new Block();
-
-			block.write(owner, group);
-
-			block.writeInt32(visualShirt);
-			block.writeInt32(visualPants);
-			block.writeInt32(visualHat);
-			block.writeInt32(visualBackpack);
-			block.writeInt32(visualVest);
-			block.writeInt32(visualMask);
-			block.writeInt32(visualGlasses);
-
-			block.writeUInt16(NetItemIdRegistry.GetId(clothes.shirtAsset).DynamicId);
-			block.writeByte(shirtQuality);
-			block.writeUInt16(NetItemIdRegistry.GetId(clothes.pantsAsset).DynamicId);
-			block.writeByte(pantsQuality);
-			block.writeUInt16(NetItemIdRegistry.GetId(clothes.hatAsset).DynamicId);
-			block.writeByte(hatQuality);
-			block.writeUInt16(NetItemIdRegistry.GetId(clothes.backpackAsset).DynamicId);
-			block.writeByte(backpackQuality);
-			block.writeUInt16(NetItemIdRegistry.GetId(clothes.vestAsset).DynamicId);
-			block.writeByte(vestQuality);
-			block.writeUInt16(NetItemIdRegistry.GetId(clothes.maskAsset).DynamicId);
-			block.writeByte(maskQuality);
-			block.writeUInt16(NetItemIdRegistry.GetId(clothes.glassesAsset).DynamicId);
-			block.writeByte(glassesQuality);
-
-			block.writeByteArray(shirtState);
-			block.writeByteArray(pantsState);
-			block.writeByteArray(hatState);
-			block.writeByteArray(backpackState);
-			block.writeByteArray(vestState);
-			block.writeByteArray(maskState);
-			block.writeByteArray(glassesState);
-
-			block.writeByte(pose_comp);
-
-			int size;
-			byte[] state = block.getBytes(out size);
-			BarricadeManager.updateState(transform, state, size);
+			BarricadeManager.UpdateState(transform, GetMannequinState());
 
 			updated = Time.realtimeSinceStartup;
 		}
@@ -224,81 +237,104 @@ namespace SDG.Unturned
 		[Obsolete("Marked for removal. Use version that has asset parameters (UpdateClothes).")]
 		public void updateClothes(ushort newShirt, byte newShirtQuality, byte[] newShirtState, ushort newPants, byte newPantsQuality, byte[] newPantsState, ushort newHat, byte newHatQuality, byte[] newHatState, ushort newBackpack, byte newBackpackQuality, byte[] newBackpackState, ushort newVest, byte newVestQuality, byte[] newVestState, ushort newMask, byte newMaskQuality, byte[] newMaskState, ushort newGlasses, byte newGlassesQuality, byte[] newGlassesState)
 		{
-			UpdateClothes(Assets.find(EAssetType.ITEM, newShirt) as ItemShirtAsset, newShirtQuality, newShirtState,
-				Assets.find(EAssetType.ITEM, newPants) as ItemPantsAsset, newPantsQuality, newPantsState,
-				Assets.find(EAssetType.ITEM, newHat) as ItemHatAsset, newHatQuality, newHatState,
-				Assets.find(EAssetType.ITEM, newBackpack) as ItemBackpackAsset, newBackpackQuality, newBackpackState,
-				Assets.find(EAssetType.ITEM, newVest) as ItemVestAsset, newVestQuality, newVestState,
-				Assets.find(EAssetType.ITEM, newMask) as ItemMaskAsset, newMaskQuality, newMaskState,
-				Assets.find(EAssetType.ITEM, newGlasses) as ItemGlassesAsset, newGlassesQuality, newGlassesState);
+			ItemShirtAsset newShirtAsset = Assets.find(EAssetType.ITEM, newShirt) as ItemShirtAsset;
+			ItemPantsAsset newPantsAsset = Assets.find(EAssetType.ITEM, newPants) as ItemPantsAsset;
+			ItemHatAsset newHatAsset = Assets.find(EAssetType.ITEM, newHat) as ItemHatAsset;
+			ItemBackpackAsset newBackpackAsset = Assets.find(EAssetType.ITEM, newBackpack) as ItemBackpackAsset;
+			ItemVestAsset newVestAsset = Assets.find(EAssetType.ITEM, newVest) as ItemVestAsset;
+			ItemMaskAsset newMaskAsset = Assets.find(EAssetType.ITEM, newMask) as ItemMaskAsset;
+			ItemGlassesAsset newGlassesAsset = Assets.find(EAssetType.ITEM, newGlasses) as ItemGlassesAsset;
+
+			UpdateClothes(newShirtAsset, newShirtQuality, CreateItemStateFromLegacy(newShirtAsset, newShirtState),
+				newPantsAsset, newPantsQuality, CreateItemStateFromLegacy(newPantsAsset, newPantsState),
+				newHatAsset, newHatQuality, CreateItemStateFromLegacy(newHatAsset, newHatState),
+				newBackpackAsset, newBackpackQuality, CreateItemStateFromLegacy(newBackpackAsset, newBackpackState),
+				newVestAsset, newVestQuality, CreateItemStateFromLegacy(newVestAsset, newVestState),
+				newMaskAsset, newMaskQuality, CreateItemStateFromLegacy(newMaskAsset, newMaskState),
+				newGlassesAsset, newGlassesQuality, CreateItemStateFromLegacy(newGlassesAsset, newGlassesState));
 		}
 
-		public void UpdateClothes(ItemShirtAsset newShirt, byte newShirtQuality, byte[] newShirtState,
-			ItemPantsAsset newPants, byte newPantsQuality, byte[] newPantsState,
-			ItemHatAsset newHat, byte newHatQuality, byte[] newHatState,
-			ItemBackpackAsset newBackpack, byte newBackpackQuality, byte[] newBackpackState,
-			ItemVestAsset newVest, byte newVestQuality, byte[] newVestState,
-			ItemMaskAsset newMask, byte newMaskQuality, byte[] newMaskState,
-			ItemGlassesAsset newGlasses, byte newGlassesQuality, byte[] newGlassesState)
+		private static IItemState CreateItemStateFromLegacy(ItemAsset asset, byte[] legacyState)
+		{
+			IItemState itemState = asset?.GetState();
+			if (legacyState != null)
+				itemState?.FromLegacyState(legacyState);
+			return itemState;
+		}
+
+		public void UpdateClothes(ItemShirtAsset newShirt, byte newShirtQuality, IItemState newShirtState,
+			ItemPantsAsset newPants, byte newPantsQuality, IItemState newPantsState,
+			ItemHatAsset newHat, byte newHatQuality, IItemState newHatState,
+			ItemBackpackAsset newBackpack, byte newBackpackQuality, IItemState newBackpackState,
+			ItemVestAsset newVest, byte newVestQuality, IItemState newVestState,
+			ItemMaskAsset newMask, byte newMaskQuality, IItemState newMaskState,
+			ItemGlassesAsset newGlasses, byte newGlassesQuality, IItemState newGlassesState)
 		{
 			clothes.shirtAsset = newShirt;
 			shirtQuality = newShirtQuality;
-			shirtState = newShirtState;
+			shirtItemState = newShirtState;
+			shirtState = newShirtState?.ToLegacyState() ?? new byte[0];
 			clothes.pantsAsset = newPants;
 			pantsQuality = newPantsQuality;
-			pantsState = newPantsState;
+			pantsItemState = newPantsState;
+			pantsState = newPantsState?.ToLegacyState() ?? new byte[0];
 			clothes.hatAsset = newHat;
 			hatQuality = newHatQuality;
-			hatState = newHatState;
+			hatItemState = newHatState;
+			hatState = newHatState?.ToLegacyState() ?? new byte[0];
 			clothes.backpackAsset = newBackpack;
 			backpackQuality = newBackpackQuality;
-			backpackState = newBackpackState;
+			backpackItemState = newBackpackState;
+			backpackState = newBackpackState?.ToLegacyState() ?? new byte[0];
 			clothes.vestAsset = newVest;
 			vestQuality = newVestQuality;
-			vestState = newVestState;
+			vestItemState = newVestState;
+			vestState = newVestState?.ToLegacyState() ?? new byte[0];
 			clothes.maskAsset = newMask;
 			maskQuality = newMaskQuality;
-			maskState = newMaskState;
+			maskItemState = newMaskState;
+			maskState = newMaskState?.ToLegacyState() ?? new byte[0];
 			clothes.glassesAsset = newGlasses;
 			glassesQuality = newGlassesQuality;
-			glassesState = newGlassesState;
+			glassesItemState = newGlassesState;
+			glassesState = newGlassesState?.ToLegacyState() ?? new byte[0];
 		}
 
 		public void dropClothes()
 		{
 			if (shirtAsset != null)
 			{
-				ItemManager.dropItem(new Item(shirtAsset, 1, shirtQuality, shirtState), transform.position, false, true, true);
+				ItemManager.dropItem(new Item(shirtAsset, 1, shirtQuality, shirtItemState), transform.position, false, true, true);
 			}
 
 			if (pantsAsset != null)
 			{
-				ItemManager.dropItem(new Item(pantsAsset, 1, pantsQuality, pantsState), transform.position, false, true, true);
+				ItemManager.dropItem(new Item(pantsAsset, 1, pantsQuality, pantsItemState), transform.position, false, true, true);
 			}
 
 			if (hatAsset != null)
 			{
-				ItemManager.dropItem(new Item(hatAsset, 1, hatQuality, hatState), transform.position, false, true, true);
+				ItemManager.dropItem(new Item(hatAsset, 1, hatQuality, hatItemState), transform.position, false, true, true);
 			}
 
 			if (backpackAsset != null)
 			{
-				ItemManager.dropItem(new Item(backpackAsset, 1, backpackQuality, backpackState), transform.position, false, true, true);
+				ItemManager.dropItem(new Item(backpackAsset, 1, backpackQuality, backpackItemState), transform.position, false, true, true);
 			}
 
 			if (vestAsset != null)
 			{
-				ItemManager.dropItem(new Item(vestAsset, 1, vestQuality, vestState), transform.position, false, true, true);
+				ItemManager.dropItem(new Item(vestAsset, 1, vestQuality, vestItemState), transform.position, false, true, true);
 			}
 
 			if (maskAsset != null)
 			{
-				ItemManager.dropItem(new Item(maskAsset, 1, maskQuality, maskState), transform.position, false, true, true);
+				ItemManager.dropItem(new Item(maskAsset, 1, maskQuality, maskItemState), transform.position, false, true, true);
 			}
 
 			if (glassesAsset != null)
 			{
-				ItemManager.dropItem(new Item(glassesAsset, 1, glassesQuality, glassesState), transform.position, false, true, true);
+				ItemManager.dropItem(new Item(glassesAsset, 1, glassesQuality, glassesItemState), transform.position, false, true, true);
 			}
 
 			clearClothes();
@@ -306,7 +342,7 @@ namespace SDG.Unturned
 
 		public void clearClothes()
 		{
-			UpdateClothes(null, 0, new byte[0], null, 0, new byte[0], null, 0, new byte[0], null, 0, new byte[0], null, 0, new byte[0], null, 0, new byte[0], null, 0, new byte[0]);
+			UpdateClothes(null, 0, null, null, 0, null, null, 0, null, null, 0, null, null, 0, null, null, 0, null, null, 0, null);
 		}
 
 		public void updatePose()
@@ -337,55 +373,83 @@ namespace SDG.Unturned
 		public void updateState(byte[] state)
 		{
 			Profiler.BeginSample("InteractableMannequin.ParseBytes");
-			Block block = new Block(state);
+			MannequinState mannequinState = new MannequinState();
+			mannequinState.FromLegacyState(state);
+			Profiler.EndSample();
 
-			_owner = new CSteamID((ulong) block.read(Types.UINT64_TYPE));
-			_group = new CSteamID((ulong) block.read(Types.UINT64_TYPE));
+			UpdateState(mannequinState);
+		}
+
+		public void UpdateState(MannequinState state)
+		{
+			_owner = state.owner;
+			_group = state.group;
 
 			clothes.skin = new Color32(210, 210, 210, 255);
 			clothes.color = clothes.skin; // Hair color. Needed for hats with hair meshes.
 			clothes.BeardColor = clothes.skin;
 
-			clothes.visualShirt = block.readInt32();
-			clothes.visualPants = block.readInt32();
-			clothes.visualHat = block.readInt32();
-			clothes.visualBackpack = block.readInt32();
-			clothes.visualVest = block.readInt32();
-			clothes.visualMask = block.readInt32();
-			clothes.visualGlasses = block.readInt32();
+			clothes.visualShirt = state.cosmeticShirt;
+			clothes.visualPants = state.cosmeticPants;
+			clothes.visualHat = state.cosmeticHat;
+			clothes.visualBackpack = state.cosmeticBackpack;
+			clothes.visualVest = state.cosmeticVest;
+			clothes.visualMask = state.cosmeticMask;
+			clothes.visualGlasses = state.cosmeticGlasses;
 
-			clothes.shirtAsset = NetItemIdRegistry.GetAsset<ItemShirtAsset>(new NetItemId(block.readUInt16()));
-			shirtQuality = block.readByte();
-			clothes.pantsAsset = NetItemIdRegistry.GetAsset<ItemPantsAsset>(new NetItemId(block.readUInt16()));
-			pantsQuality = block.readByte();
-			clothes.hatAsset = NetItemIdRegistry.GetAsset<ItemHatAsset>(new NetItemId(block.readUInt16()));
-			hatQuality = block.readByte();
-			clothes.backpackAsset = NetItemIdRegistry.GetAsset<ItemBackpackAsset>(new NetItemId(block.readUInt16()));
-			backpackQuality = block.readByte();
-			clothes.vestAsset = NetItemIdRegistry.GetAsset<ItemVestAsset>(new NetItemId(block.readUInt16()));
-			vestQuality = block.readByte();
-			clothes.maskAsset = NetItemIdRegistry.GetAsset<ItemMaskAsset>(new NetItemId(block.readUInt16()));
-			maskQuality = block.readByte();
-			clothes.glassesAsset = NetItemIdRegistry.GetAsset<ItemGlassesAsset>(new NetItemId(block.readUInt16()));
-			glassesQuality = block.readByte();
+			clothes.shirtAsset = state.shirtRef.Find();
+			shirtQuality = state.shirtQuality;
+			clothes.pantsAsset = state.pantsRef.Find();
+			pantsQuality = state.pantsQuality;
+			clothes.hatAsset = state.hatRef.Find();
+			hatQuality = state.hatQuality;
+			clothes.backpackAsset = state.backpackRef.Find();
+			backpackQuality = state.backpackQuality;
+			clothes.vestAsset = state.vestRef.Find();
+			vestQuality = state.vestQuality;
+			clothes.maskAsset = state.maskRef.Find();
+			maskQuality = state.maskQuality;
+			clothes.glassesAsset = state.glassesRef.Find();
+			glassesQuality = state.glassesQuality;
 
-			shirtState = block.readByteArray();
-			pantsState = block.readByteArray();
-			hatState = block.readByteArray();
-			backpackState = block.readByteArray();
-			vestState = block.readByteArray();
-			maskState = block.readByteArray();
-			glassesState = block.readByteArray();
-			Profiler.EndSample();
+			shirtItemState = null;
+			pantsItemState = null;
+			hatItemState = null;
+			backpackItemState = null;
+			vestItemState = null;
+			maskItemState = null;
+			if (glassesAsset != null && glassesAsset.vision != ELightingVision.NONE)
+			{
+				glassesItemState = state.glassesState;
+			}
+			else
+			{
+				glassesItemState = null;
+			}
+
+			shirtState = shirtItemState?.ToLegacyState() ?? new byte[0];
+			pantsState = pantsItemState?.ToLegacyState() ?? new byte[0];
+			hatState = hatItemState?.ToLegacyState() ?? new byte[0];
+			backpackState = backpackItemState?.ToLegacyState() ?? new byte[0];
+			vestState = vestItemState?.ToLegacyState() ?? new byte[0];
+			maskState = maskItemState?.ToLegacyState() ?? new byte[0];
+			glassesState = glassesItemState?.ToLegacyState() ?? new byte[0];
 
 			Profiler.BeginSample("InteractableMannequin.ApplyClothes");
 			clothes.apply();
 			Profiler.EndSample();
 
-			setPose(block.readByte());
+			setPose(state.pose);
 		}
 
 		public override void updateState(Asset asset, byte[] state)
+		{
+			MannequinState mannequinState = new MannequinState();
+			mannequinState.FromLegacyState(state);
+			UpdateState(asset, mannequinState);
+		}
+
+		public override void UpdateState(Asset asset, IItemState state)
 		{
 			isLocked = ((ItemBarricadeAsset) asset).isLocked;
 
@@ -394,7 +458,7 @@ namespace SDG.Unturned
 			clothes = root.GetOrAddComponent<HumanClothes>();
 			clothes.ShouldHairOverridesUseFallbackColor = true;
 
-			updateState(state);
+			UpdateState((MannequinState) state);
 		}
 
 		public override bool checkUseable()
@@ -505,11 +569,26 @@ namespace SDG.Unturned
 			}
 		}
 
+		[Obsolete("Marked for removal. Use SendUpdateV2.")]
 		private static readonly ClientInstanceMethod<byte[]> SendUpdate = ClientInstanceMethod<byte[]>.Get(typeof(InteractableMannequin), nameof(ReceiveUpdate));
+		[Obsolete("Marked for removal. Use ReceiveUpdateV2.")]
 		[SteamCall(ESteamCallValidation.ONLY_FROM_SERVER, deferMode = ENetInvocationDeferMode.Queue)]
 		public void ReceiveUpdate(byte[] state)
 		{
 			updateState(state);
+		}
+
+		private static readonly ClientInstanceMethod<MannequinState> SendUpdateV2 = ClientInstanceMethod<MannequinState>.Get(typeof(InteractableMannequin), nameof(ReceiveUpdateV2));
+
+		[SteamCall(ESteamCallValidation.ONLY_FROM_SERVER, deferMode = ENetInvocationDeferMode.Queue)]
+		public void ReceiveUpdateV2(MannequinState state)
+		{
+			if (state == null)
+			{
+				return;
+			}
+
+			UpdateState(state);
 		}
 
 		internal void ClientRequestUpdate(EMannequinUpdateMode updateMode)
@@ -568,37 +647,37 @@ namespace SDG.Unturned
 
 						if (shirtAsset != null)
 						{
-							player.inventory.forceAddItem(new Item(shirtAsset, 1, shirtQuality, shirtState), false);
+							player.inventory.forceAddItem(new Item(shirtAsset, 1, shirtQuality, shirtItemState), false);
 						}
 
 						if (pantsAsset != null)
 						{
-							player.inventory.forceAddItem(new Item(pantsAsset, 1, pantsQuality, pantsState), false);
+							player.inventory.forceAddItem(new Item(pantsAsset, 1, pantsQuality, pantsItemState), false);
 						}
 
 						if (hatAsset != null)
 						{
-							player.inventory.forceAddItem(new Item(hatAsset, 1, hatQuality, hatState), false);
+							player.inventory.forceAddItem(new Item(hatAsset, 1, hatQuality, hatItemState), false);
 						}
 
 						if (backpackAsset != null)
 						{
-							player.inventory.forceAddItem(new Item(backpackAsset, 1, backpackQuality, backpackState), false);
+							player.inventory.forceAddItem(new Item(backpackAsset, 1, backpackQuality, backpackItemState), false);
 						}
 
 						if (vestAsset != null)
 						{
-							player.inventory.forceAddItem(new Item(vestAsset, 1, vestQuality, vestState), false);
+							player.inventory.forceAddItem(new Item(vestAsset, 1, vestQuality, vestItemState), false);
 						}
 
 						if (maskAsset != null)
 						{
-							player.inventory.forceAddItem(new Item(maskAsset, 1, maskQuality, maskState), false);
+							player.inventory.forceAddItem(new Item(maskAsset, 1, maskQuality, maskItemState), false);
 						}
 
 						if (glassesAsset != null)
 						{
-							player.inventory.forceAddItem(new Item(glassesAsset, 1, glassesQuality, glassesState), false);
+							player.inventory.forceAddItem(new Item(glassesAsset, 1, glassesQuality, glassesItemState), false);
 						}
 
 						clearClothes();
@@ -622,65 +701,65 @@ namespace SDG.Unturned
 							case EItemType.SHIRT:
 								if (shirtAsset != null)
 								{
-									player.inventory.forceAddItem(new Item(shirtAsset, 1, shirtQuality, shirtState), false);
+									player.inventory.forceAddItem(new Item(shirtAsset, 1, shirtQuality, shirtItemState), false);
 								}
 								clothes.shirtAsset = item.item.GetAsset() as ItemShirtAsset;
 								shirtQuality = item.item.quality;
-								shirtState = item.item.state;
+								shirtItemState = item.item.itemState;
 								break;
 							case EItemType.PANTS:
 								if (pantsAsset != null)
 								{
-									player.inventory.forceAddItem(new Item(pantsAsset, 1, pantsQuality, pantsState), false);
+									player.inventory.forceAddItem(new Item(pantsAsset, 1, pantsQuality, pantsItemState), false);
 								}
 								clothes.pantsAsset = item.item.GetAsset<ItemPantsAsset>();
 								pantsQuality = item.item.quality;
-								pantsState = item.item.state;
+								pantsItemState = item.item.itemState;
 								break;
 							case EItemType.HAT:
 								if (hatAsset != null)
 								{
-									player.inventory.forceAddItem(new Item(hatAsset, 1, hatQuality, hatState), false);
+									player.inventory.forceAddItem(new Item(hatAsset, 1, hatQuality, hatItemState), false);
 								}
 								clothes.hatAsset = item.item.GetAsset<ItemHatAsset>();
 								hatQuality = item.item.quality;
-								hatState = item.item.state;
+								hatItemState = item.item.itemState;
 								break;
 							case EItemType.BACKPACK:
 								if (backpackAsset != null)
 								{
-									player.inventory.forceAddItem(new Item(backpackAsset, 1, backpackQuality, backpackState), false);
+									player.inventory.forceAddItem(new Item(backpackAsset, 1, backpackQuality, backpackItemState), false);
 								}
 								clothes.backpackAsset = item.item.GetAsset<ItemBackpackAsset>();
 								backpackQuality = item.item.quality;
-								backpackState = item.item.state;
+								backpackItemState = item.item.itemState;
 								break;
 							case EItemType.VEST:
 								if (vestAsset != null)
 								{
-									player.inventory.forceAddItem(new Item(vestAsset, 1, vestQuality, vestState), false);
+									player.inventory.forceAddItem(new Item(vestAsset, 1, vestQuality, vestItemState), false);
 								}
 								clothes.vestAsset = item.item.GetAsset<ItemVestAsset>();
 								vestQuality = item.item.quality;
-								vestState = item.item.state;
+								vestItemState = item.item.itemState;
 								break;
 							case EItemType.MASK:
 								if (maskAsset != null)
 								{
-									player.inventory.forceAddItem(new Item(maskAsset, 1, maskQuality, maskState), false);
+									player.inventory.forceAddItem(new Item(maskAsset, 1, maskQuality, maskItemState), false);
 								}
 								clothes.maskAsset = item.item.GetAsset<ItemMaskAsset>();
 								maskQuality = item.item.quality;
-								maskState = item.item.state;
+								maskItemState = item.item.itemState;
 								break;
 							case EItemType.GLASSES:
 								if (glassesAsset != null)
 								{
-									player.inventory.forceAddItem(new Item(glassesAsset, 1, glassesQuality, glassesState), false);
+									player.inventory.forceAddItem(new Item(glassesAsset, 1, glassesQuality, glassesItemState), false);
 								}
 								clothes.glassesAsset = item.item.GetAsset<ItemGlassesAsset>();
 								glassesQuality = item.item.quality;
-								glassesState = item.item.state;
+								glassesItemState = item.item.itemState;
 								break;
 							default:
 								return;
@@ -693,37 +772,37 @@ namespace SDG.Unturned
 
 						if (shirtAsset != null)
 						{
-							player.inventory.forceAddItem(new Item(shirtAsset, 1, shirtQuality, shirtState), true, false);
+							player.inventory.forceAddItem(new Item(shirtAsset, 1, shirtQuality, shirtItemState), true, false);
 						}
 
 						if (pantsAsset != null)
 						{
-							player.inventory.forceAddItem(new Item(pantsAsset, 1, pantsQuality, pantsState), true, false);
+							player.inventory.forceAddItem(new Item(pantsAsset, 1, pantsQuality, pantsItemState), true, false);
 						}
 
 						if (hatAsset != null)
 						{
-							player.inventory.forceAddItem(new Item(hatAsset, 1, hatQuality, hatState), true, false);
+							player.inventory.forceAddItem(new Item(hatAsset, 1, hatQuality, hatItemState), true, false);
 						}
 
 						if (backpackAsset != null)
 						{
-							player.inventory.forceAddItem(new Item(backpackAsset, 1, backpackQuality, backpackState), true, false);
+							player.inventory.forceAddItem(new Item(backpackAsset, 1, backpackQuality, backpackItemState), true, false);
 						}
 
 						if (vestAsset != null)
 						{
-							player.inventory.forceAddItem(new Item(vestAsset, 1, vestQuality, vestState), true, false);
+							player.inventory.forceAddItem(new Item(vestAsset, 1, vestQuality, vestItemState), true, false);
 						}
 
 						if (maskAsset != null)
 						{
-							player.inventory.forceAddItem(new Item(maskAsset, 1, maskQuality, maskState), true, false);
+							player.inventory.forceAddItem(new Item(maskAsset, 1, maskQuality, maskItemState), true, false);
 						}
 
 						if (glassesAsset != null)
 						{
-							player.inventory.forceAddItem(new Item(glassesAsset, 1, glassesQuality, glassesState), true, false);
+							player.inventory.forceAddItem(new Item(glassesAsset, 1, glassesQuality, glassesItemState), true, false);
 						}
 
 						clearClothes();
@@ -733,27 +812,27 @@ namespace SDG.Unturned
 
 						ItemShirtAsset newShirt = player.clothing.shirtAsset;
 						byte newShirtQuality = player.clothing.shirtQuality;
-						byte[] newShirtState = player.clothing.shirtState;
+						IItemState newShirtState = player.clothing.shirtItemState;
 						ItemPantsAsset newPants = player.clothing.pantsAsset;
 						byte newPantsQuality = player.clothing.pantsQuality;
-						byte[] newPantsState = player.clothing.pantsState;
+						IItemState newPantsState = player.clothing.pantsItemState;
 						ItemHatAsset newHat = player.clothing.hatAsset;
 						byte newHatQuality = player.clothing.hatQuality;
-						byte[] newHatState = player.clothing.hatState;
+						IItemState newHatState = player.clothing.hatItemState;
 						ItemBackpackAsset newBackpack = player.clothing.backpackAsset;
 						byte newBackpackQuality = player.clothing.backpackQuality;
-						byte[] newBackpackState = player.clothing.backpackState;
+						IItemState newBackpackState = player.clothing.backpackItemState;
 						ItemVestAsset newVest = player.clothing.vestAsset;
 						byte newVestQuality = player.clothing.vestQuality;
-						byte[] newVestState = player.clothing.vestState;
+						IItemState newVestState = player.clothing.vestItemState;
 						ItemMaskAsset newMask = player.clothing.maskAsset;
 						byte newMaskQuality = player.clothing.maskQuality;
-						byte[] newMaskState = player.clothing.maskState;
+						IItemState newMaskState = player.clothing.maskItemState;
 						ItemGlassesAsset newGlasses = player.clothing.glassesAsset;
 						byte newGlassesQuality = player.clothing.glassesQuality;
-						byte[] newGlassesState = player.clothing.glassesState;
+						IItemState newGlassesState = player.clothing.glassesItemState;
 
-						player.clothing.UpdateClothes(shirtAsset, shirtQuality, shirtState, pantsAsset, pantsQuality, pantsState, hatAsset, hatQuality, hatState, backpackAsset, backpackQuality, backpackState, vestAsset, vestQuality, vestState, maskAsset, maskQuality, maskState, glassesAsset, glassesQuality, glassesState);
+						player.clothing.UpdateClothes(shirtAsset, shirtQuality, shirtItemState, pantsAsset, pantsQuality, pantsItemState, hatAsset, hatQuality, hatItemState, backpackAsset, backpackQuality, backpackItemState, vestAsset, vestQuality, vestItemState, maskAsset, maskQuality, maskItemState, glassesAsset, glassesQuality, glassesItemState);
 						UpdateClothes(newShirt, newShirtQuality, newShirtState, newPants, newPantsQuality, newPantsState, newHat, newHatQuality, newHatState, newBackpack, newBackpackQuality, newBackpackState, newVest, newVestQuality, newVestState, newMask, newMaskQuality, newMaskState, newGlasses, newGlassesQuality, newGlassesState);
 						break;
 					default:
@@ -762,8 +841,7 @@ namespace SDG.Unturned
 
 				rebuildState();
 
-				byte[] newState = region.FindBarricadeByRootFast(transform).serversideData.barricade.state; // todo
-				SendUpdate.InvokeAndLoopback(GetNetId(), ENetReliability.Reliable, BarricadeManager.GatherRemoteClientConnections(x, y, plant), newState);
+				SendUpdateV2.InvokeAndLoopback(GetNetId(), ENetReliability.Reliable, BarricadeManager.GatherRemoteClientConnections(x, y, plant), GetMannequinState());
 
 				EffectAsset sleeveEffect = SleeveRef.Find();
 				if (sleeveEffect != null)

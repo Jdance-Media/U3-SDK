@@ -45,9 +45,16 @@ namespace SDG.Unturned
 
 		public override void updateState(Asset asset, byte[] state)
 		{
-			base.updateState(asset, state);
+			PowerState powerState = new PowerState();
+			powerState.FromLegacyState(state);
+			UpdateState(asset, powerState);
+		}
 
-			_isPowered = state[0] == 1;
+		public override void UpdateState(Asset asset, IItemState state)
+		{
+			base.UpdateState(asset, state);
+
+			_isPowered = ((PowerState) state).isPowered;
 
 			if (!Dedicator.IsDedicatedServer)
 			{

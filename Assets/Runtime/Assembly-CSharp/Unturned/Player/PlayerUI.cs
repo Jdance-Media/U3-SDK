@@ -1256,9 +1256,12 @@ namespace SDG.Unturned
 			Profiler.EndSample();
 		}
 
-		private void onGlassesUpdated(ushort newGlasses, byte newGlassesQuality, byte[] newGlassesState)
+		private void OnClothingUpdated(ref ClothingUpdatedParameters p)
 		{
-			isBlindfolded = Player.LocalPlayer.clothing.glassesAsset != null && Player.LocalPlayer.clothing.glassesAsset.isBlindfold;
+			if (p.clothingType == EClothingType.GLASSES)
+			{
+				isBlindfolded = Player.LocalPlayer.clothing.glassesAsset != null && Player.LocalPlayer.clothing.glassesAsset.isBlindfold;
+			}
 		}
 
 		private void onMoonUpdated(bool isFullMoon)
@@ -2436,7 +2439,7 @@ namespace SDG.Unturned
 			Player.LocalPlayer.life.onLifeUpdated += onLifeUpdated;
 			onLifeUpdated(Player.LocalPlayer.life.isDead);
 
-			Player.LocalPlayer.clothing.onGlassesUpdated += onGlassesUpdated;
+			Player.LocalPlayer.clothing.OnClothingUpdated += OnClothingUpdated;
 			LightingManager.onMoonUpdated += onMoonUpdated;
 
 			//refl = GetComponent<UnityStandardAssets.ImageEffects.ScreenSpaceReflection>();

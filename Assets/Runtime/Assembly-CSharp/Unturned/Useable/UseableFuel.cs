@@ -476,9 +476,7 @@ namespace SDG.Unturned
 				{
 					if (Provider.isServer)
 					{
-						byte[] state = System.BitConverter.GetBytes(fuel);
-						player.equipment.state[0] = state[0];
-						player.equipment.state[1] = state[1];
+						((FuelState) player.equipment.itemState).amount = fuel;
 						player.equipment.sendUpdateState();
 					}
 
@@ -518,9 +516,16 @@ namespace SDG.Unturned
 
 		public override void updateState(byte[] newState)
 		{
+			FuelState fuelState = new FuelState();
+			fuelState.FromLegacyState(newState);
+			UpdateState(fuelState);
+		}
+
+		public override void UpdateState(IItemState newState)
+		{
 			if (channel.IsLocalPlayer)
 			{
-				fuel = System.BitConverter.ToUInt16(newState, 0);
+				fuel = ((FuelState) newState).amount;
 
 				PlayerUI.message(EPlayerMessage.FUEL, ((int) (fuel / (float) ((ItemFuelAsset) player.equipment.asset).fuel * 100)).ToString());
 			}
@@ -530,13 +535,13 @@ namespace SDG.Unturned
 		{
 			if (channel.IsLocalPlayer || Provider.isServer)
 			{
-				if (player.equipment.state.Length < 2)
+				if (!(player.equipment.itemState is FuelState))
 				{
-					player.equipment.state = ((ItemFuelAsset) player.equipment.asset).getState(EItemOrigin.ADMIN);
+					player.equipment.itemState = ((ItemFuelAsset) player.equipment.asset).GetState(EItemOrigin.ADMIN);
 					player.equipment.updateState();
 				}
 
-				fuel = System.BitConverter.ToUInt16(player.equipment.state, 0);
+				fuel = ((FuelState) player.equipment.itemState).amount;
 			}
 
 			player.animator.play("Equip", true);

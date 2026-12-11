@@ -43,7 +43,14 @@ namespace SDG.Unturned
 
 		public override void updateState(Asset asset, byte[] state)
 		{
-			_owner = new CSteamID(System.BitConverter.ToUInt64(state, 0));
+			BedState bedState = new BedState();
+			bedState.FromLegacyState(state);
+			UpdateState(asset, bedState);
+		}
+
+		public override void UpdateState(Asset asset, IItemState state)
+		{
+			_owner = ((BedState) state).owner;
 		}
 
 		public override bool checkUseable()

@@ -215,6 +215,71 @@ namespace SDG.Unturned
 			writer.WriteUInt8(state_Length);
 			writer.WriteBytes(state, state_Length);
 		}
+		[NetInvokableGeneratedMethod(nameof(PlayerEquipment.ReceiveSlotAsset), ENetInvokableGeneratedMethodPurpose.Read)]
+		public static void ReceiveSlotAsset_Read(in ClientInvocationContext context)
+		{
+			NetPakReader reader = context.reader;
+			NetId netId;
+			if (!reader.ReadNetId(out netId))
+			{
+				context.LogWarning("unable to read target instance net id");
+				return;
+			}
+
+			object voidNetObj = NetIdRegistry.Get(netId);
+			if (voidNetObj == null)
+					return;
+			PlayerEquipment netObj = voidNetObj as PlayerEquipment;
+			if (netObj == null)
+			{
+				context.LogWarning($"expected target instance with net id {netId} to be type PlayerEquipment, but was {voidNetObj.GetType().Name}");
+				return;
+			}
+			System.Byte slot;
+#if LOG_INVOKE_READ_ERRORS
+			bool slot_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadUInt8(out slot);
+#if LOG_INVOKE_READ_ERRORS
+			if (!slot_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(slot));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			SDG.Unturned.AssetReference<SDG.Unturned.ItemAsset> itemRef;
+#if LOG_INVOKE_READ_ERRORS
+			bool itemRef_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadAssetReference(out itemRef);
+#if LOG_INVOKE_READ_ERRORS
+			if (!itemRef_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(itemRef));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			SDG.Unturned.IItemState state;
+#if LOG_INVOKE_READ_ERRORS
+			bool state_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadTypedItemState(out state);
+#if LOG_INVOKE_READ_ERRORS
+			if (!state_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(state));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			netObj.ReceiveSlotAsset(slot, itemRef, state);
+		}
+		[NetInvokableGeneratedMethod(nameof(PlayerEquipment.ReceiveSlotAsset), ENetInvokableGeneratedMethodPurpose.Write)]
+		public static void ReceiveSlotAsset_Write(NetPakWriter writer, System.Byte slot, SDG.Unturned.AssetReference<SDG.Unturned.ItemAsset> itemRef, SDG.Unturned.IItemState state)
+		{
+			writer.WriteUInt8(slot);
+			writer.WriteAssetReference(itemRef);
+			writer.WriteTypedItemState(state);
+		}
 		[NetInvokableGeneratedMethod(nameof(PlayerEquipment.ReceiveUpdateStateTemp), ENetInvokableGeneratedMethodPurpose.Read)]
 		public static void ReceiveUpdateStateTemp_Read(in ClientInvocationContext context)
 		{
@@ -248,6 +313,45 @@ namespace SDG.Unturned
 			byte newState_Length = (byte) newState.Length;
 			writer.WriteUInt8(newState_Length);
 			writer.WriteBytes(newState, newState_Length);
+		}
+		[NetInvokableGeneratedMethod(nameof(PlayerEquipment.ReceiveUpdateStateTempV2), ENetInvokableGeneratedMethodPurpose.Read)]
+		public static void ReceiveUpdateStateTempV2_Read(in ClientInvocationContext context)
+		{
+			NetPakReader reader = context.reader;
+			NetId netId;
+			if (!reader.ReadNetId(out netId))
+			{
+				context.LogWarning("unable to read target instance net id");
+				return;
+			}
+
+			object voidNetObj = NetIdRegistry.Get(netId);
+			if (voidNetObj == null)
+					return;
+			PlayerEquipment netObj = voidNetObj as PlayerEquipment;
+			if (netObj == null)
+			{
+				context.LogWarning($"expected target instance with net id {netId} to be type PlayerEquipment, but was {voidNetObj.GetType().Name}");
+				return;
+			}
+			SDG.Unturned.IItemState newState;
+#if LOG_INVOKE_READ_ERRORS
+			bool newState_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadTypedItemState(out newState);
+#if LOG_INVOKE_READ_ERRORS
+			if (!newState_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(newState));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			netObj.ReceiveUpdateStateTempV2(newState);
+		}
+		[NetInvokableGeneratedMethod(nameof(PlayerEquipment.ReceiveUpdateStateTempV2), ENetInvokableGeneratedMethodPurpose.Write)]
+		public static void ReceiveUpdateStateTempV2_Write(NetPakWriter writer, SDG.Unturned.IItemState newState)
+		{
+			writer.WriteTypedItemState(newState);
 		}
 		[NetInvokableGeneratedMethod(nameof(PlayerEquipment.ReceiveUpdateState), ENetInvokableGeneratedMethodPurpose.Read)]
 		public static void ReceiveUpdateState_Read(in ClientInvocationContext context)
@@ -308,6 +412,71 @@ namespace SDG.Unturned
 			byte newState_Length = (byte) newState.Length;
 			writer.WriteUInt8(newState_Length);
 			writer.WriteBytes(newState, newState_Length);
+		}
+		[NetInvokableGeneratedMethod(nameof(PlayerEquipment.ReceiveUpdateStateV2), ENetInvokableGeneratedMethodPurpose.Read)]
+		public static void ReceiveUpdateStateV2_Read(in ClientInvocationContext context)
+		{
+			NetPakReader reader = context.reader;
+			NetId netId;
+			if (!reader.ReadNetId(out netId))
+			{
+				context.LogWarning("unable to read target instance net id");
+				return;
+			}
+
+			object voidNetObj = NetIdRegistry.Get(netId);
+			if (voidNetObj == null)
+					return;
+			PlayerEquipment netObj = voidNetObj as PlayerEquipment;
+			if (netObj == null)
+			{
+				context.LogWarning($"expected target instance with net id {netId} to be type PlayerEquipment, but was {voidNetObj.GetType().Name}");
+				return;
+			}
+			System.Byte page;
+#if LOG_INVOKE_READ_ERRORS
+			bool page_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadUInt8(out page);
+#if LOG_INVOKE_READ_ERRORS
+			if (!page_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(page));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			System.Byte index;
+#if LOG_INVOKE_READ_ERRORS
+			bool index_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadUInt8(out index);
+#if LOG_INVOKE_READ_ERRORS
+			if (!index_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(index));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			SDG.Unturned.IItemState newState;
+#if LOG_INVOKE_READ_ERRORS
+			bool newState_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadTypedItemState(out newState);
+#if LOG_INVOKE_READ_ERRORS
+			if (!newState_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(newState));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			netObj.ReceiveUpdateStateV2(page, index, newState);
+		}
+		[NetInvokableGeneratedMethod(nameof(PlayerEquipment.ReceiveUpdateStateV2), ENetInvokableGeneratedMethodPurpose.Write)]
+		public static void ReceiveUpdateStateV2_Write(NetPakWriter writer, System.Byte page, System.Byte index, SDG.Unturned.IItemState newState)
+		{
+			writer.WriteUInt8(page);
+			writer.WriteUInt8(index);
+			writer.WriteTypedItemState(newState);
 		}
 		[NetInvokableGeneratedMethod(nameof(PlayerEquipment.ReceiveEquip), ENetInvokableGeneratedMethodPurpose.Read)]
 		public static void ReceiveEquip_Read(in ClientInvocationContext context)
@@ -419,6 +588,123 @@ namespace SDG.Unturned
 			byte newState_Length = (byte) newState.Length;
 			writer.WriteUInt8(newState_Length);
 			writer.WriteBytes(newState, newState_Length);
+			writer.WriteNetId(useableNetId);
+		}
+		[NetInvokableGeneratedMethod(nameof(PlayerEquipment.ReceiveEquipV2), ENetInvokableGeneratedMethodPurpose.Read)]
+		public static void ReceiveEquipV2_Read(in ClientInvocationContext context)
+		{
+			NetPakReader reader = context.reader;
+			NetId netId;
+			if (!reader.ReadNetId(out netId))
+			{
+				context.LogWarning("unable to read target instance net id");
+				return;
+			}
+
+			object voidNetObj = NetIdRegistry.Get(netId);
+			if (voidNetObj == null)
+					return;
+			PlayerEquipment netObj = voidNetObj as PlayerEquipment;
+			if (netObj == null)
+			{
+				context.LogWarning($"expected target instance with net id {netId} to be type PlayerEquipment, but was {voidNetObj.GetType().Name}");
+				return;
+			}
+			System.Byte page;
+#if LOG_INVOKE_READ_ERRORS
+			bool page_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadUInt8(out page);
+#if LOG_INVOKE_READ_ERRORS
+			if (!page_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(page));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			System.Byte x;
+#if LOG_INVOKE_READ_ERRORS
+			bool x_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadUInt8(out x);
+#if LOG_INVOKE_READ_ERRORS
+			if (!x_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(x));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			System.Byte y;
+#if LOG_INVOKE_READ_ERRORS
+			bool y_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadUInt8(out y);
+#if LOG_INVOKE_READ_ERRORS
+			if (!y_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(y));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			System.Guid newAssetGuid;
+#if LOG_INVOKE_READ_ERRORS
+			bool newAssetGuid_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadGuid(out newAssetGuid);
+#if LOG_INVOKE_READ_ERRORS
+			if (!newAssetGuid_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(newAssetGuid));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			System.Byte newQuality;
+#if LOG_INVOKE_READ_ERRORS
+			bool newQuality_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadUInt8(out newQuality);
+#if LOG_INVOKE_READ_ERRORS
+			if (!newQuality_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(newQuality));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			SDG.Unturned.IItemState newState;
+#if LOG_INVOKE_READ_ERRORS
+			bool newState_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadTypedItemState(out newState);
+#if LOG_INVOKE_READ_ERRORS
+			if (!newState_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(newState));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			SDG.Unturned.NetId useableNetId;
+#if LOG_INVOKE_READ_ERRORS
+			bool useableNetId_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadNetId(out useableNetId);
+#if LOG_INVOKE_READ_ERRORS
+			if (!useableNetId_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(useableNetId));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			netObj.ReceiveEquipV2(page, x, y, newAssetGuid, newQuality, newState, useableNetId);
+		}
+		[NetInvokableGeneratedMethod(nameof(PlayerEquipment.ReceiveEquipV2), ENetInvokableGeneratedMethodPurpose.Write)]
+		public static void ReceiveEquipV2_Write(NetPakWriter writer, System.Byte page, System.Byte x, System.Byte y, System.Guid newAssetGuid, System.Byte newQuality, SDG.Unturned.IItemState newState, SDG.Unturned.NetId useableNetId)
+		{
+			writer.WriteUInt8(page);
+			writer.WriteUInt8(x);
+			writer.WriteUInt8(y);
+			writer.WriteGuid(newAssetGuid);
+			writer.WriteUInt8(newQuality);
+			writer.WriteTypedItemState(newState);
 			writer.WriteNetId(useableNetId);
 		}
 		[NetInvokableGeneratedMethod(nameof(PlayerEquipment.ReceiveEquipRequest), ENetInvokableGeneratedMethodPurpose.Read)]

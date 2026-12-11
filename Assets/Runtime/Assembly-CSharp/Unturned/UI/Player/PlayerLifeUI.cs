@@ -1093,7 +1093,7 @@ namespace SDG.Unturned
 				ItemMaskAsset asset = Player.LocalPlayer.clothing.maskAsset;
 				if (asset != null && asset.proofRadiation)
 				{
-					gasmaskIcon.Refresh(asset, Player.LocalPlayer.clothing.maskQuality, Player.LocalPlayer.clothing.maskState);
+					gasmaskIcon.Refresh(asset, Player.LocalPlayer.clothing.maskQuality, Player.LocalPlayer.clothing.maskItemState);
 
 					gasmaskProgress.state = Player.LocalPlayer.clothing.maskQuality / 100.0f;
 					gasmaskProgress.color = ItemTool.getQualityColor(Player.LocalPlayer.clothing.maskQuality / 100.0f);
@@ -1111,9 +1111,12 @@ namespace SDG.Unturned
 			}
 		}
 
-		private static void onMaskUpdated(ushort newMask, byte newMaskQuality, byte[] newMaskState)
+		private static void OnClothingUpdated(ref ClothingUpdatedParameters p)
 		{
-			updateGasmask();
+			if (p.clothingType == EClothingType.MASK)
+			{
+				updateGasmask();
+			}
 		}
 
 		private static void onSafetyUpdated(bool isSafe)
@@ -2401,7 +2404,7 @@ namespace SDG.Unturned
 			LightingManager.onMoonUpdated += onMoonUpdated;
 			ZombieManager.onWaveUpdated += onWaveUpdated;
 
-			Player.LocalPlayer.clothing.onMaskUpdated += onMaskUpdated;
+			Player.LocalPlayer.clothing.OnClothingUpdated += OnClothingUpdated;
 
 			OnChatMessageReceived();
 			ChatManager.onChatMessageReceived += OnChatMessageReceived;

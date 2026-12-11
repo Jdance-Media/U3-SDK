@@ -29,11 +29,11 @@ namespace SDG.Unturned
 			itemJar = jar;
 
 			ItemAsset newAsset = null;
-			byte[] newState = null;
+			IItemState newState = null;
 			if (jar != null && jar.item != null)
 			{
 				newAsset = jar.GetAsset();
-				newState = jar.item.state;
+				newState = jar.item.itemState;
 			}
 			displayQuality = -1;
 
@@ -49,7 +49,7 @@ namespace SDG.Unturned
 				{
 					SizeOffset_X = displayAsset.size_x * 25;
 					SizeOffset_Y = displayAsset.size_y * 25;
-					icon.Refresh(displayAsset, jar.item.quality, jar.item.state);
+					icon.Refresh(displayAsset, jar.item.quality, jar.item.itemState);
 				}
 			}
 
@@ -121,7 +121,7 @@ namespace SDG.Unturned
 
 		private ItemJar itemJar;
 		private ItemAsset displayAsset;
-		private byte[] displayState;
+		private IItemState displayState;
 		private int displayQuality = -1;
 		private bool doesItemHaveQuality;
 	}

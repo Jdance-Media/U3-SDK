@@ -192,7 +192,7 @@ namespace SDG.Unturned
 			if (asset == null)
 				return;
 
-			byte[] stateOverride = null;
+			IItemState stateOverride = null;
 			if (asset is ItemGunAsset gunAsset)
 			{
 				stateOverride = GetGunStateOverride(gunAsset);
@@ -233,7 +233,7 @@ namespace SDG.Unturned
 		/// <summary>
 		/// Refer to NPCItemReward state.
 		/// </summary>
-		internal byte[] GetGunStateOverride(ItemGunAsset gunAsset)
+		internal IItemState GetGunStateOverride(ItemGunAsset gunAsset)
 		{
 			if (hasSightOverride || hasTacticalOverride || hasGripOverride || hasBarrelOverride || hasMagazineOverride || ammo > -1)
 			{
@@ -247,8 +247,7 @@ namespace SDG.Unturned
 
 				ItemMagazineAsset magazineAsset = hasMagazineOverride ? magazineRef.Get<ItemMagazineAsset>() : gunAsset.SelectDefaultMagazine();
 				byte spawnAmmo = ammo > -1 ? MathfEx.ClampToByte(ammo) : gunAsset.ammoMax;
-				byte[] state = gunAsset.GetState(sightAsset, tacticalAsset, gripAsset, barrelAsset, magazineAsset, spawnAmmo);
-				return state;
+				return gunAsset.GetState(sightAsset, tacticalAsset, gripAsset, barrelAsset, magazineAsset, spawnAmmo);
 			}
 
 			return null;

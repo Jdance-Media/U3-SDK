@@ -26,7 +26,7 @@ namespace SDG.Unturned
 			_fuel = newFuel;
 		}
 
-		private byte[] metadata;
+		private OilState metadata;
 
 		private Transform engine;
 		private Animation root;
@@ -110,10 +110,17 @@ namespace SDG.Unturned
 
 		public override void updateState(Asset asset, byte[] state)
 		{
-			base.updateState(asset, state);
+			OilState oilState = new OilState();
+			oilState.FromLegacyState(state);
+			UpdateState(asset, oilState);
+		}
+
+		public override void UpdateState(Asset asset, IItemState state)
+		{
+			base.UpdateState(asset, state);
 
 			capacity = ((ItemOilPumpAsset) asset).fuelCapacity;
-			_fuel = System.BitConverter.ToUInt16(state, 0);
+			_fuel = ((OilState) state).amount;
 
 			// In the past Engine was client-only, but mod developers want it on the server too.
 			engine = transform.Find("Engine");
@@ -125,7 +132,7 @@ namespace SDG.Unturned
 
 			if (Provider.isServer)
 			{
-				metadata = state;
+				metadata = (OilState) state;
 			}
 
 			RefreshIsConnectedToPowerWithoutNotify();
@@ -152,7 +159,7 @@ namespace SDG.Unturned
 				return;
 			}
 
-			System.BitConverter.GetBytes(fuel).CopyTo(metadata, 0);
+			metadata.amount = fuel;
 		}
 
 		private void Update()

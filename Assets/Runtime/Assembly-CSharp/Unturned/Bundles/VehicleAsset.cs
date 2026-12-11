@@ -1666,7 +1666,7 @@ namespace SDG.Unturned
 		[System.Obsolete("Marked for removal. Use dropsTableSpawnRef instead.")]
 		public ushort dropsTableId
 		{
-			get => dropsTableSpawnRef.LegacyId;
+			get => dropsTableSpawnRef.LegacyId != 0 ? dropsTableSpawnRef.LegacyId : (dropsTableSpawnRef.Get()?.id ?? 0);
 		}
 
 		public CachingBcAssetRef dropsTableSpawnRef { get; protected set; }
@@ -1696,7 +1696,7 @@ namespace SDG.Unturned
 		[Obsolete("Marked for deletion. Do not use legacy IDs to resolve assets. Use tireGuid.")]
 		public ushort tireID
 		{
-			get => tireItemRef.LegacyId;
+			get => tireItemRef.LegacyId != 0 ? tireItemRef.LegacyId : (tireItemRef.Get()?.id ?? 0);
 		}
 
 		public CachingBcAssetRef tireItemRef { get; protected set; }

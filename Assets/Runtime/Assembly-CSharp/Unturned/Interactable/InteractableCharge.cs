@@ -34,6 +34,11 @@ namespace SDG.Unturned
 
 		public override void updateState(Asset asset, byte[] state)
 		{
+			UpdateState(asset, null);
+		}
+
+		public override void UpdateState(Asset asset, IItemState state)
+		{
 			range2 = ((ItemChargeAsset) asset).range2;
 			playerDamage = ((ItemChargeAsset) asset).playerDamage;
 			zombieDamage = ((ItemChargeAsset) asset).zombieDamage;

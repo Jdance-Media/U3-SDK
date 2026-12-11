@@ -451,32 +451,23 @@ namespace SDG.Unturned
 				return;
 			}
 
-			byte[] state = null;
+			IItemState state = null;
 			ItemAsset itemAsset = null;
 
 			if (slot == 0)
 			{
 				itemAsset = active.primaryAsset;
-				state = active.primaryState;
+				state = active.primaryItemState;
 			}
 			else if (slot == 1)
 			{
 				itemAsset = active.secondaryAsset;
-				state = active.secondaryState;
+				state = active.secondaryItemState;
 			}
 
 			if (itemAsset == null)
 			{
 				return;
-			}
-
-			if (itemAsset is ItemGunAsset gunAsset && state != null && state.Length == 18)
-			{
-				state = gunAsset.ConvertStateFromLegacyIds(state);
-			}
-			else
-			{
-				state = NetItemIdRegistry.ConvertToLegacyState(itemAsset, state);
 			}
 
 			if (itemAsset != null)
@@ -962,6 +953,7 @@ namespace SDG.Unturned
 			if (ReadWrite.fileExists("/Characters.dat", true))
 			{
 				Block block = ReadWrite.readBlock("/Characters.dat", true, 0);
+				River river = new River(block);
 
 				if (block != null)
 				{
@@ -1032,26 +1024,34 @@ namespace SDG.Unturned
 							ulong packageGlasses = block.readUInt64();
 
 							AssetReference<ItemAsset> primaryItem;
+							IItemState primaryState;
 							if (version >= SAVEDATA_VERSION_ADDED_GUIDS)
 							{
 								primaryItem = new AssetReference<ItemAsset>(block.readGUID());
+								primaryState = river.ReadItemState();
 							}
 							else
 							{
 								primaryItem = (Assets.find(EAssetType.ITEM, block.readUInt16()) as ItemAsset).ToReference();
+								byte[] primaryLegacyState = block.readByteArray();
+								primaryState = primaryItem.Find()?.GetState();
+								primaryState?.FromLegacyState(primaryLegacyState);
 							}
-							byte[] primaryState = block.readByteArray();
 
 							AssetReference<ItemAsset> secondaryItem;
+							IItemState secondaryState;
 							if (version >= SAVEDATA_VERSION_ADDED_GUIDS)
 							{
 								secondaryItem = new AssetReference<ItemAsset>(block.readGUID());
+								secondaryState = river.ReadItemState();
 							}
 							else
 							{
 								secondaryItem = (Assets.find(EAssetType.ITEM, block.readUInt16()) as ItemAsset).ToReference();
+								byte[] secondaryLegacyState = block.readByteArray();
+								secondaryState = secondaryItem.Find()?.GetState();
+								secondaryState?.FromLegacyState(secondaryLegacyState);
 							}
-							byte[] secondaryState = block.readByteArray();
 
 							byte face = block.readByte();
 							byte hair = block.readByte();
@@ -1198,6 +1198,7 @@ namespace SDG.Unturned
 			}
 
 			Block block = new Block();
+			River river = new River(block);
 			block.writeByte(SAVEDATA_VERSION_NEWEST);
 
 			block.writeUInt16((ushort) packageSkins.Count);
@@ -1236,10 +1237,10 @@ namespace SDG.Unturned
 				block.writeUInt64(character.packageGlasses);
 
 				block.writeGUID(character.primaryRef.GUID);
-				block.writeByteArray(character.primaryState);
+				river.WriteItemState(character.primaryItemState);
 
 				block.writeGUID(character.secondaryRef.GUID);
-				block.writeByteArray(character.secondaryState);
+				river.WriteItemState(character.secondaryItemState);
 
 				block.writeByte(character.face);
 				block.writeByte(character.hair);

@@ -248,10 +248,10 @@ namespace SDG.Unturned
 				SleekItemIcon inputItemIcon = CreateItemIcon(supplyAsset, ref usedItemIconCount);
 				inputItemIcon.PositionOffset_X = formulaPosition;
 
-				byte[] iconState = inputItemStatus.FirstItemOrNull?.state;
+				IItemState iconState = inputItemStatus.FirstItemOrNull?.itemState;
 				if (iconState == null)
 				{
-					iconState = supplyAsset.getState(false);
+					iconState = supplyAsset.GetState(false);
 				}
 
 				inputItemIcon.Refresh(supplyAsset, 100, iconState,
@@ -327,19 +327,19 @@ namespace SDG.Unturned
 					formulaPosition += targetItemIcon.SizeOffset_X;
 					formulaPosition += formulaItemPadding;
 
-					byte[] iconState = null;
+					IItemState iconState = null;
 					byte targetItemQuality = 0;
 					int targetItemAmount = 0;
 					Item targetItem = targetItemStatus.FirstItemOrNull;
 					if (targetItem != null)
 					{
-						iconState = targetItem.state;
+						iconState = targetItem.itemState;
 						targetItemQuality = targetItem.quality;
 						targetItemAmount = targetItem.amount;
 					}
 					if (iconState == null)
 					{
-						iconState = targetItemAsset.getState(false);
+						iconState = targetItemAsset.GetState(false);
 					}
 
 					targetItemIcon.Refresh(targetItemAsset, 100, iconState,
@@ -412,7 +412,7 @@ namespace SDG.Unturned
 						outputItemIcon.PositionOffset_X = formulaPosition;
 
 						byte quality;
-						byte[] state;
+						IItemState state;
 						if (blueprint.transferState)
 						{
 							blueprintStatus.GetPreviewOutputTransferState(productAsset, out quality, out state);
@@ -420,7 +420,7 @@ namespace SDG.Unturned
 						else
 						{
 							quality = 100;
-							state = productAsset.getState();
+							state = productAsset.GetState();
 						}
 						outputItemIcon.Refresh(productAsset, quality, state,
 							Mathf.RoundToInt(outputItemIcon.SizeOffset_X), Mathf.RoundToInt(outputItemIcon.SizeOffset_Y));

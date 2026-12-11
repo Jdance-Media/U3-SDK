@@ -524,6 +524,71 @@ namespace SDG.Unturned
 			writer.WriteUInt8(state_Length);
 			writer.WriteBytes(state, state_Length);
 		}
+		[NetInvokableGeneratedMethod(nameof(PlayerInventory.ReceiveUpdateInvStateV2), ENetInvokableGeneratedMethodPurpose.Read)]
+		public static void ReceiveUpdateInvStateV2_Read(in ClientInvocationContext context)
+		{
+			NetPakReader reader = context.reader;
+			NetId netId;
+			if (!reader.ReadNetId(out netId))
+			{
+				context.LogWarning("unable to read target instance net id");
+				return;
+			}
+
+			object voidNetObj = NetIdRegistry.Get(netId);
+			if (voidNetObj == null)
+					return;
+			PlayerInventory netObj = voidNetObj as PlayerInventory;
+			if (netObj == null)
+			{
+				context.LogWarning($"expected target instance with net id {netId} to be type PlayerInventory, but was {voidNetObj.GetType().Name}");
+				return;
+			}
+			System.Byte page;
+#if LOG_INVOKE_READ_ERRORS
+			bool page_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadUInt8(out page);
+#if LOG_INVOKE_READ_ERRORS
+			if (!page_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(page));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			System.Byte index;
+#if LOG_INVOKE_READ_ERRORS
+			bool index_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadUInt8(out index);
+#if LOG_INVOKE_READ_ERRORS
+			if (!index_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(index));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			SDG.Unturned.IItemState state;
+#if LOG_INVOKE_READ_ERRORS
+			bool state_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadTypedItemState(out state);
+#if LOG_INVOKE_READ_ERRORS
+			if (!state_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(state));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			netObj.ReceiveUpdateInvStateV2(page, index, state);
+		}
+		[NetInvokableGeneratedMethod(nameof(PlayerInventory.ReceiveUpdateInvStateV2), ENetInvokableGeneratedMethodPurpose.Write)]
+		public static void ReceiveUpdateInvStateV2_Write(NetPakWriter writer, System.Byte page, System.Byte index, SDG.Unturned.IItemState state)
+		{
+			writer.WriteUInt8(page);
+			writer.WriteUInt8(index);
+			writer.WriteTypedItemState(state);
+		}
 		[NetInvokableGeneratedMethod(nameof(PlayerInventory.ReceiveItemAdd), ENetInvokableGeneratedMethodPurpose.Read)]
 		public static void ReceiveItemAdd_Read(in ClientInvocationContext context)
 		{
@@ -648,6 +713,136 @@ namespace SDG.Unturned
 			byte state_Length = (byte) state.Length;
 			writer.WriteUInt8(state_Length);
 			writer.WriteBytes(state, state_Length);
+		}
+		[NetInvokableGeneratedMethod(nameof(PlayerInventory.ReceiveItemAddAsset), ENetInvokableGeneratedMethodPurpose.Read)]
+		public static void ReceiveItemAddAsset_Read(in ClientInvocationContext context)
+		{
+			NetPakReader reader = context.reader;
+			NetId netId;
+			if (!reader.ReadNetId(out netId))
+			{
+				context.LogWarning("unable to read target instance net id");
+				return;
+			}
+
+			object voidNetObj = NetIdRegistry.Get(netId);
+			if (voidNetObj == null)
+					return;
+			PlayerInventory netObj = voidNetObj as PlayerInventory;
+			if (netObj == null)
+			{
+				context.LogWarning($"expected target instance with net id {netId} to be type PlayerInventory, but was {voidNetObj.GetType().Name}");
+				return;
+			}
+			System.Byte page;
+#if LOG_INVOKE_READ_ERRORS
+			bool page_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadUInt8(out page);
+#if LOG_INVOKE_READ_ERRORS
+			if (!page_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(page));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			System.Byte x;
+#if LOG_INVOKE_READ_ERRORS
+			bool x_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadUInt8(out x);
+#if LOG_INVOKE_READ_ERRORS
+			if (!x_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(x));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			System.Byte y;
+#if LOG_INVOKE_READ_ERRORS
+			bool y_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadUInt8(out y);
+#if LOG_INVOKE_READ_ERRORS
+			if (!y_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(y));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			System.Byte rot;
+#if LOG_INVOKE_READ_ERRORS
+			bool rot_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadUInt8(out rot);
+#if LOG_INVOKE_READ_ERRORS
+			if (!rot_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(rot));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			SDG.Unturned.AssetReference<SDG.Unturned.ItemAsset> itemRef;
+#if LOG_INVOKE_READ_ERRORS
+			bool itemRef_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadAssetReference(out itemRef);
+#if LOG_INVOKE_READ_ERRORS
+			if (!itemRef_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(itemRef));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			System.Byte amount;
+#if LOG_INVOKE_READ_ERRORS
+			bool amount_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadUInt8(out amount);
+#if LOG_INVOKE_READ_ERRORS
+			if (!amount_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(amount));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			System.Byte quality;
+#if LOG_INVOKE_READ_ERRORS
+			bool quality_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadUInt8(out quality);
+#if LOG_INVOKE_READ_ERRORS
+			if (!quality_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(quality));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			SDG.Unturned.IItemState state;
+#if LOG_INVOKE_READ_ERRORS
+			bool state_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadTypedItemState(out state);
+#if LOG_INVOKE_READ_ERRORS
+			if (!state_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(state));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			netObj.ReceiveItemAddAsset(page, x, y, rot, itemRef, amount, quality, state);
+		}
+		[NetInvokableGeneratedMethod(nameof(PlayerInventory.ReceiveItemAddAsset), ENetInvokableGeneratedMethodPurpose.Write)]
+		public static void ReceiveItemAddAsset_Write(NetPakWriter writer, System.Byte page, System.Byte x, System.Byte y, System.Byte rot, SDG.Unturned.AssetReference<SDG.Unturned.ItemAsset> itemRef, System.Byte amount, System.Byte quality, SDG.Unturned.IItemState state)
+		{
+			writer.WriteUInt8(page);
+			writer.WriteUInt8(x);
+			writer.WriteUInt8(y);
+			writer.WriteUInt8(rot);
+			writer.WriteAssetReference(itemRef);
+			writer.WriteUInt8(amount);
+			writer.WriteUInt8(quality);
+			writer.WriteTypedItemState(state);
 		}
 		[NetInvokableGeneratedMethod(nameof(PlayerInventory.ReceiveItemRemove), ENetInvokableGeneratedMethodPurpose.Read)]
 		public static void ReceiveItemRemove_Read(in ClientInvocationContext context)

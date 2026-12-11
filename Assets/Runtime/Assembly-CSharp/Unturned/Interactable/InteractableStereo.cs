@@ -71,16 +71,22 @@ namespace SDG.Unturned
 
 		public override void updateState(Asset asset, byte[] state)
 		{
+			StereoState stereoState = new StereoState();
+			stereoState.FromLegacyState(state);
+			UpdateState(asset, stereoState);
+		}
+
+		public override void UpdateState(Asset asset, IItemState state)
+		{
 			if (!Dedicator.IsDedicatedServer)
 			{
 				audioSource = transform.Find("Audio").GetComponent<AudioSource>();
 			}
 
-			GuidBuffer buffer = new GuidBuffer();
-			buffer.Read(state, 0);
-			updateTrack(buffer.GUID);
+			StereoState stereoState = (StereoState) state;
+			updateTrack(stereoState.songGuid);
 
-			compressedVolume = state[16];
+			compressedVolume = stereoState.volume;
 		}
 
 		public override void use()
@@ -200,8 +206,8 @@ namespace SDG.Unturned
 			SendChangeVolume.InvokeAndLoopback(GetNetId(), ENetReliability.Reliable, BarricadeManager.GatherRemoteClientConnections(x, y, plant), newVolume);
 
 			BarricadeDrop barricade = region.FindBarricadeByRootFast(transform);
-			byte[] state = barricade.serversideData.barricade.state;
-			state[16] = newVolume;
+			((StereoState) barricade.serversideData.barricade.itemState).volume = newVolume;
+			barricade.serversideData.barricade.SyncLegacyState();
 		}
 	}
 }

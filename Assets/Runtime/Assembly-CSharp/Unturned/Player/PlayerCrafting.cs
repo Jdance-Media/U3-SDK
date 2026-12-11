@@ -209,77 +209,71 @@ namespace SDG.Unturned
 			ItemAsset asset = jar.GetAsset();
 			if (asset != null)
 			{
-				if (asset.type == EItemType.GUN && jar.item.state != null && jar.item.state.Length == 18)
+				if (asset.type == EItemType.GUN && jar.item.itemState is GunState gunState)
 				{
 					if (((ItemGunAsset) asset).hasSight)
 					{
-						ItemAsset sightAsset = NetItemIdRegistry.GetAsset<ItemAsset>(new NetItemId(System.BitConverter.ToUInt16(jar.item.state, 0)));
+						ItemAsset sightAsset = gunState.sightRef.Find();
 
 						if (sightAsset != null && sightAsset.GUID != ((ItemGunAsset) asset).SelectDefaultSight()?.GUID)
 						{
-							player.inventory.forceAddItem(new Item(sightAsset, false, jar.item.state[13]), true);
+							player.inventory.forceAddItem(new Item(sightAsset, false, gunState.sightQuality), true);
 
-							jar.item.state[0] = 0;
-							jar.item.state[1] = 0;
-							jar.item.state[13] = 0;
+							gunState.sightRef = AssetReference<ItemSightAsset>.invalid;
+							gunState.sightQuality = 0;
 						}
 					}
 
 					if (((ItemGunAsset) asset).hasTactical)
 					{
-						ItemAsset tacticalAsset = NetItemIdRegistry.GetAsset<ItemAsset>(new NetItemId(System.BitConverter.ToUInt16(jar.item.state, 2)));
+						ItemAsset tacticalAsset = gunState.tacticalRef.Find();
 
 						if (tacticalAsset != null)
 						{
-							player.inventory.forceAddItem(new Item(tacticalAsset, false, jar.item.state[14]), true);
+							player.inventory.forceAddItem(new Item(tacticalAsset, false, gunState.tacticalQuality), true);
 
-							jar.item.state[2] = 0;
-							jar.item.state[3] = 0;
-							jar.item.state[14] = 0;
+							gunState.tacticalRef = AssetReference<ItemTacticalAsset>.invalid;
+							gunState.tacticalQuality = 0;
 						}
 					}
 
 					if (((ItemGunAsset) asset).hasGrip)
 					{
-						ItemAsset gripAsset = NetItemIdRegistry.GetAsset<ItemAsset>(new NetItemId(System.BitConverter.ToUInt16(jar.item.state, 4)));
+						ItemAsset gripAsset = gunState.gripRef.Find();
 
 						if (gripAsset != null)
 						{
-							player.inventory.forceAddItem(new Item(gripAsset, false, jar.item.state[15]), true);
+							player.inventory.forceAddItem(new Item(gripAsset, false, gunState.gripQuality), true);
 
-							jar.item.state[4] = 0;
-							jar.item.state[5] = 0;
-							jar.item.state[15] = 0;
+							gunState.gripRef = AssetReference<ItemGripAsset>.invalid;
+							gunState.gripQuality = 0;
 						}
 					}
 
 					if (((ItemGunAsset) asset).hasBarrel)
 					{
-						ItemAsset barrelAsset = NetItemIdRegistry.GetAsset<ItemAsset>(new NetItemId(System.BitConverter.ToUInt16(jar.item.state, 6)));
+						ItemAsset barrelAsset = gunState.barrelRef.Find();
 
 						if (barrelAsset != null)
 						{
-							player.inventory.forceAddItem(new Item(barrelAsset, false, jar.item.state[16]), true);
+							player.inventory.forceAddItem(new Item(barrelAsset, false, gunState.barrelQuality), true);
 
-							jar.item.state[6] = 0;
-							jar.item.state[7] = 0;
-							jar.item.state[16] = 0;
+							gunState.barrelRef = AssetReference<ItemBarrelAsset>.invalid;
+							gunState.barrelQuality = 0;
 						}
 					}
 
 					if (((ItemGunAsset) asset).allowMagazineChange)
 					{
+						ItemAsset magazineAsset = gunState.magazineRef.Find();
 
-						ItemAsset magazineAsset = NetItemIdRegistry.GetAsset<ItemAsset>(new NetItemId(System.BitConverter.ToUInt16(jar.item.state, 8)));
-
-						if (magazineAsset != null && jar.item.state[10] > 0)
+						if (magazineAsset != null && gunState.ammo > 0)
 						{
-							player.inventory.forceAddItem(new Item(magazineAsset, jar.item.state[10], jar.item.state[17]), true);
+							player.inventory.forceAddItem(new Item(magazineAsset, gunState.ammo, gunState.magazineQuality), true);
 
-							jar.item.state[8] = 0;
-							jar.item.state[9] = 0;
-							jar.item.state[10] = 0;
-							jar.item.state[17] = 0;
+							gunState.magazineRef = AssetReference<ItemMagazineAsset>.invalid;
+							gunState.ammo = 0;
+							gunState.magazineQuality = 0;
 						}
 					}
 
@@ -341,7 +335,7 @@ namespace SDG.Unturned
 				return;
 			}
 
-			player.inventory.sendUpdateInvState(page, x, y, jar.item.state);
+			player.inventory.sendUpdateInvState(page, x, y, jar.item.itemState);
 		}
 
 		public void sendStripAttachments(byte page, byte x, byte y)
@@ -910,12 +904,12 @@ namespace SDG.Unturned
 
 					ItemAsset repairedAsset = targetItem.GetAsset();
 					if (repairedAsset != null && repairedAsset.type == EItemType.REFILL
-						&& targetItem.Jar.item.state.Length == 1) // remarkably hacked together :D
+						&& targetItem.Jar.item.itemState is RefillState refillState) // remarkably hacked together :D
 					{
-						if ((ERefillWaterType) targetItem.Jar.item.state[0] == ERefillWaterType.DIRTY)
+						if (refillState.waterType == ERefillWaterType.DIRTY)
 						{
-							targetItem.Jar.item.state[0] = (byte) ERefillWaterType.CLEAN;
-							player.inventory.sendUpdateInvState(targetItem.Page, targetItem.Jar.x, targetItem.Jar.y, targetItem.Jar.item.state);
+							refillState.waterType = ERefillWaterType.CLEAN;
+							player.inventory.sendUpdateInvState(targetItem.Page, targetItem.Jar.x, targetItem.Jar.y, refillState);
 						}
 					}
 				}
@@ -932,25 +926,24 @@ namespace SDG.Unturned
 						{
 							PlayerInventorySearchResultV2 transferFrom = updateStatusParameters.status.inputItems[0].searchResults[0];
 							ItemAsset inputAsset = transferFrom.GetAsset();
-							Item item = new Item(outputAsset, transferFrom.Jar.item.amount, transferFrom.Jar.item.quality, transferFrom.Jar.item.state);
+							IItemState itemState = transferFrom.Jar.item.itemState;
 
-							if (inputAsset != null && inputAsset.type == EItemType.GUN && outputAsset != null && outputAsset.type == EItemType.GUN && item.state.Length >= 12)
+							if (inputAsset != null && inputAsset.type == EItemType.GUN && outputAsset != null && outputAsset.type == EItemType.GUN && itemState is GunState gunState)
 							{
 								if (blueprint.withoutAttachments)
 								{
-									for (int zeroindex = 0; zeroindex < item.state.Length; ++zeroindex)
-									{
-										item.state[zeroindex] = 0;
-									}
+									gunState = new GunState();
+									itemState = gunState;
 								}
 
 								ItemGunAsset outputGunAsset = outputAsset as ItemGunAsset;
 								if (outputGunAsset != null)
 								{
-									item.state[11] = (byte) outputGunAsset.firemode;
+									gunState.firemode = outputGunAsset.firemode;
 								}
 							}
 
+							Item item = new Item(outputAsset, transferFrom.Jar.item.amount, transferFrom.Jar.item.quality, itemState);
 							player.inventory.forceAddItem(item, true);
 						}
 						else

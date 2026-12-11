@@ -22,9 +22,12 @@ namespace SDG.Unturned
 
 		public override byte[] getState(EItemOrigin origin)
 		{
-			return new byte[3];
-			// powered
-			// 1-2 fuel
+			return GetState(origin).ToLegacyState();
+		}
+
+		public override IItemState GetState(EItemOrigin origin)
+		{
+			return new GeneratorState();
 		}
 
 		public override void BuildDescription(ItemDescriptionBuilder builder, Item itemInstance)

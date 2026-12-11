@@ -432,6 +432,71 @@ namespace SDG.Unturned
 			writer.WriteUInt8(newState_Length);
 			writer.WriteBytes(newState, newState_Length);
 		}
+		private static void ReceiveUpdateStateV2_DeferredRead(object voidNetObj, in ClientInvocationContext context)
+		{
+			BarricadeDrop netObj = voidNetObj as BarricadeDrop;
+			if (netObj == null)
+			{
+				context.LogWarning($"expected target instance to be type BarricadeDrop, but was {voidNetObj.GetType().Name}");
+				return;
+			}
+			NetPakReader reader = context.reader;
+			SDG.Unturned.IItemState newState;
+#if LOG_INVOKE_READ_ERRORS
+			bool newState_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadTypedItemState(out newState);
+#if LOG_INVOKE_READ_ERRORS
+			if (!newState_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(newState));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			netObj.ReceiveUpdateStateV2(newState);
+		}
+		[NetInvokableGeneratedMethod(nameof(BarricadeDrop.ReceiveUpdateStateV2), ENetInvokableGeneratedMethodPurpose.Read)]
+		public static void ReceiveUpdateStateV2_Read(in ClientInvocationContext context)
+		{
+			NetPakReader reader = context.reader;
+			NetId netId;
+			if (!reader.ReadNetId(out netId))
+			{
+				context.LogWarning("unable to read target instance net id");
+				return;
+			}
+
+			object voidNetObj = NetIdRegistry.Get(netId);
+			if (voidNetObj == null)
+			{
+				NetInvocationDeferralRegistry.Defer(netId, context, ReceiveUpdateStateV2_DeferredRead);
+				return;
+			}
+			BarricadeDrop netObj = voidNetObj as BarricadeDrop;
+			if (netObj == null)
+			{
+				context.LogWarning($"expected target instance with net id {netId} to be type BarricadeDrop, but was {voidNetObj.GetType().Name}");
+				return;
+			}
+			SDG.Unturned.IItemState newState;
+#if LOG_INVOKE_READ_ERRORS
+			bool newState_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadTypedItemState(out newState);
+#if LOG_INVOKE_READ_ERRORS
+			if (!newState_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(newState));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			netObj.ReceiveUpdateStateV2(newState);
+		}
+		[NetInvokableGeneratedMethod(nameof(BarricadeDrop.ReceiveUpdateStateV2), ENetInvokableGeneratedMethodPurpose.Write)]
+		public static void ReceiveUpdateStateV2_Write(NetPakWriter writer, SDG.Unturned.IItemState newState)
+		{
+			writer.WriteTypedItemState(newState);
+		}
 		[NetInvokableGeneratedMethod(nameof(BarricadeDrop.ReceiveSalvageRequest), ENetInvokableGeneratedMethodPurpose.Read)]
 		public static void ReceiveSalvageRequest_Read(in ServerInvocationContext context)
 		{

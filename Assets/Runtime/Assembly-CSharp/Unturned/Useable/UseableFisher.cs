@@ -416,7 +416,7 @@ namespace SDG.Unturned
 							SetPlayingFishingLoop(true);
 #endif
 
-							challengePrizeIcon.Refresh(rewardAsset, 100, rewardAsset.getState());
+							challengePrizeIcon.Refresh(rewardAsset, 100, rewardAsset.GetState());
 							challengePrizeIcon.SizeOffset_X = rewardAsset.size_x * 50;
 							challengePrizeIcon.SizeOffset_Y = rewardAsset.size_y * 50;
 							challengePrizeIcon.PositionOffset_X = challengePrizeIcon.SizeOffset_X / -2;

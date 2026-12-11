@@ -179,7 +179,7 @@ namespace SDG.Unturned
 
 			interact = !interact;
 
-			player.equipment.state[0] = (byte) (interact ? 1 : 0);
+			((MeleeState) player.equipment.itemState).lightEnabled = interact;
 			player.equipment.sendUpdateState();
 
 			EffectManager.TriggerFiremodeEffect(transform.position);
@@ -896,7 +896,7 @@ namespace SDG.Unturned
 
 			if (equippedMeleeAsset.isLight)
 			{
-				interact = player.equipment.state[0] == 1;
+				interact = ((MeleeState) player.equipment.itemState).lightEnabled;
 
 				if (channel.IsLocalPlayer)
 				{
@@ -986,9 +986,16 @@ namespace SDG.Unturned
 
 		public override void updateState(byte[] newState)
 		{
+			MeleeState meleeState = new MeleeState();
+			meleeState.FromLegacyState(newState);
+			UpdateState(meleeState);
+		}
+
+		public override void UpdateState(IItemState newState)
+		{
 			if (equippedMeleeAsset.isLight)
 			{
-				interact = newState[0] == 1;
+				interact = ((MeleeState) newState).lightEnabled;
 			}
 
 			updateAttachments();

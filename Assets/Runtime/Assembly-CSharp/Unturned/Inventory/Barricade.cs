@@ -14,7 +14,16 @@ namespace SDG.Unturned
 		public ushort id => asset.id;
 
 		public ushort health;
+
+		[System.Obsolete("Marked for removal. Use itemState. Read-only mirror.")]
 		public byte[] state;
+
+		public IItemState itemState { get; internal set; }
+
+		internal void SyncLegacyState()
+		{
+			state = itemState?.ToLegacyState() ?? new byte[0];
+		}
 
 		public ItemBarricadeAsset asset
 		{
@@ -69,7 +78,8 @@ namespace SDG.Unturned
 			}
 
 			health = asset.health;
-			state = asset.getState();
+			itemState = asset.GetState();
+			state = itemState?.ToLegacyState() ?? new byte[0];
 		}
 
 		[System.Obsolete("Marked for removal.")]
@@ -78,6 +88,9 @@ namespace SDG.Unturned
 			health = newHealth;
 			state = newState;
 			asset = newAsset;
+			itemState = asset?.GetState();
+			if (newState != null)
+				itemState?.FromLegacyState(newState);
 		}
 
 		public Barricade(ItemBarricadeAsset newAsset)
@@ -86,7 +99,8 @@ namespace SDG.Unturned
 			if (asset != null)
 			{
 				health = asset.health;
-				state = asset.getState();
+				itemState = asset.GetState();
+				state = itemState?.ToLegacyState() ?? new byte[0];
 			}
 			else
 			{
@@ -100,6 +114,17 @@ namespace SDG.Unturned
 			asset = newAsset;
 			health = newHealth;
 			state = newState;
+			itemState = asset?.GetState();
+			if (newState != null)
+				itemState?.FromLegacyState(newState);
+		}
+
+		public Barricade(ItemBarricadeAsset newAsset, ushort newHealth, IItemState newState)
+		{
+			asset = newAsset;
+			health = newHealth;
+			itemState = newState;
+			state = itemState?.ToLegacyState() ?? new byte[0];
 		}
 
 		public override string ToString()

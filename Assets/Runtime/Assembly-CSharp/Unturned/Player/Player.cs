@@ -403,7 +403,7 @@ namespace SDG.Unturned
 		private CSteamID screenshotsDestination;
 		private Queue<PlayerSpyReady> screenshotsCallbacks = new Queue<PlayerSpyReady>();
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal. Has no implementation.")]
 		public void tellScreenshotDestination(CSteamID steamID)
 		{ }
 
@@ -439,7 +439,7 @@ namespace SDG.Unturned
 			}
 		}
 
-		[System.Obsolete]
+		[System.Obsolete("Marked for removal. Has no implementation.")]
 		public void tellScreenshotRelay(CSteamID steamID)
 		{ }
 

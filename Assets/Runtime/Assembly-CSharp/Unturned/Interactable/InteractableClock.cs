@@ -13,10 +13,15 @@ namespace SDG.Unturned
 
 		public override void updateState(Asset asset, byte[] state)
 		{
+			UpdateState(asset, null);
+		}
+
+		public override void UpdateState(Asset asset, IItemState state)
+		{
 			handHourTransform = transform.Find("Hand_Hour");
 			handMinuteTransform = transform.Find("Hand_Minute");
 
-			base.updateState(asset, state);
+			base.UpdateState(asset, state);
 
 			RefreshIsConnectedToPowerWithoutNotify();
 		}

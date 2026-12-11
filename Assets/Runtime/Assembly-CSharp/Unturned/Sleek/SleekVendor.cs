@@ -89,14 +89,14 @@ namespace SDG.Unturned
 
 					AddChild(itemImage);
 
-					byte[] state = null;
+					IItemState state = null;
 					if (itemAsset is ItemGunAsset gunAsset && element is VendorSellingItem sellingItem)
 					{
 						state = sellingItem.GetGunStateOverride(gunAsset);
 					}
 					if (state == null)
 					{
-						state = itemAsset.getState(false);
+						state = itemAsset.GetState(false);
 					}
 
 					itemImage.Refresh(itemAsset, 100, state, Mathf.RoundToInt(itemImage.SizeOffset_X), Mathf.RoundToInt(itemImage.SizeOffset_Y));

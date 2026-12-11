@@ -43,7 +43,10 @@ namespace SDG.Unturned
 		private Transform _turretAim;
 		public Transform turretAim => _turretAim;
 
+		[System.Obsolete("Marked for removal. Use itemState. Read-only mirror.")]
 		public byte[] state;
+
+		public IItemState itemState { get; set; }
 
 		/// <summary>
 		/// Optional collider matching the player capsule to prevent short vehicles (e.g. bikes) from clipping into walls.

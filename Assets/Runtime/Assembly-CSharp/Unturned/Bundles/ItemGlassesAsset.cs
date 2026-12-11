@@ -40,16 +40,18 @@ namespace SDG.Unturned
 
 		public override byte[] getState(EItemOrigin origin)
 		{
+			return GetState(origin)?.ToLegacyState() ?? new byte[0];
+		}
+
+		public override IItemState GetState(EItemOrigin origin)
+		{
 			if (vision != ELightingVision.NONE)
 			{
-				return new byte[1]
-				{
-					1 // interact state
-				};
+				return new GlassesState() { visionEnabled = true };
 			}
 			else
 			{
-				return new byte[0];
+				return null;
 			}
 		}
 

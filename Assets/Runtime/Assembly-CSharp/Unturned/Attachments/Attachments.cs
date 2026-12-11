@@ -183,14 +183,25 @@ namespace SDG.Unturned
 		[Obsolete("Marked for removal. Use version that uses assets.")]
 		public static void parseFromItemState(byte[] state, out ushort sight, out ushort tactical, out ushort grip, out ushort barrel, out ushort magazine)
 		{
-			ParseFromItemState(state, out ItemSightAsset sightAsset, out ItemTacticalAsset tacticalAsset, out ItemGripAsset gripAsset, out ItemBarrelAsset barrelAsset, out ItemMagazineAsset magazineAsset);
-			sight = sightAsset?.id ?? 0;
-			tactical = tacticalAsset?.id ?? 0;
-			grip = gripAsset?.id ?? 0;
-			barrel = barrelAsset?.id ?? 0;
-			magazine = magazineAsset?.id ?? 0;
+			if (state == null || state.Length < 10) // Invalid state array!
+			{
+				sight = 0;
+				tactical = 0;
+				grip = 0;
+				barrel = 0;
+				magazine = 0;
+			}
+			else
+			{
+				sight = System.BitConverter.ToUInt16(state, 0);
+				tactical = System.BitConverter.ToUInt16(state, 2);
+				grip = System.BitConverter.ToUInt16(state, 4);
+				barrel = System.BitConverter.ToUInt16(state, 6);
+				magazine = System.BitConverter.ToUInt16(state, 8);
+			}
 		}
 
+		[Obsolete("Marked for removal. Use version that takes GunState.")]
 		public static void ParseFromItemState(byte[] state, out ItemSightAsset sight, out ItemTacticalAsset tactical, out ItemGripAsset grip, out ItemBarrelAsset barrel, out ItemMagazineAsset magazine)
 		{
 			if (state == null || state.Length < 10) // Invalid state array!
@@ -203,15 +214,24 @@ namespace SDG.Unturned
 			}
 			else
 			{
-				sight = NetItemIdRegistry.GetAsset<ItemSightAsset>(new NetItemId(System.BitConverter.ToUInt16(state, 0)));
-				tactical = NetItemIdRegistry.GetAsset<ItemTacticalAsset>(new NetItemId(System.BitConverter.ToUInt16(state, 2)));
-				grip = NetItemIdRegistry.GetAsset<ItemGripAsset>(new NetItemId(System.BitConverter.ToUInt16(state, 4)));
-				barrel = NetItemIdRegistry.GetAsset<ItemBarrelAsset>(new NetItemId(System.BitConverter.ToUInt16(state, 6)));
-				magazine = NetItemIdRegistry.GetAsset<ItemMagazineAsset>(new NetItemId(System.BitConverter.ToUInt16(state, 8)));
+				sight = Assets.find(EAssetType.ITEM, System.BitConverter.ToUInt16(state, 0)) as ItemSightAsset;
+				tactical = Assets.find(EAssetType.ITEM, System.BitConverter.ToUInt16(state, 2)) as ItemTacticalAsset;
+				grip = Assets.find(EAssetType.ITEM, System.BitConverter.ToUInt16(state, 4)) as ItemGripAsset;
+				barrel = Assets.find(EAssetType.ITEM, System.BitConverter.ToUInt16(state, 6)) as ItemBarrelAsset;
+				magazine = Assets.find(EAssetType.ITEM, System.BitConverter.ToUInt16(state, 8)) as ItemMagazineAsset;
 			}
 		}
 
+		public static void ParseFromItemState(GunState state, out ItemSightAsset sight, out ItemTacticalAsset tactical, out ItemGripAsset grip, out ItemBarrelAsset barrel, out ItemMagazineAsset magazine)
+		{
+			sight = state.sightRef.Find();
+			tactical = state.tacticalRef.Find();
+			grip = state.gripRef.Find();
+			barrel = state.barrelRef.Find();
+			magazine = state.magazineRef.Find();
+		}
 
+		[Obsolete("Marked for removal. Use version that takes GunState.")]
 		public void updateAttachments(byte[] state, bool viewmodel)
 		{
 			// Nelson 2025-02-12: Changed from != 18 to < 18 so that plugins can *theoretically* pack their own custom
@@ -220,6 +240,14 @@ namespace SDG.Unturned
 			{
 				return;
 			}
+
+			GunState gunState = new GunState();
+			gunState.FromLegacyState(state);
+			UpdateAttachments(gunState, viewmodel);
+		}
+
+		public void UpdateAttachments(GunState state, bool viewmodel)
+		{
 
 			transform.localScale = Vector3.one;
 

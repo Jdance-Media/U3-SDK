@@ -94,12 +94,19 @@ namespace SDG.Unturned
 
 		public override void updateState(Asset asset, byte[] state)
 		{
+			FarmState farmState = new FarmState();
+			farmState.FromLegacyState(state);
+			UpdateState(asset, farmState);
+		}
+
+		public override void UpdateState(Asset asset, IItemState state)
+		{
 			farmAsset = asset as ItemFarmAsset;
 			harvestRewardExperience = farmAsset?.harvestRewardExperience ?? 0;
 
-			if (state.Length >= 4)
+			if (state is FarmState farmState)
 			{
-				updatePlanted(System.BitConverter.ToUInt32(state, 0));
+				updatePlanted(farmState.plantedTime);
 			}
 			else
 			{

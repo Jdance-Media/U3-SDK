@@ -18,7 +18,14 @@ namespace SDG.Unturned
 
 		public override void updateState(Asset asset, byte[] state)
 		{
-			_isFull = state[0] == 1;
+			RainBarrelState rainBarrelState = new RainBarrelState();
+			rainBarrelState.FromLegacyState(state);
+			UpdateState(asset, rainBarrelState);
+		}
+
+		public override void UpdateState(Asset asset, IItemState state)
+		{
+			_isFull = ((RainBarrelState) state).isFull;
 		}
 
 		public override bool checkUseable()

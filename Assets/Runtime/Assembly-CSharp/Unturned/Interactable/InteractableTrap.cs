@@ -57,6 +57,11 @@ namespace SDG.Unturned
 
 		public override void updateState(Asset asset, byte[] state)
 		{
+			UpdateState(asset, null);
+		}
+
+		public override void UpdateState(Asset asset, IItemState state)
+		{
 			ItemTrapAsset trapAsset = (ItemTrapAsset) asset;
 
 			range2 = trapAsset.range2;

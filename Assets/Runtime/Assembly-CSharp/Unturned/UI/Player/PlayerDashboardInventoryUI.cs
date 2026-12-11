@@ -621,7 +621,7 @@ namespace SDG.Unturned
 				selectionIconImage.PositionOffset_Y = -iconHeight / 2;
 				selectionIconImage.SizeOffset_X = iconWidth;
 				selectionIconImage.SizeOffset_Y = iconHeight;
-				selectionIconImage.Refresh(selectedAsset, selectedJar.item.quality, selectedJar.item.state, iconWidth, iconHeight);
+				selectionIconImage.Refresh(selectedAsset, selectedJar.item.quality, selectedJar.item.itemState, iconWidth, iconHeight);
 
 				Vector2 mousePosition = Input.mousePosition;
 				mousePosition.y = Screen.height - mousePosition.y;
@@ -1651,7 +1651,7 @@ namespace SDG.Unturned
 
 				if (skinAsset != null)
 				{
-					if (((vehicle.skinRef.IsAssigned) && (skinAsset.GUID == vehicle.skinRef.Guid || skinAsset.id == vehicle.skinRef.LegacyId)) && ((vehicle.mythicRef.IsAssigned) && (mythicAsset.GUID == vehicle.mythicRef.Guid || mythicAsset.id == vehicle.mythicRef.LegacyId))) // Our paintjob is already applied so remove it
+					if (vehicle.skinRef.IsReferenceTo(skinAsset) && vehicle.mythicRef.IsReferenceTo(mythicAsset)) // Our paintjob is already applied so remove it
 					{
 						isSkinned = true;
 						showSkinButton = true;
@@ -2131,7 +2131,7 @@ namespace SDG.Unturned
 			}
 		}
 
-		private static void UpdateHeaderIcon(int index, ItemAsset asset, byte quality, byte[] state)
+		private static void UpdateHeaderIcon(int index, ItemAsset asset, byte quality, IItemState state)
 		{
 			float size_x;
 			float size_y;
@@ -2153,7 +2153,35 @@ namespace SDG.Unturned
 			headerItemIcons[index].Refresh(asset, quality, state, Mathf.RoundToInt(size_x), Mathf.RoundToInt(size_y));
 		}
 
-		private static void onShirtUpdated(ushort newShirtObsolete, byte newShirtQuality, byte[] newShirtState)
+		private static void OnClothingUpdated(ref ClothingUpdatedParameters p)
+		{
+			switch (p.clothingType)
+			{
+				case EClothingType.SHIRT:
+					onShirtUpdated(0, p.clothingQuality, p.clothingItemState);
+					break;
+				case EClothingType.PANTS:
+					onPantsUpdated(0, p.clothingQuality, p.clothingItemState);
+					break;
+				case EClothingType.HAT:
+					onHatUpdated(0, p.clothingQuality, p.clothingItemState);
+					break;
+				case EClothingType.BACKPACK:
+					onBackpackUpdated(0, p.clothingQuality, p.clothingItemState);
+					break;
+				case EClothingType.VEST:
+					onVestUpdated(0, p.clothingQuality, p.clothingItemState);
+					break;
+				case EClothingType.MASK:
+					onMaskUpdated(0, p.clothingQuality, p.clothingItemState);
+					break;
+				case EClothingType.GLASSES:
+					onGlassesUpdated(0, p.clothingQuality, p.clothingItemState);
+					break;
+			}
+		}
+
+		private static void onShirtUpdated(ushort newShirtObsolete, byte newShirtQuality, IItemState newShirtState)
 		{
 			ItemAsset asset = Player.LocalPlayer.clothing.shirtAsset;
 
@@ -2175,7 +2203,7 @@ namespace SDG.Unturned
 			}
 		}
 
-		private static void onPantsUpdated(ushort newPantsObsolete, byte newPantsQuality, byte[] newPantsState)
+		private static void onPantsUpdated(ushort newPantsObsolete, byte newPantsQuality, IItemState newPantsState)
 		{
 			if (headers != null)
 			{
@@ -2200,7 +2228,7 @@ namespace SDG.Unturned
 			}
 		}
 
-		private static void onHatUpdated(ushort newHatObsolete, byte newHatQuality, byte[] newHatState)
+		private static void onHatUpdated(ushort newHatObsolete, byte newHatQuality, IItemState newHatState)
 		{
 			if (headers != null)
 			{
@@ -2228,7 +2256,7 @@ namespace SDG.Unturned
 			}
 		}
 
-		private static void onBackpackUpdated(ushort newBackpackObsolete, byte newBackpackQuality, byte[] newBackpackState)
+		private static void onBackpackUpdated(ushort newBackpackObsolete, byte newBackpackQuality, IItemState newBackpackState)
 		{
 			ItemAsset asset = Player.LocalPlayer.clothing.backpackAsset;
 
@@ -2250,7 +2278,7 @@ namespace SDG.Unturned
 			}
 		}
 
-		private static void onVestUpdated(ushort newVestObsolete, byte newVestQuality, byte[] newVestState)
+		private static void onVestUpdated(ushort newVestObsolete, byte newVestQuality, IItemState newVestState)
 		{
 			ItemAsset asset = Player.LocalPlayer.clothing.vestAsset;
 
@@ -2272,7 +2300,7 @@ namespace SDG.Unturned
 			}
 		}
 
-		private static void onMaskUpdated(ushort newMaskObsolete, byte newMaskQuality, byte[] newMaskState)
+		private static void onMaskUpdated(ushort newMaskObsolete, byte newMaskQuality, IItemState newMaskState)
 		{
 			if (headers != null)
 			{
@@ -2300,7 +2328,7 @@ namespace SDG.Unturned
 			}
 		}
 
-		private static void onGlassesUpdated(ushort newGlassesObsolete, byte newGlassesQuality, byte[] newGlassesState)
+		private static void onGlassesUpdated(ushort newGlassesObsolete, byte newGlassesQuality, IItemState newGlassesState)
 		{
 			if (headers != null)
 			{
@@ -2793,10 +2821,10 @@ namespace SDG.Unturned
 			headers[0].Text = localization.format("Hands");
 			headers[PlayerInventory.AREA - PlayerInventory.SLOTS].Text = localization.format("Area");
 
-			onShirtUpdated(0, Player.LocalPlayer.clothing.shirtQuality, Player.LocalPlayer.clothing.shirtState);
-			onPantsUpdated(0, Player.LocalPlayer.clothing.pantsQuality, Player.LocalPlayer.clothing.pantsState);
-			onBackpackUpdated(0, Player.LocalPlayer.clothing.backpackQuality, Player.LocalPlayer.clothing.backpackState);
-			onVestUpdated(0, Player.LocalPlayer.clothing.vestQuality, Player.LocalPlayer.clothing.vestState);
+			onShirtUpdated(0, Player.LocalPlayer.clothing.shirtQuality, Player.LocalPlayer.clothing.shirtItemState);
+			onPantsUpdated(0, Player.LocalPlayer.clothing.pantsQuality, Player.LocalPlayer.clothing.pantsItemState);
+			onBackpackUpdated(0, Player.LocalPlayer.clothing.backpackQuality, Player.LocalPlayer.clothing.backpackItemState);
+			onVestUpdated(0, Player.LocalPlayer.clothing.vestQuality, Player.LocalPlayer.clothing.vestItemState);
 
 			items = new SleekItems[PlayerInventory.PAGES - PlayerInventory.SLOTS];
 			for (byte index = 0; index < items.Length; index++)
@@ -3121,13 +3149,7 @@ namespace SDG.Unturned
 
 			Player.LocalPlayer.movement.onSeated += onSeated;
 
-			Player.LocalPlayer.clothing.onShirtUpdated += onShirtUpdated;
-			Player.LocalPlayer.clothing.onPantsUpdated += onPantsUpdated;
-			Player.LocalPlayer.clothing.onHatUpdated += onHatUpdated;
-			Player.LocalPlayer.clothing.onBackpackUpdated += onBackpackUpdated;
-			Player.LocalPlayer.clothing.onVestUpdated += onVestUpdated;
-			Player.LocalPlayer.clothing.onMaskUpdated += onMaskUpdated;
-			Player.LocalPlayer.clothing.onGlassesUpdated += onGlassesUpdated;
+			Player.LocalPlayer.clothing.OnClothingUpdated += OnClothingUpdated;
 		}
 
 		internal static string FormatStatColor(string text, bool isBeneficial)

@@ -29,7 +29,7 @@ namespace SDG.Unturned
 		public AssetReference<ItemAsset> assetRef;
 		public byte amount;
 		public byte quality;
-		public byte[] state;
+		public IItemState state;
 		public Vector3 point;
 		public uint instanceID;
 		public float sortOrder;
@@ -211,7 +211,7 @@ namespace SDG.Unturned
 					ItemData itemData = new ItemData(item, ++instanceCount, point, isDropped);
 					regions[x, y].items.Add(itemData);
 
-					SendItemAsset.Invoke(ENetReliability.Reliable, Regions.GatherClientConnections(x, y, ITEM_REGIONS), x, y, new AssetReference<ItemAsset>(item.guid), item.amount, item.quality, item.state, point, itemData.instanceID, playEffect);
+					SendItemAsset.Invoke(ENetReliability.Reliable, Regions.GatherClientConnections(x, y, ITEM_REGIONS), x, y, new AssetReference<ItemAsset>(item.guid), item.amount, item.quality, item.itemState, point, itemData.instanceID, playEffect);
 				}
 			}
 		}
@@ -478,12 +478,15 @@ namespace SDG.Unturned
 		private void spawnItem(byte x, byte y, ushort id, byte amount, byte quality, byte[] state, Vector3 point, uint instanceID, bool shouldPlayEffect)
 		{
 			ItemAsset asset = Assets.find(EAssetType.ITEM, id) as ItemAsset;
+			IItemState itemState = asset?.GetState();
+			if (state != null)
+				itemState?.FromLegacyState(state);
 
-			SpawnItem(x, y, asset, amount, quality, state, point, instanceID, shouldPlayEffect);
+			SpawnItem(x, y, asset, amount, quality, itemState, point, instanceID, shouldPlayEffect);
 		}
 
 
-		private void SpawnItem(byte x, byte y, ItemAsset asset, byte amount, byte quality, byte[] state, Vector3 point, uint instanceID, bool shouldPlayEffect)
+		private void SpawnItem(byte x, byte y, ItemAsset asset, byte amount, byte quality, IItemState state, Vector3 point, uint instanceID, bool shouldPlayEffect)
 		{
 
 			if (asset != null)
@@ -539,42 +542,19 @@ namespace SDG.Unturned
 		[SteamCall(ESteamCallValidation.ONLY_FROM_SERVER)]
 		public static void ReceiveItem(byte x, byte y, ushort id, byte amount, byte quality, byte[] state, Vector3 point, uint instanceID, bool shouldPlayEffect)
 		{
-			if (!Regions.checkSafe(x, y))
-			{
-				return;
-			}
-
-			if (!regions[x, y].isNetworked)
-			{
-				return;
-			}
-
-			float sortOrder = 0.0f;
-			if (MainCamera.instance != null)
-			{
-				sortOrder = (MainCamera.instance.transform.position - point).sqrMagnitude;
-			}
-
-			ItemInstantiationParameters instantiation = new ItemInstantiationParameters();
-			instantiation.region_x = x;
-			instantiation.region_y = y;
-			instantiation.assetRef = (Assets.find(EAssetType.ITEM, id) as ItemAsset)?.ToReference<ItemAsset>() ?? AssetReference<ItemAsset>.invalid;
-			instantiation.amount = amount;
-			instantiation.quality = quality;
-			instantiation.state = state;
-			instantiation.point = point;
-			instantiation.instanceID = instanceID;
-			instantiation.sortOrder = sortOrder;
-			instantiation.shouldPlayEffect = shouldPlayEffect;
-			pendingInstantiations.Insert(pendingInstantiations.FindInsertionIndex(instantiation), instantiation);
+			ItemAsset asset = Assets.find(EAssetType.ITEM, id) as ItemAsset;
+			IItemState itemState = asset?.GetState();
+			if (state != null)
+				itemState?.FromLegacyState(state);
+			ReceiveItemAsset(x, y, asset.ToReference(), amount, quality, itemState, point, instanceID, shouldPlayEffect);
 		}
 
-		private static readonly ClientStaticMethod<byte, byte, AssetReference<ItemAsset>, byte, byte, byte[], Vector3, uint, bool> SendItemAsset =
-	ClientStaticMethod<byte, byte, AssetReference<ItemAsset>, byte, byte, byte[], Vector3, uint, bool>.Get(ReceiveItemAsset);
+		private static readonly ClientStaticMethod<byte, byte, AssetReference<ItemAsset>, byte, byte, IItemState, Vector3, uint, bool> SendItemAsset =
+	ClientStaticMethod<byte, byte, AssetReference<ItemAsset>, byte, byte, IItemState, Vector3, uint, bool>.Get(ReceiveItemAsset);
 
 
 		[SteamCall(ESteamCallValidation.ONLY_FROM_SERVER)]
-		public static void ReceiveItemAsset(byte x, byte y, AssetReference<ItemAsset> itemRef, byte amount, byte quality, byte[] state, Vector3 point, uint instanceID, bool shouldPlayEffect)
+		public static void ReceiveItemAsset(byte x, byte y, AssetReference<ItemAsset> itemRef, byte amount, byte quality, IItemState state, Vector3 point, uint instanceID, bool shouldPlayEffect)
 		{
 			if (!Regions.checkSafe(x, y))
 			{
@@ -669,11 +649,7 @@ namespace SDG.Unturned
 					reader.ReadUInt8(out instantiation.amount);
 					reader.ReadUInt8(out instantiation.quality);
 
-					byte stateLength;
-					reader.ReadUInt8(out stateLength);
-					byte[] state = new byte[stateLength];
-					reader.ReadBytes(state);
-					instantiation.state = state;
+					reader.ReadTypedItemState(out instantiation.state);
 
 					reader.ReadClampedVector3(out instantiation.point);
 					reader.ReadUInt32(out instantiation.instanceID);
@@ -701,7 +677,7 @@ namespace SDG.Unturned
 					size = 0;
 					while (count < regions[x, y].items.Count)
 					{
-						size += 2 + 1 + 1 + regions[x, y].items[count].item.state.Length + 12 + 4;// id, amount, quality, state, point, instance
+						size += 16 + 1 + 1 + (regions[x, y].items[count].item.itemState != null ? 128 : 0) + 12 + 4;// asset, amount, quality, state, point, instance
 
 						count++;
 
@@ -759,8 +735,7 @@ namespace SDG.Unturned
 				writer.WriteAssetReference(new AssetReference<ItemAsset>(data.item.guid));
 				writer.WriteUInt8(data.item.amount);
 				writer.WriteUInt8(data.item.quality);
-				writer.WriteUInt8((byte) data.item.state.Length);
-				writer.WriteBytes(data.item.state);
+				writer.WriteTypedItemState(data.item.itemState);
 				writer.WriteClampedVector3(data.point);
 				writer.WriteUInt32(data.instanceID);
 
@@ -871,7 +846,7 @@ namespace SDG.Unturned
 							ItemData itemData = new ItemData(item, ++instanceCount, spawn.point, false);
 							regions[respawnItems_X, respawnItems_Y].items.Add(itemData);
 
-							SendItemAsset.Invoke(ENetReliability.Reliable, Regions.GatherClientConnections(respawnItems_X, respawnItems_Y, ITEM_REGIONS), respawnItems_X, respawnItems_Y, new AssetReference<ItemAsset>(item.guid), item.amount, item.quality, item.state, point, itemData.instanceID, false);
+							SendItemAsset.Invoke(ENetReliability.Reliable, Regions.GatherClientConnections(respawnItems_X, respawnItems_Y, ITEM_REGIONS), respawnItems_X, respawnItems_Y, new AssetReference<ItemAsset>(item.guid), item.amount, item.quality, item.itemState, point, itemData.instanceID, false);
 						}
 						else if (Assets.shouldLoadAnyAssets)
 						{
@@ -1103,7 +1078,7 @@ namespace SDG.Unturned
 												instantiation.assetRef = new AssetReference<ItemAsset>(data.item.guid);
 												instantiation.amount = data.item.amount;
 												instantiation.quality = data.item.quality;
-												instantiation.state = data.item.state;
+												instantiation.state = data.item.itemState;
 												instantiation.point = data.point;
 												instantiation.instanceID = data.instanceID;
 												instantiation.sortOrder = sortOrder;

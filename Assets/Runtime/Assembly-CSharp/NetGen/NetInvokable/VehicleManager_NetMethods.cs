@@ -118,6 +118,55 @@ namespace SDG.Unturned
 			writer.WriteUInt16(skinID);
 			writer.WriteUInt16(mythicID);
 		}
+		[NetInvokableGeneratedMethod(nameof(VehicleManager.ReceiveVehicleSkinAsset), ENetInvokableGeneratedMethodPurpose.Read)]
+		public static void ReceiveVehicleSkinAsset_Read(in ClientInvocationContext context)
+		{
+			NetPakReader reader = context.reader;
+			System.UInt32 instanceID;
+#if LOG_INVOKE_READ_ERRORS
+			bool instanceID_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadUInt32(out instanceID);
+#if LOG_INVOKE_READ_ERRORS
+			if (!instanceID_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(instanceID));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			SDG.Unturned.AssetReference<SDG.Unturned.SkinAsset> skin;
+#if LOG_INVOKE_READ_ERRORS
+			bool skin_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadAssetReference(out skin);
+#if LOG_INVOKE_READ_ERRORS
+			if (!skin_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(skin));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			SDG.Unturned.AssetReference<SDG.Unturned.MythicAsset> mythic;
+#if LOG_INVOKE_READ_ERRORS
+			bool mythic_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadAssetReference(out mythic);
+#if LOG_INVOKE_READ_ERRORS
+			if (!mythic_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(mythic));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			VehicleManager.ReceiveVehicleSkinAsset(instanceID, skin, mythic);
+		}
+		[NetInvokableGeneratedMethod(nameof(VehicleManager.ReceiveVehicleSkinAsset), ENetInvokableGeneratedMethodPurpose.Write)]
+		public static void ReceiveVehicleSkinAsset_Write(NetPakWriter writer, System.UInt32 instanceID, SDG.Unturned.AssetReference<SDG.Unturned.SkinAsset> skin, SDG.Unturned.AssetReference<SDG.Unturned.MythicAsset> mythic)
+		{
+			writer.WriteUInt32(instanceID);
+			writer.WriteAssetReference(skin);
+			writer.WriteAssetReference(mythic);
+		}
 		[NetInvokableGeneratedMethod(nameof(VehicleManager.ReceiveVehicleSirens), ENetInvokableGeneratedMethodPurpose.Read)]
 		public static void ReceiveVehicleSirens_Read(in ClientInvocationContext context)
 		{

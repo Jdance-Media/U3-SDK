@@ -176,7 +176,7 @@ namespace SDG.Unturned
 
 			conditionBox.AddChild(itemImage);
 
-			itemImage.Refresh(itemAsset, 100, itemAsset.getState(false), Mathf.RoundToInt(itemImage.SizeOffset_X), Mathf.RoundToInt(itemImage.SizeOffset_Y));
+			itemImage.Refresh(itemAsset, 100, itemAsset.GetState(false), Mathf.RoundToInt(itemImage.SizeOffset_X), Mathf.RoundToInt(itemImage.SizeOffset_Y));
 
 			ISleekLabel conditionLabel = Glazier.Get().CreateLabel();
 

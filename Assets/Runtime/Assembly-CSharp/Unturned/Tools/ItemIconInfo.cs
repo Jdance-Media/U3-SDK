@@ -16,7 +16,11 @@ namespace SDG.Unturned
 		[System.Obsolete("Removed in favor of skinAsset")]
 		public ushort skin;
 		public byte quality;
+
+		[System.Obsolete("Marked for removal. Use IItemState.")]
 		public byte[] state;
+
+		public IItemState itemState;
 		public ItemAsset itemAsset;
 		public SkinAsset skinAsset;
 		public string tags;

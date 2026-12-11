@@ -44,13 +44,21 @@ namespace SDG.Unturned
 
 		public override void updateState(Asset asset, byte[] state)
 		{
+			LibraryState libraryState = new LibraryState();
+			libraryState.FromLegacyState(state);
+			UpdateState(asset, libraryState);
+		}
+
+		public override void UpdateState(Asset asset, IItemState state)
+		{
 			isLocked = ((ItemBarricadeAsset) asset).isLocked;
 			_capacity = ((ItemLibraryAsset) asset).capacity;
 			_tax = ((ItemLibraryAsset) asset).tax;
 
-			_owner = new CSteamID(System.BitConverter.ToUInt64(state, 0));
-			_group = new CSteamID(System.BitConverter.ToUInt64(state, 8));
-			_amount = System.BitConverter.ToUInt32(state, 16);
+			LibraryState libraryState = (LibraryState) state;
+			_owner = libraryState.owner;
+			_group = libraryState.group;
+			_amount = libraryState.storedExperience;
 		}
 
 		public override bool checkUseable()
@@ -156,7 +164,8 @@ namespace SDG.Unturned
 				SendAmount.InvokeAndLoopback(GetNetId(), ENetReliability.Reliable, BarricadeManager.GatherRemoteClientConnections(x, y, plant), newAmount);
 
 				BarricadeDrop barricade = region.FindBarricadeByRootFast(transform);
-				System.Buffer.BlockCopy(System.BitConverter.GetBytes(newAmount), 0, barricade.serversideData.barricade.state, 16, 4);
+				((LibraryState) barricade.serversideData.barricade.itemState).storedExperience = newAmount;
+				barricade.serversideData.barricade.SyncLegacyState();
 			}
 		}
 	}

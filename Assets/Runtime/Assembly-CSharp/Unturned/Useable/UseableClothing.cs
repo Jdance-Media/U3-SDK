@@ -82,37 +82,37 @@ namespace SDG.Unturned
 					ItemAsset asset = player.equipment.asset;
 					EItemType type = asset.type;
 					byte quality = player.equipment.quality;
-					byte[] state = player.equipment.state;
+					IItemState state = player.equipment.itemState;
 
 					player.equipment.use();
 
 					if (type == EItemType.HAT)
 					{
-						player.clothing.askWearHat(asset as ItemHatAsset, quality, state, true);
+						player.clothing.AskWearHat(asset as ItemHatAsset, quality, state, true);
 					}
 					else if (type == EItemType.SHIRT)
 					{
-						player.clothing.askWearShirt(asset as ItemShirtAsset, quality, state, true);
+						player.clothing.AskWearShirt(asset as ItemShirtAsset, quality, state, true);
 					}
 					else if (type == EItemType.PANTS)
 					{
-						player.clothing.askWearPants(asset as ItemPantsAsset, quality, state, true);
+						player.clothing.AskWearPants(asset as ItemPantsAsset, quality, state, true);
 					}
 					else if (type == EItemType.BACKPACK)
 					{
-						player.clothing.askWearBackpack(asset as ItemBackpackAsset, quality, state, true);
+						player.clothing.AskWearBackpack(asset as ItemBackpackAsset, quality, state, true);
 					}
 					else if (type == EItemType.VEST)
 					{
-						player.clothing.askWearVest(asset as ItemVestAsset, quality, state, true);
+						player.clothing.AskWearVest(asset as ItemVestAsset, quality, state, true);
 					}
 					else if (type == EItemType.MASK)
 					{
-						player.clothing.askWearMask(asset as ItemMaskAsset, quality, state, true);
+						player.clothing.AskWearMask(asset as ItemMaskAsset, quality, state, true);
 					}
 					else if (type == EItemType.GLASSES)
 					{
-						player.clothing.askWearGlasses(asset as ItemGlassesAsset, quality, state, true);
+						player.clothing.AskWearGlasses(asset as ItemGlassesAsset, quality, state, true);
 					}
 				}
 			}

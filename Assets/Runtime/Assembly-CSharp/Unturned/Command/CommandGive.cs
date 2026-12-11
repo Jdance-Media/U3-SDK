@@ -91,9 +91,9 @@ namespace SDG.Unturned
 
 		private void GiveAsset(SteamPlayer player, Asset asset, uint amount)
 		{
-			if (asset is ItemAsset)
+			if (asset is ItemAsset itemAsset)
 			{
-				giveItem(player, asset.id, (byte) amount);
+				GiveItem(player, itemAsset, (byte) amount);
 			}
 			else if (asset is ItemCurrencyAsset currency)
 			{
@@ -103,13 +103,26 @@ namespace SDG.Unturned
 
 		private void giveItem(SteamPlayer player, ushort itemID, byte amount)
 		{
-			if (!ItemTool.TryForceGiveItem(player.player, Assets.find(EAssetType.ITEM, itemID) as ItemAsset, amount))
+			ItemAsset itemAsset = Assets.find(EAssetType.ITEM, itemID) as ItemAsset;
+			if (itemAsset == null)
 			{
 				CommandWindow.LogError(localization.format("NoItemIDErrorText", itemID));
 				return;
 			}
 
-			CommandWindow.Log(localization.format("GiveText", player.playerID.playerName, itemID, amount));
+			GiveItem(player, itemAsset, amount);
+		}
+
+		private void GiveItem(SteamPlayer player, ItemAsset itemAsset, byte amount)
+		{
+			string itemName = itemAsset.id != 0 ? itemAsset.id.ToString() : itemAsset.name;
+			if (!ItemTool.TryForceGiveItem(player.player, itemAsset, amount))
+			{
+				CommandWindow.LogError(localization.format("NoItemIDErrorText", itemName));
+				return;
+			}
+
+			CommandWindow.Log(localization.format("GiveText", player.playerID.playerName, itemName, amount));
 		}
 
 

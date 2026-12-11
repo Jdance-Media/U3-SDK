@@ -15,6 +15,11 @@ namespace SDG.Unturned
 
 		}
 
+		public virtual void UpdateState(Asset asset, IItemState state)
+		{
+
+		}
+
 		public virtual bool checkInteractable()
 		{
 			return true;

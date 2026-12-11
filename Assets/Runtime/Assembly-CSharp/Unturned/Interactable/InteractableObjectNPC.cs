@@ -309,7 +309,7 @@ namespace SDG.Unturned
 					{
 						GameObject prefab = npcAsset.equipped == ESlotType.PRIMARY && primaryAsset.equipablePrefab != null ? primaryAsset.equipablePrefab : primaryAsset.item;
 						Material tempPrimaryMaterial;
-						Transform model = ItemTool.InstantiateItem(100, primaryAsset.getState(), /*viewmodel*/ false, primaryAsset, null, /*shouldDestroyColliders*/ true, null, out tempPrimaryMaterial, null, prefabOverride: prefab);
+						Transform model = ItemTool.InstantiateItem(100, primaryAsset.GetState(), /*viewmodel*/ false, primaryAsset, null, /*shouldDestroyColliders*/ true, null, out tempPrimaryMaterial, null, prefabOverride: prefab);
 
 						if (npcAsset.equipped == ESlotType.PRIMARY)
 						{
@@ -372,7 +372,7 @@ namespace SDG.Unturned
 					{
 						GameObject prefab = npcAsset.equipped == ESlotType.SECONDARY && secondaryAsset.equipablePrefab != null ? secondaryAsset.equipablePrefab : secondaryAsset.item;
 						Material tempSecondaryMaterial;
-						Transform model = ItemTool.InstantiateItem(100, secondaryAsset.getState(), /*viewmodel*/ false, secondaryAsset, null, /*shouldDestroyColliders*/ true, null, out tempSecondaryMaterial, null, prefabOverride: prefab);
+						Transform model = ItemTool.InstantiateItem(100, secondaryAsset.GetState(), /*viewmodel*/ false, secondaryAsset, null, /*shouldDestroyColliders*/ true, null, out tempSecondaryMaterial, null, prefabOverride: prefab);
 
 						if (npcAsset.equipped == ESlotType.SECONDARY)
 						{
@@ -428,7 +428,7 @@ namespace SDG.Unturned
 					{
 						GameObject prefab = tertiaryAsset.equipablePrefab != null ? tertiaryAsset.equipablePrefab : tertiaryAsset.item;
 						Material tempTertiaryMaterial;
-						Transform model = ItemTool.InstantiateItem(100, tertiaryAsset.getState(), /*viewmodel*/ false, tertiaryAsset, null, /*shouldDestroyColliders*/ true, null, out tempTertiaryMaterial, null, prefabOverride: prefab);
+						Transform model = ItemTool.InstantiateItem(100, tertiaryAsset.GetState(), /*viewmodel*/ false, tertiaryAsset, null, /*shouldDestroyColliders*/ true, null, out tempTertiaryMaterial, null, prefabOverride: prefab);
 
 						Transform modelParent;
 						switch (tertiaryAsset.EquipableModelParent)

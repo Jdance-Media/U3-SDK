@@ -51,7 +51,7 @@ namespace SDG.Unturned
 					const bool readableOnCPU = false;
 					// Nelson 2024-12-13: If adjusting OnIconReady behavior please carefully consider whether the
 					// texture needs to be destroyed. Currently, skin and vehicle icons are not cached.
-					expectingIconReadyCallbackHandle = ItemTool.GetIcon(100, targetItemAsset.getState(), targetItemAsset, skinAsset, string.Empty, string.Empty, 400, 400, true, readableOnCPU, OnIconReady);
+					expectingIconReadyCallbackHandle = ItemTool.GetIcon(100, targetItemAsset.GetState(), targetItemAsset, skinAsset, string.Empty, string.Empty, 400, 400, true, readableOnCPU, OnIconReady);
 					isExpectingIconReadyCallback = true;
 					return;
 				}

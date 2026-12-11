@@ -205,7 +205,7 @@ namespace SDG.Unturned
 
 				currencyPanel.AddChild(itemImage);
 
-				itemImage.Refresh(itemAsset, 100, itemAsset.getState(false), Mathf.RoundToInt(itemImage.SizeOffset_X), Mathf.RoundToInt(itemImage.SizeOffset_Y));
+				itemImage.Refresh(itemAsset, 100, itemAsset.GetState(false), Mathf.RoundToInt(itemImage.SizeOffset_X), Mathf.RoundToInt(itemImage.SizeOffset_Y));
 
 				ISleekLabel valueLabel = Glazier.Get().CreateLabel();
 				valueLabel.PositionOffset_X = itemImage.PositionOffset_X;

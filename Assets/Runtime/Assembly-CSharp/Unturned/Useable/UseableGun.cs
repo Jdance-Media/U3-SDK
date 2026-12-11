@@ -461,8 +461,7 @@ namespace SDG.Unturned
 					firemode = newFiremode;
 				}
 			}
-
-			player.equipment.state[11] = (byte) firemode;
+			((GunState)player.equipment.itemState).firemode = firemode;
 			player.equipment.sendUpdateState();
 
 			EffectManager.TriggerFiremodeEffect(transform.position);
@@ -470,6 +469,7 @@ namespace SDG.Unturned
 
 		public void askInteractGun()
 		{
+			GunState gunState = (GunState) player.equipment.itemState;
 			if (player.equipment.isBusy)
 			{
 				return;
@@ -501,7 +501,8 @@ namespace SDG.Unturned
 			{
 				interact = !interact;
 
-				player.equipment.state[12] = (byte) (interact ? 1 : 0);
+				gunState.isTacticalActive = interact;
+				player.equipment.itemState = gunState;
 				player.equipment.sendUpdateState();
 
 				EffectManager.TriggerFiremodeEffect(transform.position);
@@ -708,7 +709,7 @@ namespace SDG.Unturned
 				return;
 			}
 
-			if (thirdAttachments.barrelModel != null && thirdAttachments.barrelAsset.isBraked && player.equipment.state[16] > 0)
+			if (thirdAttachments.barrelModel != null && thirdAttachments.barrelAsset.isBraked && ((GunState) player.equipment.itemState).barrelQuality > 0)
 			{
 				return;
 			}
@@ -765,7 +766,7 @@ namespace SDG.Unturned
 			AudioClip clip = equippedGunAsset.shoot;
 			float volume = 1.0f;
 			float maxDistance = equippedGunAsset.gunshotRolloffDistance;
-			if (thirdAttachments.barrelAsset != null && player.equipment.state[16] > 0)
+			if (thirdAttachments.barrelAsset != null && ((GunState) player.equipment.itemState).barrelQuality > 0)
 			{
 				if (thirdAttachments.barrelAsset.shoot != null)
 				{
@@ -813,7 +814,7 @@ namespace SDG.Unturned
 				EjectCasingAfterShooting();
 			}
 
-			if (thirdAttachments.barrelModel == null || !thirdAttachments.barrelAsset.isBraked || player.equipment.state[16] == 0)
+			if (thirdAttachments.barrelModel == null || !thirdAttachments.barrelAsset.isBraked || ((GunState) player.equipment.itemState).barrelQuality == 0)
 			{
 				if (firstMuzzleEmitter != null && player.look.perspective == EPlayerPerspective.FIRST && !equippedGunAsset.isTurret)
 				{
@@ -858,13 +859,13 @@ namespace SDG.Unturned
 
 			if (thirdAttachments.barrelAsset != null && thirdAttachments.barrelAsset.durability > 0)
 			{
-				if (thirdAttachments.barrelAsset.durability > player.equipment.state[16])
+				if (thirdAttachments.barrelAsset.durability > ((GunState) player.equipment.itemState).barrelQuality)
 				{
-					player.equipment.state[16] = 0;
+					((GunState) player.equipment.itemState).barrelQuality = 0;
 				}
 				else
 				{
-					player.equipment.state[16] -= thirdAttachments.barrelAsset.durability;
+					((GunState) player.equipment.itemState).barrelQuality -= thirdAttachments.barrelAsset.durability;
 				}
 
 				if (channel.IsLocalPlayer || Provider.isServer)
@@ -913,7 +914,7 @@ namespace SDG.Unturned
 
 					if (equippedGunAsset.action != EAction.String)
 					{
-						player.equipment.state[10] = ammo;
+						((GunState) player.equipment.itemState).ammo = ammo;
 						player.equipment.updateState();
 					}
 				}
@@ -957,7 +958,7 @@ namespace SDG.Unturned
 					IncrementShotCountForRechamber();
 				}
 
-				if (thirdAttachments.barrelAsset == null || !thirdAttachments.barrelAsset.isSilenced || player.equipment.state[16] == 0)
+				if (thirdAttachments.barrelAsset == null || !thirdAttachments.barrelAsset.isSilenced || ((GunState) player.equipment.itemState).barrelQuality == 0)
 				{
 					AlertTool.alert(transform.position, equippedGunAsset.alertRadius);
 				}
@@ -1228,13 +1229,13 @@ namespace SDG.Unturned
 				{
 					if (thirdAttachments.barrelAsset != null && thirdAttachments.barrelAsset.durability > 0)
 					{
-						if (thirdAttachments.barrelAsset.durability > player.equipment.state[16])
+						if (thirdAttachments.barrelAsset.durability > ((GunState) player.equipment.itemState).barrelQuality)
 						{
-							player.equipment.state[16] = 0;
+							((GunState) player.equipment.itemState).barrelQuality = 0;
 						}
 						else
 						{
-							player.equipment.state[16] -= thirdAttachments.barrelAsset.durability;
+							((GunState) player.equipment.itemState).barrelQuality -= thirdAttachments.barrelAsset.durability;
 						}
 
 						player.equipment.updateState();
@@ -1282,22 +1283,22 @@ namespace SDG.Unturned
 						}
 						else if (equippedGunAsset.action == EAction.String)
 						{
-							if (player.equipment.state[GunStateIndices.MAGAZINE_QUALITY] > 0)
+							if (((GunState) player.equipment.itemState).magazineQuality > 0)
 							{
 								byte stuckCost = thirdAttachments.magazineAsset != null ? thirdAttachments.magazineAsset.stuck : (byte) 1;
-								if (player.equipment.state[GunStateIndices.MAGAZINE_QUALITY] > stuckCost)
+								if (((GunState) player.equipment.itemState).magazineQuality > stuckCost)
 								{
-									player.equipment.state[GunStateIndices.MAGAZINE_QUALITY] -= stuckCost;
+									((GunState) player.equipment.itemState).magazineQuality -= stuckCost;
 								}
 								else
 								{
-									player.equipment.state[GunStateIndices.MAGAZINE_QUALITY] = 0;
+									((GunState) player.equipment.itemState).magazineQuality = 0;
 								}
 
 								bullet.dropAsset = thirdAttachments.magazineAsset;
 								bullet.dropID = bullet.dropAsset?.id ?? 0;
-								bullet.dropAmount = player.equipment.state[GunStateIndices.AMMO];
-								bullet.dropQuality = player.equipment.state[GunStateIndices.MAGAZINE_QUALITY];
+								bullet.dropAmount = ((GunState) player.equipment.itemState).ammo;
+								bullet.dropQuality = ((GunState) player.equipment.itemState).magazineQuality;
 							}
 
 							shouldDeleteMagazine = true;
@@ -1306,9 +1307,8 @@ namespace SDG.Unturned
 
 					if (shouldDeleteMagazine)
 					{
-						player.equipment.state[GunStateIndices.MAGAZINE_ID] = 0;
-						player.equipment.state[GunStateIndices.MAGAZINE_ID + 1] = 0;
-						player.equipment.state[GunStateIndices.AMMO] = 0;
+						((GunState) player.equipment.itemState).magazineRef = AssetReference<ItemMagazineAsset>.invalid;
+						((GunState) player.equipment.itemState).ammo = 0;
 
 						player.equipment.sendUpdateState();
 					}
@@ -1316,7 +1316,7 @@ namespace SDG.Unturned
 				else
 				{
 					// Save attachments before potentially deleting.
-					ItemBarrelAsset projectileBarrelAsset = player.equipment.state[GunStateIndices.BARREL_QUALITY] > 0 ? thirdAttachments.barrelAsset : null;
+					ItemBarrelAsset projectileBarrelAsset = ((GunState) player.equipment.itemState).barrelQuality > 0 ? thirdAttachments.barrelAsset : null;
 					ItemMagazineAsset projectileMagazineAsset = thirdAttachments.magazineAsset;
 
 					if (player.input.hasInputs())
@@ -1331,9 +1331,8 @@ namespace SDG.Unturned
 
 					if (ammo == 0 && equippedGunAsset.shouldDeleteEmptyMagazines)
 					{
-						player.equipment.state[GunStateIndices.MAGAZINE_ID] = 0;
-						player.equipment.state[GunStateIndices.MAGAZINE_ID + 1] = 0;
-						player.equipment.state[GunStateIndices.AMMO] = 0;
+						((GunState) player.equipment.itemState).magazineRef = AssetReference<ItemMagazineAsset>.invalid;
+						((GunState) player.equipment.itemState).ammo = 0;
 
 						player.equipment.sendUpdateState();
 					}
@@ -2353,7 +2352,7 @@ namespace SDG.Unturned
 
 			if (thirdAttachments.sightAsset != null)
 			{
-				item = new Item(thirdAttachments.sightAsset, false, player.equipment.state[13]);
+				item = new Item(thirdAttachments.sightAsset, false, ((GunState) player.equipment.itemState).sightQuality);
 			}
 
 			if (page != 255)
@@ -2405,8 +2404,8 @@ namespace SDG.Unturned
 					if (changeSightRequested(item, jar) == false)
 						return;
 
-					System.Buffer.BlockCopy(System.BitConverter.GetBytes(NetItemIdRegistry.GetId(jar.item.guid).DynamicId), 0, player.equipment.state, 0, 2);
-					player.equipment.state[13] = jar.item.quality;
+					((GunState) player.equipment.itemState).sightRef = new AssetReference<ItemSightAsset>(jar.item.guid);
+					((GunState) player.equipment.itemState).sightQuality = jar.item.quality;
 
 					player.inventory.removeItem(page, index);
 
@@ -2431,8 +2430,7 @@ namespace SDG.Unturned
 				player.inventory.forceAddItem(item, true);
 			}
 
-			player.equipment.state[0] = 0;
-			player.equipment.state[1] = 0;
+			((GunState) player.equipment.itemState).sightRef = AssetReference<ItemSightAsset>.invalid;
 
 			player.equipment.sendUpdateState();
 
@@ -2478,7 +2476,7 @@ namespace SDG.Unturned
 
 			if (thirdAttachments.tacticalAsset != null)
 			{
-				item = new Item(thirdAttachments.tacticalAsset, false, player.equipment.state[14]);
+				item = new Item(thirdAttachments.tacticalAsset, false, ((GunState) player.equipment.itemState).tacticalQuality);
 			}
 
 			if (page != 255)
@@ -2530,8 +2528,8 @@ namespace SDG.Unturned
 					if (changeTacticalRequested(item, jar) == false)
 						return;
 
-					System.Buffer.BlockCopy(System.BitConverter.GetBytes(NetItemIdRegistry.GetId(jar.item.guid).DynamicId), 0, player.equipment.state, 2, 2);
-					player.equipment.state[14] = jar.item.quality;
+					((GunState) player.equipment.itemState).tacticalRef = new AssetReference<ItemTacticalAsset>(jar.item.guid);
+					((GunState) player.equipment.itemState).tacticalQuality = jar.item.quality;
 
 					player.inventory.removeItem(page, index);
 
@@ -2556,8 +2554,7 @@ namespace SDG.Unturned
 				player.inventory.forceAddItem(item, true);
 			}
 
-			player.equipment.state[2] = 0;
-			player.equipment.state[3] = 0;
+			((GunState) player.equipment.itemState).tacticalRef = AssetReference<ItemTacticalAsset>.invalid;
 
 			player.equipment.sendUpdateState();
 
@@ -2603,7 +2600,7 @@ namespace SDG.Unturned
 
 			if (thirdAttachments.gripAsset != null)
 			{
-				item = new Item(thirdAttachments.gripAsset, false, player.equipment.state[15]);
+				item = new Item(thirdAttachments.gripAsset, false, ((GunState) player.equipment.itemState).gripQuality);
 			}
 
 			if (page != 255)
@@ -2655,8 +2652,8 @@ namespace SDG.Unturned
 					if (changeGripRequested(item, jar) == false)
 						return;
 
-					System.Buffer.BlockCopy(System.BitConverter.GetBytes(NetItemIdRegistry.GetId(jar.item.guid).DynamicId), 0, player.equipment.state, 4, 2);
-					player.equipment.state[15] = jar.item.quality;
+					((GunState) player.equipment.itemState).gripRef = new AssetReference<ItemGripAsset>(jar.item.guid);
+					((GunState) player.equipment.itemState).gripQuality = jar.item.quality;
 
 					player.inventory.removeItem(page, index);
 
@@ -2681,8 +2678,7 @@ namespace SDG.Unturned
 				player.inventory.forceAddItem(item, true);
 			}
 
-			player.equipment.state[4] = 0;
-			player.equipment.state[5] = 0;
+			((GunState) player.equipment.itemState).gripRef = AssetReference<ItemGripAsset>.invalid;
 
 			player.equipment.sendUpdateState();
 
@@ -2728,7 +2724,7 @@ namespace SDG.Unturned
 
 			if (thirdAttachments.barrelAsset != null)
 			{
-				item = new Item(thirdAttachments.barrelAsset, false, player.equipment.state[16]);
+				item = new Item(thirdAttachments.barrelAsset, false, ((GunState) player.equipment.itemState).barrelQuality);
 			}
 
 			if (page != 255)
@@ -2780,8 +2776,8 @@ namespace SDG.Unturned
 					if (changeBarrelRequested(item, jar) == false)
 						return;
 
-					System.Buffer.BlockCopy(System.BitConverter.GetBytes(NetItemIdRegistry.GetId(jar.item.guid).DynamicId), 0, player.equipment.state, 6, 2);
-					player.equipment.state[16] = jar.item.quality;
+					((GunState) player.equipment.itemState).barrelRef = new AssetReference<ItemBarrelAsset>(jar.item.guid);
+					((GunState) player.equipment.itemState).barrelQuality = jar.item.quality;
 
 					player.inventory.removeItem(page, index);
 
@@ -2806,8 +2802,7 @@ namespace SDG.Unturned
 				player.inventory.forceAddItem(item, true);
 			}
 
-			player.equipment.state[6] = 0;
-			player.equipment.state[7] = 0;
+			((GunState) player.equipment.itemState).barrelRef = AssetReference<ItemBarrelAsset>.invalid;
 
 			player.equipment.sendUpdateState();
 
@@ -2858,13 +2853,13 @@ namespace SDG.Unturned
 
 			if (thirdAttachments.magazineAsset != null && (ammo > 0 || (!equippedGunAsset.shouldDeleteEmptyMagazines && !thirdAttachments.magazineAsset.ShouldDeleteAtZeroAmount)))
 			{
-				byte detachAmount = player.equipment.state[10];
+				byte detachAmount = ((GunState) player.equipment.itemState).ammo;
 				if (thirdAttachments.magazineAsset.shouldFillAfterDetach)
 				{
 					detachAmount = thirdAttachments.magazineAsset.MaxAmountAsByte;
 				}
 
-				item = new Item(thirdAttachments.magazineAsset, detachAmount, player.equipment.state[17]);
+				item = new Item(thirdAttachments.magazineAsset, detachAmount, ((GunState) player.equipment.itemState).magazineQuality);
 			}
 
 			if (page != 255)
@@ -2939,9 +2934,9 @@ namespace SDG.Unturned
 					}
 					ammo = jar.item.amount;
 
-					System.Buffer.BlockCopy(System.BitConverter.GetBytes(NetItemIdRegistry.GetId(jar.item.guid).DynamicId), 0, player.equipment.state, 8, 2);
-					player.equipment.state[10] = jar.item.amount;
-					player.equipment.state[17] = jar.item.quality;
+					((GunState) player.equipment.itemState).magazineRef = new AssetReference<ItemMagazineAsset>(jar.item.guid);
+					((GunState) player.equipment.itemState).magazineQuality = jar.item.quality;
+					((GunState) player.equipment.itemState).ammo = jar.item.amount;
 
 					player.inventory.removeItem(page, index);
 
@@ -2988,9 +2983,8 @@ namespace SDG.Unturned
 				player.inventory.forceAddItem(item, true);
 			}
 
-			player.equipment.state[8] = 0;
-			player.equipment.state[9] = 0;
-			player.equipment.state[10] = 0;
+			((GunState) player.equipment.itemState).magazineRef = AssetReference<ItemMagazineAsset>.invalid;
+			((GunState) player.equipment.itemState).ammo = 0;
 
 			player.equipment.sendUpdateState();
 
@@ -3542,9 +3536,9 @@ namespace SDG.Unturned
 				}
 			}
 
-			ammo = player.equipment.state[10];
-			firemode = (EFiremode) player.equipment.state[11];
-			interact = player.equipment.state[12] == 1;
+			ammo = ((GunState) player.equipment.itemState).ammo;
+			firemode = ((GunState) player.equipment.itemState).firemode;
+			interact = ((GunState) player.equipment.itemState).isTacticalActive;
 
 			updateAttachments(true);
 
@@ -4606,20 +4600,29 @@ namespace SDG.Unturned
 			}
 		}
 
+		[Obsolete("Marked for removal. Use version that takes IItemState.")]
 		public override void updateState(byte[] newState)
 		{
-			ammo = newState[10];
-			firemode = (EFiremode) newState[11];
-			interact = newState[12] == 1;
+			GunState gunState = new GunState();
+			gunState.FromLegacyState(newState);
+			UpdateState(gunState);
+		}
+
+		public override void UpdateState(IItemState newState)
+		{
+			GunState gunState = (GunState)newState;
+			ammo = gunState.ammo;
+			firemode = gunState.firemode;
+			interact = gunState.isTacticalActive;
 
 			bool wasMagazineModelVisible = thirdAttachments.magazineModel != null && thirdAttachments.magazineModel.gameObject.activeSelf;
 
 			if (channel.IsLocalPlayer)
 			{
-				firstAttachments.updateAttachments(newState, true);
+				firstAttachments.UpdateAttachments(gunState, true);
 			}
 
-			thirdAttachments.updateAttachments(newState, false);
+			thirdAttachments.UpdateAttachments(gunState, false);
 			updateAttachments(wasMagazineModelVisible);
 
 			// Nelson 2025-02-07: When reloading from empty there *was* no magazine model (not visible) and a new one
@@ -5304,9 +5307,9 @@ namespace SDG.Unturned
 
 				if (thirdAttachments.barrelAsset != null && thirdAttachments.barrelAsset.showQuality)
 				{
-					barrelQualityImage.TintColor = ItemTool.getQualityColor(player.equipment.state[16] / 100.0f);
+					barrelQualityImage.TintColor = ItemTool.getQualityColor(((GunState) player.equipment.itemState).barrelQuality / 100.0f);
 
-					barrelQualityLabel.Text = player.equipment.state[16] + "%";
+					barrelQualityLabel.Text = ((GunState) player.equipment.itemState).barrelQuality + "%";
 					barrelQualityLabel.TextColor = barrelQualityImage.TintColor;
 
 					barrelQualityLabel.IsVisible = true;
@@ -5357,9 +5360,9 @@ namespace SDG.Unturned
 
 				if (thirdAttachments.magazineAsset != null && thirdAttachments.magazineAsset.showQuality)
 				{
-					magazineQualityImage.TintColor = ItemTool.getQualityColor(player.equipment.state[17] / 100.0f);
+					magazineQualityImage.TintColor = ItemTool.getQualityColor(((GunState) player.equipment.itemState).magazineQuality / 100.0f);
 
-					magazineQualityLabel.Text = player.equipment.state[17] + "%";
+					magazineQualityLabel.Text = ((GunState) player.equipment.itemState).magazineQuality + "%";
 					magazineQualityLabel.TextColor = magazineQualityImage.TintColor;
 
 					magazineQualityLabel.IsVisible = true;

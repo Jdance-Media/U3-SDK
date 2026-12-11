@@ -782,6 +782,58 @@ namespace SDG.Unturned
 		{
 			writer.WriteString(newName);
 		}
+		[NetInvokableGeneratedMethod(nameof(PlayerQuests.ReceiveQuestCompletion), ENetInvokableGeneratedMethodPurpose.Read)]
+		public static void ReceiveQuestCompletion_Read(in ClientInvocationContext context)
+		{
+			NetPakReader reader = context.reader;
+			NetId netId;
+			if (!reader.ReadNetId(out netId))
+			{
+				context.LogWarning("unable to read target instance net id");
+				return;
+			}
+
+			object voidNetObj = NetIdRegistry.Get(netId);
+			if (voidNetObj == null)
+					return;
+			PlayerQuests netObj = voidNetObj as PlayerQuests;
+			if (netObj == null)
+			{
+				context.LogWarning($"expected target instance with net id {netId} to be type PlayerQuests, but was {voidNetObj.GetType().Name}");
+				return;
+			}
+			System.Guid questGuid;
+#if LOG_INVOKE_READ_ERRORS
+			bool questGuid_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadGuid(out questGuid);
+#if LOG_INVOKE_READ_ERRORS
+			if (!questGuid_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(questGuid));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			System.Boolean completed;
+#if LOG_INVOKE_READ_ERRORS
+			bool completed_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadBit(out completed);
+#if LOG_INVOKE_READ_ERRORS
+			if (!completed_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(completed));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			netObj.ReceiveQuestCompletion(questGuid, completed);
+		}
+		[NetInvokableGeneratedMethod(nameof(PlayerQuests.ReceiveQuestCompletion), ENetInvokableGeneratedMethodPurpose.Write)]
+		public static void ReceiveQuestCompletion_Write(NetPakWriter writer, System.Guid questGuid, System.Boolean completed)
+		{
+			writer.WriteGuid(questGuid);
+			writer.WriteBit(completed);
+		}
 		[NetInvokableGeneratedMethod(nameof(PlayerQuests.ReceiveSellToVendor), ENetInvokableGeneratedMethodPurpose.Read)]
 		public static void ReceiveSellToVendor_Read(in ServerInvocationContext context)
 		{

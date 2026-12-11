@@ -249,6 +249,221 @@ namespace SDG.Unturned
 			writer.WriteString(tags);
 			writer.WriteString(dynamicProps);
 		}
+		private static void ReceiveDisplayAsset_DeferredRead(object voidNetObj, in ClientInvocationContext context)
+		{
+			InteractableStorage netObj = voidNetObj as InteractableStorage;
+			if (netObj == null)
+			{
+				context.LogWarning($"expected target instance to be type InteractableStorage, but was {voidNetObj.GetType().Name}");
+				return;
+			}
+			NetPakReader reader = context.reader;
+			SDG.Unturned.AssetReference<SDG.Unturned.ItemAsset> itemRef;
+#if LOG_INVOKE_READ_ERRORS
+			bool itemRef_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadAssetReference(out itemRef);
+#if LOG_INVOKE_READ_ERRORS
+			if (!itemRef_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(itemRef));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			System.Byte quality;
+#if LOG_INVOKE_READ_ERRORS
+			bool quality_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadUInt8(out quality);
+#if LOG_INVOKE_READ_ERRORS
+			if (!quality_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(quality));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			SDG.Unturned.IItemState state;
+#if LOG_INVOKE_READ_ERRORS
+			bool state_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadTypedItemState(out state);
+#if LOG_INVOKE_READ_ERRORS
+			if (!state_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(state));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			SDG.Unturned.AssetReference<SDG.Unturned.SkinAsset> skinRef;
+#if LOG_INVOKE_READ_ERRORS
+			bool skinRef_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadAssetReference(out skinRef);
+#if LOG_INVOKE_READ_ERRORS
+			if (!skinRef_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(skinRef));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			SDG.Unturned.AssetReference<SDG.Unturned.MythicAsset> mythicRef;
+#if LOG_INVOKE_READ_ERRORS
+			bool mythicRef_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadAssetReference(out mythicRef);
+#if LOG_INVOKE_READ_ERRORS
+			if (!mythicRef_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(mythicRef));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			System.String tags;
+#if LOG_INVOKE_READ_ERRORS
+			bool tags_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadString(out tags);
+#if LOG_INVOKE_READ_ERRORS
+			if (!tags_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(tags));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			System.String dynamicProps;
+#if LOG_INVOKE_READ_ERRORS
+			bool dynamicProps_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadString(out dynamicProps);
+#if LOG_INVOKE_READ_ERRORS
+			if (!dynamicProps_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(dynamicProps));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			netObj.ReceiveDisplayAsset(itemRef, quality, state, skinRef, mythicRef, tags, dynamicProps);
+		}
+		[NetInvokableGeneratedMethod(nameof(InteractableStorage.ReceiveDisplayAsset), ENetInvokableGeneratedMethodPurpose.Read)]
+		public static void ReceiveDisplayAsset_Read(in ClientInvocationContext context)
+		{
+			NetPakReader reader = context.reader;
+			NetId netId;
+			if (!reader.ReadNetId(out netId))
+			{
+				context.LogWarning("unable to read target instance net id");
+				return;
+			}
+
+			object voidNetObj = NetIdRegistry.Get(netId);
+			if (voidNetObj == null)
+			{
+				NetInvocationDeferralRegistry.Defer(netId, context, ReceiveDisplayAsset_DeferredRead);
+				return;
+			}
+			InteractableStorage netObj = voidNetObj as InteractableStorage;
+			if (netObj == null)
+			{
+				context.LogWarning($"expected target instance with net id {netId} to be type InteractableStorage, but was {voidNetObj.GetType().Name}");
+				return;
+			}
+			SDG.Unturned.AssetReference<SDG.Unturned.ItemAsset> itemRef;
+#if LOG_INVOKE_READ_ERRORS
+			bool itemRef_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadAssetReference(out itemRef);
+#if LOG_INVOKE_READ_ERRORS
+			if (!itemRef_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(itemRef));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			System.Byte quality;
+#if LOG_INVOKE_READ_ERRORS
+			bool quality_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadUInt8(out quality);
+#if LOG_INVOKE_READ_ERRORS
+			if (!quality_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(quality));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			SDG.Unturned.IItemState state;
+#if LOG_INVOKE_READ_ERRORS
+			bool state_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadTypedItemState(out state);
+#if LOG_INVOKE_READ_ERRORS
+			if (!state_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(state));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			SDG.Unturned.AssetReference<SDG.Unturned.SkinAsset> skinRef;
+#if LOG_INVOKE_READ_ERRORS
+			bool skinRef_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadAssetReference(out skinRef);
+#if LOG_INVOKE_READ_ERRORS
+			if (!skinRef_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(skinRef));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			SDG.Unturned.AssetReference<SDG.Unturned.MythicAsset> mythicRef;
+#if LOG_INVOKE_READ_ERRORS
+			bool mythicRef_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadAssetReference(out mythicRef);
+#if LOG_INVOKE_READ_ERRORS
+			if (!mythicRef_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(mythicRef));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			System.String tags;
+#if LOG_INVOKE_READ_ERRORS
+			bool tags_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadString(out tags);
+#if LOG_INVOKE_READ_ERRORS
+			if (!tags_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(tags));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			System.String dynamicProps;
+#if LOG_INVOKE_READ_ERRORS
+			bool dynamicProps_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadString(out dynamicProps);
+#if LOG_INVOKE_READ_ERRORS
+			if (!dynamicProps_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(dynamicProps));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			netObj.ReceiveDisplayAsset(itemRef, quality, state, skinRef, mythicRef, tags, dynamicProps);
+		}
+		[NetInvokableGeneratedMethod(nameof(InteractableStorage.ReceiveDisplayAsset), ENetInvokableGeneratedMethodPurpose.Write)]
+		public static void ReceiveDisplayAsset_Write(NetPakWriter writer, SDG.Unturned.AssetReference<SDG.Unturned.ItemAsset> itemRef, System.Byte quality, SDG.Unturned.IItemState state, SDG.Unturned.AssetReference<SDG.Unturned.SkinAsset> skinRef, SDG.Unturned.AssetReference<SDG.Unturned.MythicAsset> mythicRef, System.String tags, System.String dynamicProps)
+		{
+			writer.WriteAssetReference(itemRef);
+			writer.WriteUInt8(quality);
+			writer.WriteTypedItemState(state);
+			writer.WriteAssetReference(skinRef);
+			writer.WriteAssetReference(mythicRef);
+			writer.WriteString(tags);
+			writer.WriteString(dynamicProps);
+		}
 		private static void ReceiveRotDisplay_DeferredRead(object voidNetObj, in ClientInvocationContext context)
 		{
 			InteractableStorage netObj = voidNetObj as InteractableStorage;

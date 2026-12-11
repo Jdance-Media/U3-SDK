@@ -541,5 +541,10 @@ namespace SDG.Unturned
 				water = 0;
 			}
 		}
+
+		internal River(Block newBlock)
+		{
+			block = newBlock;
+		}
 	}
 }

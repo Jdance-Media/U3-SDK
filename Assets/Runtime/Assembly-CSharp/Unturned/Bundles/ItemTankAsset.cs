@@ -16,15 +16,19 @@ namespace SDG.Unturned
 
 		public override byte[] getState(EItemOrigin origin)
 		{
-			byte[] state = new byte[2];
+			return GetState(origin).ToLegacyState();
+		}
+
+		public override IItemState GetState(EItemOrigin origin)
+		{
+			TankState tankState = new TankState();
 
 			if (origin == EItemOrigin.ADMIN)
 			{
-				state[0] = resourceState[0];
-				state[1] = resourceState[1];
+				tankState.amount = resource;
 			}
 
-			return state;
+			return tankState;
 		}
 
 		public override void BuildDescription(ItemDescriptionBuilder builder, Item itemInstance)

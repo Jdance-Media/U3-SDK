@@ -14,7 +14,12 @@ namespace SDG.Unturned
 
 		public override byte[] getState(EItemOrigin origin)
 		{
-			return new byte[20];
+			return GetState(origin).ToLegacyState();
+		}
+
+		public override IItemState GetState(EItemOrigin origin)
+		{
+			return new LibraryState();
 		}
 
 		public override void PopulateAsset(in PopulateAssetParameters p)

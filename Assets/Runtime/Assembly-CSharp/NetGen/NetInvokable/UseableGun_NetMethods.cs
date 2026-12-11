@@ -129,6 +129,84 @@ namespace SDG.Unturned
 			writer.WriteUInt16(barrelId);
 			writer.WriteUInt16(magazineId);
 		}
+		[NetInvokableGeneratedMethod(nameof(UseableGun.ReceivePlayProjectAsset), ENetInvokableGeneratedMethodPurpose.Read)]
+		public static void ReceivePlayProjectAsset_Read(in ClientInvocationContext context)
+		{
+			NetPakReader reader = context.reader;
+			NetId netId;
+			if (!reader.ReadNetId(out netId))
+			{
+				context.LogWarning("unable to read target instance net id");
+				return;
+			}
+
+			object voidNetObj = NetIdRegistry.Get(netId);
+			if (voidNetObj == null)
+					return;
+			UseableGun netObj = voidNetObj as UseableGun;
+			if (netObj == null)
+			{
+				context.LogWarning($"expected target instance with net id {netId} to be type UseableGun, but was {voidNetObj.GetType().Name}");
+				return;
+			}
+			UnityEngine.Vector3 origin;
+#if LOG_INVOKE_READ_ERRORS
+			bool origin_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadClampedVector3(out origin);
+#if LOG_INVOKE_READ_ERRORS
+			if (!origin_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(origin));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			UnityEngine.Vector3 direction;
+#if LOG_INVOKE_READ_ERRORS
+			bool direction_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadNormalVector3(out direction, bitsPerComponent: 9);
+#if LOG_INVOKE_READ_ERRORS
+			if (!direction_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(direction));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			SDG.Unturned.AssetReference<SDG.Unturned.ItemBarrelAsset> barrelRef;
+#if LOG_INVOKE_READ_ERRORS
+			bool barrelRef_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadAssetReference(out barrelRef);
+#if LOG_INVOKE_READ_ERRORS
+			if (!barrelRef_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(barrelRef));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			SDG.Unturned.AssetReference<SDG.Unturned.ItemMagazineAsset> magazineRef;
+#if LOG_INVOKE_READ_ERRORS
+			bool magazineRef_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadAssetReference(out magazineRef);
+#if LOG_INVOKE_READ_ERRORS
+			if (!magazineRef_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(magazineRef));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			netObj.ReceivePlayProjectAsset(origin, direction, barrelRef, magazineRef);
+		}
+		[NetInvokableGeneratedMethod(nameof(UseableGun.ReceivePlayProjectAsset), ENetInvokableGeneratedMethodPurpose.Write)]
+		public static void ReceivePlayProjectAsset_Write(NetPakWriter writer, UnityEngine.Vector3 origin, UnityEngine.Vector3 direction, SDG.Unturned.AssetReference<SDG.Unturned.ItemBarrelAsset> barrelRef, SDG.Unturned.AssetReference<SDG.Unturned.ItemMagazineAsset> magazineRef)
+		{
+			writer.WriteClampedVector3(origin);
+			writer.WriteNormalVector3(direction, bitsPerComponent: 9);
+			writer.WriteAssetReference(barrelRef);
+			writer.WriteAssetReference(magazineRef);
+		}
 		[NetInvokableGeneratedMethod(nameof(UseableGun.ReceivePlayShoot), ENetInvokableGeneratedMethodPurpose.Read)]
 		public static void ReceivePlayShoot_Read(in ClientInvocationContext context)
 		{

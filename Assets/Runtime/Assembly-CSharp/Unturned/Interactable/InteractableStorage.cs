@@ -103,6 +103,47 @@ namespace SDG.Unturned
 		public delegate void RebuiltStateHandler(InteractableStorage storage, byte[] state, int size);
 		public RebuiltStateHandler onStateRebuilt;
 
+		private StorageState GetStorageState()
+		{
+			StorageState storageState = new StorageState();
+			storageState.owner = owner;
+			storageState.group = group;
+			storageState.items = items;
+
+			storageState.isDisplay = isDisplay;
+			storageState.displaySkinRef = displaySkinAsset.ToReference();
+			storageState.displayMythicRef = displayMythicAsset.ToReference();
+			storageState.displayItemTags = displayTags;
+			storageState.displayDynamicItemProps = displayDynamicProps;
+			storageState.rotation = rot_comp;
+			return storageState;
+		}
+
+		internal StorageState GetClientStorageState()
+		{
+			StorageState storageState = new StorageState();
+			storageState.owner = owner;
+			storageState.group = group;
+
+			storageState.isDisplay = isDisplay;
+			if (isDisplay)
+			{
+				if (displayItem != null)
+				{
+					storageState.items = new Items(PlayerInventory.STORAGE);
+					storageState.items.loadItem(0, 0, 0, displayItem);
+				}
+
+				storageState.displaySkinRef = displaySkinAsset.ToReference();
+				storageState.displayMythicRef = displayMythicAsset.ToReference();
+				storageState.displayItemTags = displayTags;
+				storageState.displayDynamicItemProps = displayDynamicProps;
+				storageState.rotation = rot_comp;
+			}
+
+			return storageState;
+		}
+
 		public void rebuildState()
 		{
 			if (items == null)
@@ -110,38 +151,18 @@ namespace SDG.Unturned
 				return;
 			}
 
-			Block block = new Block();
-
-			block.write(owner, group, items.getItemCount());
-
-			for (byte index = 0; index < items.getItemCount(); index++)
-			{
-				ItemJar jar = items.getItem(index);
-
-				block.write(jar.x, jar.y, jar.rot, NetItemIdRegistry.GetId(jar.item.GetAsset()).DynamicId, jar.item.amount, jar.item.quality, jar.item.state);
-			}
-
-			if (isDisplay)
-			{
-				block.write((ushort) (displaySkinAsset?.id ?? 0));
-				block.write((ushort) (displayMythicAsset?.id ?? 0));
-				block.write(string.IsNullOrEmpty(displayTags) ? string.Empty : displayTags);
-				block.write(string.IsNullOrEmpty(displayDynamicProps) ? string.Empty : displayDynamicProps);
-				block.write(rot_comp);
-			}
-
-			int size;
-			byte[] state = block.getBytes(out size);
+			StorageState storageState = GetStorageState();
 			if (onStateRebuilt == null)
 			{
 				// Default implementation, saves state.
-				BarricadeManager.updateState(transform, state, size);
+				BarricadeManager.UpdateState(transform, storageState);
 			}
 			else
 			{
 				// Plugin implementation for virtual storage to hook state.
 				// Vanilla code does not use this.
-				onStateRebuilt(this, state, size);
+				byte[] state = storageState.ToLegacyState();
+				onStateRebuilt(this, state, state.Length);
 			}
 		}
 
@@ -209,10 +230,14 @@ namespace SDG.Unturned
 		[Obsolete("Marked for removal. Use version that takes assets.")]
 		public void setDisplay(ushort id, byte quality, byte[] state, ushort skin, ushort mythic, string tags, string dynamicProps)
 		{
-			SetDisplay(Assets.find(EAssetType.ITEM, id) as ItemAsset, quality, state, Assets.find(EAssetType.SKIN, skin) as SkinAsset, Assets.find(EAssetType.MYTHIC, mythic) as MythicAsset, tags, dynamicProps);
+			ItemAsset itemAsset = Assets.find(EAssetType.ITEM, id) as ItemAsset;
+			IItemState itemState = itemAsset?.GetState();
+			if (state != null)
+				itemState?.FromLegacyState(state);
+			SetDisplay(itemAsset, quality, itemState, Assets.find(EAssetType.SKIN, skin) as SkinAsset, Assets.find(EAssetType.MYTHIC, mythic) as MythicAsset, tags, dynamicProps);
 		}
 
-		public void SetDisplay(ItemAsset itemAsset, byte quality, byte[] state, SkinAsset skinAsset, MythicAsset mythicAsset, string tags, string dynamicProps)
+		public void SetDisplay(ItemAsset itemAsset, byte quality, IItemState state, SkinAsset skinAsset, MythicAsset mythicAsset, string tags, string dynamicProps)
 		{
 			if (itemAsset == null)
 			{
@@ -294,7 +319,7 @@ namespace SDG.Unturned
 					return;
 				}
 
-				displayModel = ItemTool.GetItem(displayItem.quality, displayItem.state, /*viewmodel*/ false, displayAsset, skinAsset, /*shouldDestroyColliders*/ true, null, out _, getDisplayStatTrackerValue);
+				displayModel = ItemTool.GetItem(displayItem.quality, displayItem.itemState, /*viewmodel*/ false, displayAsset, skinAsset, /*shouldDestroyColliders*/ true, null, out _, getDisplayStatTrackerValue);
 
 				if (displayMythicAsset != null)
 				{
@@ -303,7 +328,7 @@ namespace SDG.Unturned
 			}
 			else
 			{
-				displayModel = ItemTool.GetItem(displayItem.quality, displayItem.state, /*viewmodel*/ false, displayAsset, null, /*shouldDestroyColliders*/ true, null, out _, getDisplayStatTrackerValue);
+				displayModel = ItemTool.GetItem(displayItem.quality, displayItem.itemState, /*viewmodel*/ false, displayAsset, null, /*shouldDestroyColliders*/ true, null, out _, getDisplayStatTrackerValue);
 
 				if (displayMythicAsset != null)
 				{
@@ -367,6 +392,46 @@ namespace SDG.Unturned
 
 		public override void updateState(Asset asset, byte[] state)
 		{
+			StorageState storageState = new StorageState();
+			if (Provider.isServer)
+			{
+				storageState.FromLegacyState(state, BarricadeManager.version);
+			}
+			else
+			{
+				Block block = new Block(state);
+
+				storageState.owner = new CSteamID((ulong) block.read(Types.UINT64_TYPE));
+				storageState.group = new CSteamID((ulong) block.read(Types.UINT64_TYPE));
+
+				if (state.Length > 16)
+				{
+					object[] objects = block.read(Types.UINT16_TYPE, Types.BYTE_TYPE, Types.BYTE_ARRAY_TYPE, Types.UINT16_TYPE, Types.UINT16_TYPE, Types.STRING_TYPE, Types.STRING_TYPE, Types.BYTE_TYPE);
+
+					ItemAsset displayItemAsset = Assets.find(EAssetType.ITEM, (ushort) objects[0]) as ItemAsset;
+					if (displayItemAsset != null)
+					{
+						IItemState displayItemState = displayItemAsset.GetState();
+						displayItemState?.FromLegacyState((byte[]) objects[2]);
+						storageState.items = new Items(PlayerInventory.STORAGE);
+						storageState.items.loadItem(0, 0, 0, new Item(displayItemAsset, 0, (byte) objects[1], displayItemState));
+					}
+
+					// TODO: Skin and mythics will still need to require legacy IDs for some time, but this isn't of any concern.
+					storageState.isDisplay = true;
+					storageState.displaySkinRef = (Assets.find(EAssetType.SKIN, (ushort) objects[3]) as SkinAsset).ToReference();
+					storageState.displayMythicRef = (Assets.find(EAssetType.MYTHIC, (ushort) objects[4]) as MythicAsset).ToReference();
+					storageState.displayItemTags = (string) objects[5];
+					storageState.displayDynamicItemProps = (string) objects[6];
+					storageState.rotation = (byte) objects[7];
+				}
+			}
+
+			UpdateState(asset, storageState);
+		}
+
+		public override void UpdateState(Asset asset, IItemState state)
+		{
 			gunLargeTransform = transform.FindChildRecursive("Gun_Large");
 			gunSmallTransform = transform.FindChildRecursive("Gun_Small");
 			meleeTransform = transform.FindChildRecursive("Melee");
@@ -378,70 +443,36 @@ namespace SDG.Unturned
 			canPlayersOpen = ((ItemStorageAsset) asset).CanPlayersOpen;
 			despawnWhenDestroyed = ((ItemStorageAsset) asset).ShouldDeleteContainedItemsOnDestroy;
 
+			StorageState storageState = (StorageState) state;
+			_owner = storageState.owner;
+			_group = storageState.group;
+
 			if (Provider.isServer)
 			{
-				Block block = new Block(state);
-
-				_owner = (CSteamID) block.read(Types.STEAM_ID_TYPE);
-				_group = (CSteamID) block.read(Types.STEAM_ID_TYPE);
-
 				_items = new Items(PlayerInventory.STORAGE);
 				items.resize(((ItemStorageAsset) asset).storage_x, ((ItemStorageAsset) asset).storage_y);
 
-				byte count = block.readByte();
-				for (byte index = 0; index < count; index++)
+				if (storageState.items != null)
 				{
-					if (BarricadeManager.version > 7)
+					for (byte index = 0; index < storageState.items.getItemCount(); index++)
 					{
-						object[] objects = block.read(Types.BYTE_TYPE, Types.BYTE_TYPE, Types.BYTE_TYPE, Types.UINT16_TYPE, Types.BYTE_TYPE, Types.BYTE_TYPE, Types.BYTE_ARRAY_TYPE);
-
-						ItemAsset item = NetItemIdRegistry.GetAsset<ItemAsset>(new NetItemId((ushort) objects[3]));
-
-						if (item != null)
+						ItemJar jar = storageState.items.getItem(index);
+						if (jar.item.GetAsset() != null)
 						{
-							items.loadItem((byte) objects[0], (byte) objects[1], (byte) objects[2], new Item(item, (byte) objects[4], (byte) objects[5], (byte[]) objects[6]));
-						}
-					}
-					else
-					{
-						object[] objects = block.read(Types.BYTE_TYPE, Types.BYTE_TYPE, Types.UINT16_TYPE, Types.BYTE_TYPE, Types.BYTE_TYPE, Types.BYTE_ARRAY_TYPE);
-
-
-						ItemAsset item = NetItemIdRegistry.GetAsset<ItemAsset>(new NetItemId((ushort) objects[2]));
-
-						if (item != null)
-						{
-							items.loadItem((byte) objects[0], (byte) objects[1], 0, new Item(item, (byte) objects[3], (byte) objects[4], (byte[]) objects[5]));
+							items.loadItem(jar.x, jar.y, jar.rot, jar.item);
 						}
 					}
 				}
 
 				if (isDisplay)
 				{
-					displaySkin = block.readUInt16();
-					displaySkinAsset = Assets.find(EAssetType.SKIN, displaySkin) as SkinAsset;
-					displayMythic = block.readUInt16();
-					displayMythicAsset = Assets.find(EAssetType.MYTHIC, displayMythic) as MythicAsset;
-
-					if (BarricadeManager.version > 12)
-					{
-						displayTags = block.readString();
-						displayDynamicProps = block.readString();
-					}
-					else
-					{
-						displayTags = string.Empty;
-						displayDynamicProps = string.Empty;
-					}
-
-					if (BarricadeManager.version > 8)
-					{
-						applyRotation(block.readByte());
-					}
-					else
-					{
-						applyRotation(0);
-					}
+					displaySkinAsset = storageState.displaySkinRef.Find();
+					displaySkin = displaySkinAsset?.id ?? 0;
+					displayMythicAsset = storageState.displayMythicRef.Find();
+					displayMythic = displayMythicAsset?.id ?? 0;
+					displayTags = storageState.displayItemTags ?? string.Empty;
+					displayDynamicProps = storageState.displayDynamicItemProps ?? string.Empty;
+					applyRotation(storageState.rotation);
 				}
 
 				items.onStateUpdated = onStateUpdated;
@@ -453,29 +484,20 @@ namespace SDG.Unturned
 					refreshDisplay();
 				}
 			}
-			else
+			else if (isDisplay)
 			{
-				Block block = new Block(state);
+				applyRotation(storageState.rotation);
 
-				_owner = new CSteamID((ulong) block.read(Types.UINT64_TYPE));
-				_group = new CSteamID((ulong) block.read(Types.UINT64_TYPE));
-
-				if (state.Length > 16)
+				if (storageState.items != null && storageState.items.getItemCount() > 0)
 				{
-					object[] objects = block.read(Types.UINT16_TYPE, Types.BYTE_TYPE, Types.BYTE_ARRAY_TYPE, Types.UINT16_TYPE, Types.UINT16_TYPE, Types.STRING_TYPE, Types.STRING_TYPE, Types.BYTE_TYPE);
-					applyRotation((byte) objects[7]);
-					// TODO: Skin and mythics will still need to require legacy IDs for some time, but this isn't of any concern.
-					SetDisplay(NetItemIdRegistry.GetAsset<ItemAsset>(new NetItemId((ushort) objects[0])), (byte) objects[1], (byte[]) objects[2], Assets.find(EAssetType.SKIN, (ushort) objects[3]) as SkinAsset, Assets.find(EAssetType.MYTHIC, (ushort) objects[4]) as MythicAsset, (string) objects[5], (string) objects[6]);
+					Item item = storageState.items.getItem(0).item;
+					SetDisplay(item.GetAsset(), item.quality, item.itemState, storageState.displaySkinRef.Find(), storageState.displayMythicRef.Find(), storageState.displayItemTags, storageState.displayDynamicItemProps);
+				}
+				else
+				{
+					SetDisplay(null, 0, null, storageState.displaySkinRef.Find(), storageState.displayMythicRef.Find(), storageState.displayItemTags, storageState.displayDynamicItemProps);
 				}
 			}
-
-			//			byte[] newState = new byte[16];
-			//			for(byte index = 0; index < 16; index ++)
-			//			{
-			//				newState[index] = state[index];
-			//			}
-			//
-			//			state = newState;
 		}
 
 		public override bool checkInteractable()
@@ -667,18 +689,20 @@ namespace SDG.Unturned
 			}
 		}
 
+		[Obsolete("Marked for removal. Use SendDisplayAsset.")]
 		internal static readonly ClientInstanceMethod<ushort, byte, byte[], ushort, ushort, string, string> SendDisplay
 			= ClientInstanceMethod<ushort, byte, byte[], ushort, ushort, string, string>.Get(typeof(InteractableStorage), nameof(ReceiveDisplay));
+		[Obsolete("Marked for removal. Use ReceiveDisplayAsset.")]
 		[SteamCall(ESteamCallValidation.ONLY_FROM_SERVER, deferMode = ENetInvocationDeferMode.Queue)]
 		public void ReceiveDisplay(ushort id, byte quality, byte[] state, ushort skin, ushort mythic, string tags, string dynamicProps)
 		{
-			SetDisplay(NetItemIdRegistry.GetAsset<ItemAsset>(new NetItemId(id)), quality, state, Assets.find(EAssetType.SKIN, skin) as SkinAsset, Assets.find(EAssetType.MYTHIC, mythic) as MythicAsset, tags, dynamicProps);
+			setDisplay(id, quality, state, skin, mythic, tags, dynamicProps);
 		}
 
-		internal static readonly ClientInstanceMethod<AssetReference<ItemAsset>, byte, byte[], AssetReference<SkinAsset>, AssetReference<MythicAsset>, string, string> SendDisplayAsset
-			= ClientInstanceMethod<AssetReference<ItemAsset>, byte, byte[], AssetReference<SkinAsset>, AssetReference<MythicAsset>, string, string>.Get(typeof(InteractableStorage), nameof(ReceiveDisplayAsset));
+		internal static readonly ClientInstanceMethod<AssetReference<ItemAsset>, byte, IItemState, AssetReference<SkinAsset>, AssetReference<MythicAsset>, string, string> SendDisplayAsset
+			= ClientInstanceMethod<AssetReference<ItemAsset>, byte, IItemState, AssetReference<SkinAsset>, AssetReference<MythicAsset>, string, string>.Get(typeof(InteractableStorage), nameof(ReceiveDisplayAsset));
 		[SteamCall(ESteamCallValidation.ONLY_FROM_SERVER, deferMode = ENetInvocationDeferMode.Queue)]
-		public void ReceiveDisplayAsset(AssetReference<ItemAsset> itemRef, byte quality, byte[] state, AssetReference<SkinAsset> skinRef, AssetReference<MythicAsset> mythicRef, string tags, string dynamicProps)
+		public void ReceiveDisplayAsset(AssetReference<ItemAsset> itemRef, byte quality, IItemState state, AssetReference<SkinAsset> skinRef, AssetReference<MythicAsset> mythicRef, string tags, string dynamicProps)
 		{
 			SetDisplay(itemRef.Find(), quality, state, skinRef.Find(), mythicRef.Find(), tags, dynamicProps);
 		}

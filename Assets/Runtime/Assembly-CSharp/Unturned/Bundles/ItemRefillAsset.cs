@@ -2,10 +2,12 @@
 // This file is part of the U3 SDK: https://github.com/smartlydressedgames/u3-sdk/    //
 // Please refer to the included LICENSE.txt for copyright notice and license details. //
 ////////////////////////////////////////////////////////////////////////////////////////
+using SDG.NetPak;
 using UnityEngine;
 
 namespace SDG.Unturned
 {
+	[NetEnum]
 	public enum ERefillWaterType
 	{
 		EMPTY,
@@ -243,18 +245,19 @@ namespace SDG.Unturned
 
 		public override byte[] getState(EItemOrigin origin)
 		{
-			byte[] state = new byte[1];
+			return GetState(origin).ToLegacyState();
+		}
 
+		public override IItemState GetState(EItemOrigin origin)
+		{
 			if (origin == EItemOrigin.ADMIN)
 			{
-				state[0] = (byte) ERefillWaterType.CLEAN;
+				return new RefillState() { waterType = ERefillWaterType.CLEAN };
 			}
 			else
 			{
-				state[0] = (byte) ERefillWaterType.EMPTY;
+				return new RefillState() { waterType = ERefillWaterType.EMPTY };
 			}
-
-			return state;
 		}
 
 		public override void BuildDescription(ItemDescriptionBuilder builder, Item itemInstance)
@@ -264,7 +267,7 @@ namespace SDG.Unturned
 			if (itemInstance == null)
 				return;
 
-			ERefillWaterType waterType = (ERefillWaterType) itemInstance.state[0];
+			ERefillWaterType waterType = itemInstance.itemState is RefillState refillState ? refillState.waterType : ERefillWaterType.EMPTY;
 			string waterKey;
 
 			switch (waterType)

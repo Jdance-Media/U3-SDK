@@ -182,13 +182,13 @@ namespace SDG.Unturned
 			return targetStatus;
 		}
 
-		internal void GetPreviewOutputTransferState(ItemAsset outputItemAsset, out byte quality, out byte[] state)
+		internal void GetPreviewOutputTransferState(ItemAsset outputItemAsset, out byte quality, out IItemState state)
 		{
 			if (blueprint.withoutAttachments)
 			{
 				// This is kind of silly. It matches PlayerCrafting behavior of zeroing the state array.
 				quality = 100;
-				state = new byte[18];
+				state = new GunState();
 			}
 			else
 			{
@@ -200,8 +200,7 @@ namespace SDG.Unturned
 				if (transferFromItem != null)
 				{
 					quality = transferFromItem.quality;
-					state = new byte[transferFromItem.state.Length];
-					transferFromItem.state.CopyTo(state, 0);
+					state = transferFromItem.itemState;
 				}
 				else
 				{
@@ -213,11 +212,11 @@ namespace SDG.Unturned
 					}
 					if (transferFromAsset != null)
 					{
-						state = transferFromAsset.getState();
+						state = transferFromAsset.GetState();
 					}
 					else
 					{
-						state = outputItemAsset.getState();
+						state = outputItemAsset.GetState();
 					}
 				}
 			}

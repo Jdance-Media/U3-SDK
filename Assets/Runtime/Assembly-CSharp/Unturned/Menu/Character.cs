@@ -185,9 +185,13 @@ namespace SDG.Unturned
 			internal set => primaryRef = value.ToReference();
 		}
 
-		[Obsolete("Marked for removal. Use primaryAsset instead. Writing this field no longer has any effect.")]
+		[Obsolete("Marked for removal. Use primaryAsset instead. Read-only mirror.")]
 		public ushort primaryItem;
+
+		[Obsolete("Marked for removal. Use primaryItemState instead. Read-only mirror.")]
 		public byte[] primaryState;
+
+		public IItemState primaryItemState { get; set; }
 
 
 		private AssetReference<ItemAsset> _secondaryRef;
@@ -207,9 +211,13 @@ namespace SDG.Unturned
 			get => _secondaryRef.Find();
 			internal set => secondaryRef = value.ToReference();
 		}
-		[Obsolete("Marked for removal. Use secondaryAsset instead. Writing this field no longer has any effect.")]
+		[Obsolete("Marked for removal. Use secondaryAsset instead. Read-only mirror.")]
 		public ushort secondaryItem;
+
+		[Obsolete("Marked for removal. Use secondaryItemState instead. Read-only mirror.")]
 		public byte[] secondaryState;
+
+		public IItemState secondaryItemState { get; set; }
 
 		public byte face;
 		public byte hair;
@@ -252,10 +260,12 @@ namespace SDG.Unturned
 			primaryItem = 0;
 			primaryAsset = null;
 			primaryState = new byte[0];
+			primaryItemState = null;
 
 			secondaryItem = 0;
 			secondaryAsset = null;
 			secondaryState = new byte[0];
+			secondaryItemState = null;
 
 			// TODO: Hero skillsets still use legacy IDs.
 			for (int index = 0; index < PlayerInventory.SKILLSETS_HERO[(byte) skillset].Length; index++)
@@ -301,13 +311,15 @@ namespace SDG.Unturned
 							{
 								primaryItem = id;
 								primaryAsset = asset as ItemAsset;
-								primaryState = NetItemIdRegistry.ConvertToSavedataState(asset, asset.getState(EItemOrigin.ADMIN));
+								primaryItemState = asset.GetState(EItemOrigin.ADMIN);
+								primaryState = primaryItemState?.ToLegacyState() ?? new byte[0];
 							}
 							else
 							{
 								secondaryItem = id;
 								secondaryAsset = asset as ItemAsset;
-								secondaryState = NetItemIdRegistry.ConvertToSavedataState(asset, asset.getState(EItemOrigin.ADMIN));
+								secondaryItemState = asset.GetState(EItemOrigin.ADMIN);
+								secondaryState = secondaryItemState?.ToLegacyState() ?? new byte[0];
 							}
 							break;
 					}
@@ -336,11 +348,19 @@ namespace SDG.Unturned
 			applyHero();
 		}
 
+		private static IItemState CreateItemStateFromLegacy(ItemAsset asset, byte[] legacyState)
+		{
+			IItemState itemState = asset?.GetState();
+			if (legacyState != null)
+				itemState?.FromLegacyState(legacyState);
+			return itemState;
+		}
+
 		[Obsolete("Marked for removal. Use the overload that takes ItemAsset parameters instead. Resolves assets immediately, could be problematic.")]
 		public Character(ushort newShirt, ushort newPants, ushort newHat, ushort newBackpack, ushort newVest, ushort newMask, ushort newGlasses, ulong newPackageShirt, ulong newPackagePants, ulong newPackageHat, ulong newPackageBackpack, ulong newPackageVest, ulong newPackageMask, ulong newPackageGlasses, ushort newPrimaryItem, byte[] newPrimaryState, ushort newSecondaryItem, byte[] newSecondaryState, byte newFace, byte newHair, byte newBeard, Color newSkin, Color newColor, Color newMarkerColor, Color newBeardColor, bool newHand, string newName, string newNick, CSteamID newGroup, EPlayerSkillset newSkillset): this(Assets.find(EAssetType.ITEM, newShirt) as ItemShirtAsset, Assets.find(EAssetType.ITEM, newPants) as ItemPantsAsset, Assets.find(EAssetType.ITEM, newHat) as ItemHatAsset, Assets.find(EAssetType.ITEM, newBackpack) as ItemBackpackAsset, Assets.find(EAssetType.ITEM, newVest) as ItemVestAsset, Assets.find(EAssetType.ITEM, newMask) as ItemMaskAsset, Assets.find(EAssetType.ITEM, newGlasses) as ItemGlassesAsset,
 				newPackageShirt, newPackagePants, newPackageHat, newPackageBackpack, newPackageVest, newPackageMask, newPackageGlasses,
-				Assets.find(EAssetType.ITEM, newPrimaryItem) as ItemAsset, newPrimaryState,
-				Assets.find(EAssetType.ITEM, newSecondaryItem) as ItemAsset, newSecondaryState,
+				Assets.find(EAssetType.ITEM, newPrimaryItem) as ItemAsset, CreateItemStateFromLegacy(Assets.find(EAssetType.ITEM, newPrimaryItem) as ItemAsset, newPrimaryState),
+				Assets.find(EAssetType.ITEM, newSecondaryItem) as ItemAsset, CreateItemStateFromLegacy(Assets.find(EAssetType.ITEM, newSecondaryItem) as ItemAsset, newSecondaryState),
 				newFace, newHair, newBeard,
 				newSkin, newColor, newMarkerColor, newBeardColor,
 				newHand, newName, newNick, newGroup, newSkillset)//, bool newAnonymous)//, bool newCloud)
@@ -350,7 +370,7 @@ namespace SDG.Unturned
 
 		public Character(ItemShirtAsset newShirt, ItemPantsAsset newPants, ItemHatAsset newHat, ItemBackpackAsset newBackpack, ItemVestAsset newVest, ItemMaskAsset newMask, ItemGlassesAsset newGlasses,
 			ulong newPackageShirt, ulong newPackagePants, ulong newPackageHat, ulong newPackageBackpack, ulong newPackageVest, ulong newPackageMask, ulong newPackageGlasses,
-			ItemAsset newPrimaryItem, byte[] newPrimaryState, ItemAsset newSecondaryItem, byte[] newSecondaryState,
+			ItemAsset newPrimaryItem, IItemState newPrimaryState, ItemAsset newSecondaryItem, IItemState newSecondaryState,
 			byte newFace, byte newHair, byte newBeard,
 			Color newSkin, Color newColor, Color newMarkerColor, Color newBeardColor,
 			bool newHand, string newName, string newNick, CSteamID newGroup, EPlayerSkillset newSkillset)
@@ -365,7 +385,7 @@ namespace SDG.Unturned
 
 		public Character(AssetReference<ItemShirtAsset> newShirt, AssetReference<ItemPantsAsset> newPants, AssetReference<ItemHatAsset> newHat, AssetReference<ItemBackpackAsset> newBackpack, AssetReference<ItemVestAsset> newVest, AssetReference<ItemMaskAsset> newMask, AssetReference<ItemGlassesAsset> newGlasses,
 	ulong newPackageShirt, ulong newPackagePants, ulong newPackageHat, ulong newPackageBackpack, ulong newPackageVest, ulong newPackageMask, ulong newPackageGlasses,
-	AssetReference<ItemAsset> newPrimaryItem, byte[] newPrimaryState, AssetReference<ItemAsset> newSecondaryItem, byte[] newSecondaryState,
+	AssetReference<ItemAsset> newPrimaryItem, IItemState newPrimaryState, AssetReference<ItemAsset> newSecondaryItem, IItemState newSecondaryState,
 	byte newFace, byte newHair, byte newBeard,
 	Color newSkin, Color newColor, Color newMarkerColor, Color newBeardColor,
 	bool newHand, string newName, string newNick, CSteamID newGroup, EPlayerSkillset newSkillset)
@@ -390,8 +410,11 @@ namespace SDG.Unturned
 			primaryRef = newPrimaryItem;
 			secondaryRef = newSecondaryItem;
 
-			primaryState = newPrimaryState;
-			secondaryState = newSecondaryState;
+			primaryItemState = newPrimaryState;
+			primaryState = newPrimaryState?.ToLegacyState() ?? new byte[0];
+
+			secondaryItemState = newSecondaryState;
+			secondaryState = newSecondaryState?.ToLegacyState() ?? new byte[0];
 
 			face = newFace;
 			hair = newHair;

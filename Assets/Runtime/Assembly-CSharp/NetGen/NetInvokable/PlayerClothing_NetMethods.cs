@@ -353,6 +353,84 @@ namespace SDG.Unturned
 			writer.WriteBytes(state, state_Length);
 			writer.WriteBit(playEffect);
 		}
+		[NetInvokableGeneratedMethod(nameof(PlayerClothing.ReceiveWearShirtV2), ENetInvokableGeneratedMethodPurpose.Read)]
+		public static void ReceiveWearShirtV2_Read(in ClientInvocationContext context)
+		{
+			NetPakReader reader = context.reader;
+			NetId netId;
+			if (!reader.ReadNetId(out netId))
+			{
+				context.LogWarning("unable to read target instance net id");
+				return;
+			}
+
+			object voidNetObj = NetIdRegistry.Get(netId);
+			if (voidNetObj == null)
+					return;
+			PlayerClothing netObj = voidNetObj as PlayerClothing;
+			if (netObj == null)
+			{
+				context.LogWarning($"expected target instance with net id {netId} to be type PlayerClothing, but was {voidNetObj.GetType().Name}");
+				return;
+			}
+			System.Guid id;
+#if LOG_INVOKE_READ_ERRORS
+			bool id_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadGuid(out id);
+#if LOG_INVOKE_READ_ERRORS
+			if (!id_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(id));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			System.Byte quality;
+#if LOG_INVOKE_READ_ERRORS
+			bool quality_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadUInt8(out quality);
+#if LOG_INVOKE_READ_ERRORS
+			if (!quality_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(quality));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			SDG.Unturned.IItemState state;
+#if LOG_INVOKE_READ_ERRORS
+			bool state_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadTypedItemState(out state);
+#if LOG_INVOKE_READ_ERRORS
+			if (!state_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(state));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			System.Boolean playEffect;
+#if LOG_INVOKE_READ_ERRORS
+			bool playEffect_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadBit(out playEffect);
+#if LOG_INVOKE_READ_ERRORS
+			if (!playEffect_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(playEffect));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			netObj.ReceiveWearShirtV2(id, quality, state, playEffect);
+		}
+		[NetInvokableGeneratedMethod(nameof(PlayerClothing.ReceiveWearShirtV2), ENetInvokableGeneratedMethodPurpose.Write)]
+		public static void ReceiveWearShirtV2_Write(NetPakWriter writer, System.Guid id, System.Byte quality, SDG.Unturned.IItemState state, System.Boolean playEffect)
+		{
+			writer.WriteGuid(id);
+			writer.WriteUInt8(quality);
+			writer.WriteTypedItemState(state);
+			writer.WriteBit(playEffect);
+		}
 		[NetInvokableGeneratedMethod(nameof(PlayerClothing.ReceiveSwapShirtRequest), ENetInvokableGeneratedMethodPurpose.Read)]
 		public static void ReceiveSwapShirtRequest_Read(in ServerInvocationContext context)
 		{
@@ -494,6 +572,84 @@ namespace SDG.Unturned
 			byte state_Length = (byte) state.Length;
 			writer.WriteUInt8(state_Length);
 			writer.WriteBytes(state, state_Length);
+			writer.WriteBit(playEffect);
+		}
+		[NetInvokableGeneratedMethod(nameof(PlayerClothing.ReceiveWearPantsV2), ENetInvokableGeneratedMethodPurpose.Read)]
+		public static void ReceiveWearPantsV2_Read(in ClientInvocationContext context)
+		{
+			NetPakReader reader = context.reader;
+			NetId netId;
+			if (!reader.ReadNetId(out netId))
+			{
+				context.LogWarning("unable to read target instance net id");
+				return;
+			}
+
+			object voidNetObj = NetIdRegistry.Get(netId);
+			if (voidNetObj == null)
+					return;
+			PlayerClothing netObj = voidNetObj as PlayerClothing;
+			if (netObj == null)
+			{
+				context.LogWarning($"expected target instance with net id {netId} to be type PlayerClothing, but was {voidNetObj.GetType().Name}");
+				return;
+			}
+			System.Guid id;
+#if LOG_INVOKE_READ_ERRORS
+			bool id_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadGuid(out id);
+#if LOG_INVOKE_READ_ERRORS
+			if (!id_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(id));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			System.Byte quality;
+#if LOG_INVOKE_READ_ERRORS
+			bool quality_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadUInt8(out quality);
+#if LOG_INVOKE_READ_ERRORS
+			if (!quality_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(quality));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			SDG.Unturned.IItemState state;
+#if LOG_INVOKE_READ_ERRORS
+			bool state_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadTypedItemState(out state);
+#if LOG_INVOKE_READ_ERRORS
+			if (!state_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(state));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			System.Boolean playEffect;
+#if LOG_INVOKE_READ_ERRORS
+			bool playEffect_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadBit(out playEffect);
+#if LOG_INVOKE_READ_ERRORS
+			if (!playEffect_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(playEffect));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			netObj.ReceiveWearPantsV2(id, quality, state, playEffect);
+		}
+		[NetInvokableGeneratedMethod(nameof(PlayerClothing.ReceiveWearPantsV2), ENetInvokableGeneratedMethodPurpose.Write)]
+		public static void ReceiveWearPantsV2_Write(NetPakWriter writer, System.Guid id, System.Byte quality, SDG.Unturned.IItemState state, System.Boolean playEffect)
+		{
+			writer.WriteGuid(id);
+			writer.WriteUInt8(quality);
+			writer.WriteTypedItemState(state);
 			writer.WriteBit(playEffect);
 		}
 		[NetInvokableGeneratedMethod(nameof(PlayerClothing.ReceiveSwapPantsRequest), ENetInvokableGeneratedMethodPurpose.Read)]
@@ -639,6 +795,84 @@ namespace SDG.Unturned
 			writer.WriteBytes(state, state_Length);
 			writer.WriteBit(playEffect);
 		}
+		[NetInvokableGeneratedMethod(nameof(PlayerClothing.ReceiveWearHatV2), ENetInvokableGeneratedMethodPurpose.Read)]
+		public static void ReceiveWearHatV2_Read(in ClientInvocationContext context)
+		{
+			NetPakReader reader = context.reader;
+			NetId netId;
+			if (!reader.ReadNetId(out netId))
+			{
+				context.LogWarning("unable to read target instance net id");
+				return;
+			}
+
+			object voidNetObj = NetIdRegistry.Get(netId);
+			if (voidNetObj == null)
+					return;
+			PlayerClothing netObj = voidNetObj as PlayerClothing;
+			if (netObj == null)
+			{
+				context.LogWarning($"expected target instance with net id {netId} to be type PlayerClothing, but was {voidNetObj.GetType().Name}");
+				return;
+			}
+			System.Guid id;
+#if LOG_INVOKE_READ_ERRORS
+			bool id_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadGuid(out id);
+#if LOG_INVOKE_READ_ERRORS
+			if (!id_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(id));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			System.Byte quality;
+#if LOG_INVOKE_READ_ERRORS
+			bool quality_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadUInt8(out quality);
+#if LOG_INVOKE_READ_ERRORS
+			if (!quality_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(quality));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			SDG.Unturned.IItemState state;
+#if LOG_INVOKE_READ_ERRORS
+			bool state_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadTypedItemState(out state);
+#if LOG_INVOKE_READ_ERRORS
+			if (!state_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(state));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			System.Boolean playEffect;
+#if LOG_INVOKE_READ_ERRORS
+			bool playEffect_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadBit(out playEffect);
+#if LOG_INVOKE_READ_ERRORS
+			if (!playEffect_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(playEffect));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			netObj.ReceiveWearHatV2(id, quality, state, playEffect);
+		}
+		[NetInvokableGeneratedMethod(nameof(PlayerClothing.ReceiveWearHatV2), ENetInvokableGeneratedMethodPurpose.Write)]
+		public static void ReceiveWearHatV2_Write(NetPakWriter writer, System.Guid id, System.Byte quality, SDG.Unturned.IItemState state, System.Boolean playEffect)
+		{
+			writer.WriteGuid(id);
+			writer.WriteUInt8(quality);
+			writer.WriteTypedItemState(state);
+			writer.WriteBit(playEffect);
+		}
 		[NetInvokableGeneratedMethod(nameof(PlayerClothing.ReceiveSwapHatRequest), ENetInvokableGeneratedMethodPurpose.Read)]
 		public static void ReceiveSwapHatRequest_Read(in ServerInvocationContext context)
 		{
@@ -780,6 +1014,84 @@ namespace SDG.Unturned
 			byte state_Length = (byte) state.Length;
 			writer.WriteUInt8(state_Length);
 			writer.WriteBytes(state, state_Length);
+			writer.WriteBit(playEffect);
+		}
+		[NetInvokableGeneratedMethod(nameof(PlayerClothing.ReceiveWearBackpackV2), ENetInvokableGeneratedMethodPurpose.Read)]
+		public static void ReceiveWearBackpackV2_Read(in ClientInvocationContext context)
+		{
+			NetPakReader reader = context.reader;
+			NetId netId;
+			if (!reader.ReadNetId(out netId))
+			{
+				context.LogWarning("unable to read target instance net id");
+				return;
+			}
+
+			object voidNetObj = NetIdRegistry.Get(netId);
+			if (voidNetObj == null)
+					return;
+			PlayerClothing netObj = voidNetObj as PlayerClothing;
+			if (netObj == null)
+			{
+				context.LogWarning($"expected target instance with net id {netId} to be type PlayerClothing, but was {voidNetObj.GetType().Name}");
+				return;
+			}
+			System.Guid id;
+#if LOG_INVOKE_READ_ERRORS
+			bool id_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadGuid(out id);
+#if LOG_INVOKE_READ_ERRORS
+			if (!id_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(id));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			System.Byte quality;
+#if LOG_INVOKE_READ_ERRORS
+			bool quality_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadUInt8(out quality);
+#if LOG_INVOKE_READ_ERRORS
+			if (!quality_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(quality));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			SDG.Unturned.IItemState state;
+#if LOG_INVOKE_READ_ERRORS
+			bool state_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadTypedItemState(out state);
+#if LOG_INVOKE_READ_ERRORS
+			if (!state_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(state));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			System.Boolean playEffect;
+#if LOG_INVOKE_READ_ERRORS
+			bool playEffect_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadBit(out playEffect);
+#if LOG_INVOKE_READ_ERRORS
+			if (!playEffect_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(playEffect));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			netObj.ReceiveWearBackpackV2(id, quality, state, playEffect);
+		}
+		[NetInvokableGeneratedMethod(nameof(PlayerClothing.ReceiveWearBackpackV2), ENetInvokableGeneratedMethodPurpose.Write)]
+		public static void ReceiveWearBackpackV2_Write(NetPakWriter writer, System.Guid id, System.Byte quality, SDG.Unturned.IItemState state, System.Boolean playEffect)
+		{
+			writer.WriteGuid(id);
+			writer.WriteUInt8(quality);
+			writer.WriteTypedItemState(state);
 			writer.WriteBit(playEffect);
 		}
 		[NetInvokableGeneratedMethod(nameof(PlayerClothing.ReceiveSwapBackpackRequest), ENetInvokableGeneratedMethodPurpose.Read)]
@@ -1021,6 +1333,84 @@ namespace SDG.Unturned
 			writer.WriteBytes(state, state_Length);
 			writer.WriteBit(playEffect);
 		}
+		[NetInvokableGeneratedMethod(nameof(PlayerClothing.ReceiveWearVestV2), ENetInvokableGeneratedMethodPurpose.Read)]
+		public static void ReceiveWearVestV2_Read(in ClientInvocationContext context)
+		{
+			NetPakReader reader = context.reader;
+			NetId netId;
+			if (!reader.ReadNetId(out netId))
+			{
+				context.LogWarning("unable to read target instance net id");
+				return;
+			}
+
+			object voidNetObj = NetIdRegistry.Get(netId);
+			if (voidNetObj == null)
+					return;
+			PlayerClothing netObj = voidNetObj as PlayerClothing;
+			if (netObj == null)
+			{
+				context.LogWarning($"expected target instance with net id {netId} to be type PlayerClothing, but was {voidNetObj.GetType().Name}");
+				return;
+			}
+			System.Guid id;
+#if LOG_INVOKE_READ_ERRORS
+			bool id_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadGuid(out id);
+#if LOG_INVOKE_READ_ERRORS
+			if (!id_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(id));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			System.Byte quality;
+#if LOG_INVOKE_READ_ERRORS
+			bool quality_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadUInt8(out quality);
+#if LOG_INVOKE_READ_ERRORS
+			if (!quality_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(quality));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			SDG.Unturned.IItemState state;
+#if LOG_INVOKE_READ_ERRORS
+			bool state_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadTypedItemState(out state);
+#if LOG_INVOKE_READ_ERRORS
+			if (!state_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(state));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			System.Boolean playEffect;
+#if LOG_INVOKE_READ_ERRORS
+			bool playEffect_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadBit(out playEffect);
+#if LOG_INVOKE_READ_ERRORS
+			if (!playEffect_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(playEffect));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			netObj.ReceiveWearVestV2(id, quality, state, playEffect);
+		}
+		[NetInvokableGeneratedMethod(nameof(PlayerClothing.ReceiveWearVestV2), ENetInvokableGeneratedMethodPurpose.Write)]
+		public static void ReceiveWearVestV2_Write(NetPakWriter writer, System.Guid id, System.Byte quality, SDG.Unturned.IItemState state, System.Boolean playEffect)
+		{
+			writer.WriteGuid(id);
+			writer.WriteUInt8(quality);
+			writer.WriteTypedItemState(state);
+			writer.WriteBit(playEffect);
+		}
 		[NetInvokableGeneratedMethod(nameof(PlayerClothing.ReceiveSwapVestRequest), ENetInvokableGeneratedMethodPurpose.Read)]
 		public static void ReceiveSwapVestRequest_Read(in ServerInvocationContext context)
 		{
@@ -1162,6 +1552,84 @@ namespace SDG.Unturned
 			byte state_Length = (byte) state.Length;
 			writer.WriteUInt8(state_Length);
 			writer.WriteBytes(state, state_Length);
+			writer.WriteBit(playEffect);
+		}
+		[NetInvokableGeneratedMethod(nameof(PlayerClothing.ReceiveWearMaskV2), ENetInvokableGeneratedMethodPurpose.Read)]
+		public static void ReceiveWearMaskV2_Read(in ClientInvocationContext context)
+		{
+			NetPakReader reader = context.reader;
+			NetId netId;
+			if (!reader.ReadNetId(out netId))
+			{
+				context.LogWarning("unable to read target instance net id");
+				return;
+			}
+
+			object voidNetObj = NetIdRegistry.Get(netId);
+			if (voidNetObj == null)
+					return;
+			PlayerClothing netObj = voidNetObj as PlayerClothing;
+			if (netObj == null)
+			{
+				context.LogWarning($"expected target instance with net id {netId} to be type PlayerClothing, but was {voidNetObj.GetType().Name}");
+				return;
+			}
+			System.Guid id;
+#if LOG_INVOKE_READ_ERRORS
+			bool id_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadGuid(out id);
+#if LOG_INVOKE_READ_ERRORS
+			if (!id_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(id));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			System.Byte quality;
+#if LOG_INVOKE_READ_ERRORS
+			bool quality_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadUInt8(out quality);
+#if LOG_INVOKE_READ_ERRORS
+			if (!quality_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(quality));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			SDG.Unturned.IItemState state;
+#if LOG_INVOKE_READ_ERRORS
+			bool state_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadTypedItemState(out state);
+#if LOG_INVOKE_READ_ERRORS
+			if (!state_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(state));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			System.Boolean playEffect;
+#if LOG_INVOKE_READ_ERRORS
+			bool playEffect_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadBit(out playEffect);
+#if LOG_INVOKE_READ_ERRORS
+			if (!playEffect_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(playEffect));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			netObj.ReceiveWearMaskV2(id, quality, state, playEffect);
+		}
+		[NetInvokableGeneratedMethod(nameof(PlayerClothing.ReceiveWearMaskV2), ENetInvokableGeneratedMethodPurpose.Write)]
+		public static void ReceiveWearMaskV2_Write(NetPakWriter writer, System.Guid id, System.Byte quality, SDG.Unturned.IItemState state, System.Boolean playEffect)
+		{
+			writer.WriteGuid(id);
+			writer.WriteUInt8(quality);
+			writer.WriteTypedItemState(state);
 			writer.WriteBit(playEffect);
 		}
 		[NetInvokableGeneratedMethod(nameof(PlayerClothing.ReceiveSwapMaskRequest), ENetInvokableGeneratedMethodPurpose.Read)]
@@ -1307,6 +1775,84 @@ namespace SDG.Unturned
 			writer.WriteBytes(state, state_Length);
 			writer.WriteBit(playEffect);
 		}
+		[NetInvokableGeneratedMethod(nameof(PlayerClothing.ReceiveWearGlassesV2), ENetInvokableGeneratedMethodPurpose.Read)]
+		public static void ReceiveWearGlassesV2_Read(in ClientInvocationContext context)
+		{
+			NetPakReader reader = context.reader;
+			NetId netId;
+			if (!reader.ReadNetId(out netId))
+			{
+				context.LogWarning("unable to read target instance net id");
+				return;
+			}
+
+			object voidNetObj = NetIdRegistry.Get(netId);
+			if (voidNetObj == null)
+					return;
+			PlayerClothing netObj = voidNetObj as PlayerClothing;
+			if (netObj == null)
+			{
+				context.LogWarning($"expected target instance with net id {netId} to be type PlayerClothing, but was {voidNetObj.GetType().Name}");
+				return;
+			}
+			System.Guid id;
+#if LOG_INVOKE_READ_ERRORS
+			bool id_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadGuid(out id);
+#if LOG_INVOKE_READ_ERRORS
+			if (!id_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(id));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			System.Byte quality;
+#if LOG_INVOKE_READ_ERRORS
+			bool quality_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadUInt8(out quality);
+#if LOG_INVOKE_READ_ERRORS
+			if (!quality_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(quality));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			SDG.Unturned.IItemState state;
+#if LOG_INVOKE_READ_ERRORS
+			bool state_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadTypedItemState(out state);
+#if LOG_INVOKE_READ_ERRORS
+			if (!state_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(state));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			System.Boolean playEffect;
+#if LOG_INVOKE_READ_ERRORS
+			bool playEffect_ReadSuccess =
+#endif // LOG_INVOKE_READ_ERRORS
+			reader.ReadBit(out playEffect);
+#if LOG_INVOKE_READ_ERRORS
+			if (!playEffect_ReadSuccess)
+			{
+				context.ReadParameterFailed(nameof(playEffect));
+				return;
+			}
+#endif // LOG_INVOKE_READ_ERRORS
+			netObj.ReceiveWearGlassesV2(id, quality, state, playEffect);
+		}
+		[NetInvokableGeneratedMethod(nameof(PlayerClothing.ReceiveWearGlassesV2), ENetInvokableGeneratedMethodPurpose.Write)]
+		public static void ReceiveWearGlassesV2_Write(NetPakWriter writer, System.Guid id, System.Byte quality, SDG.Unturned.IItemState state, System.Boolean playEffect)
+		{
+			writer.WriteGuid(id);
+			writer.WriteUInt8(quality);
+			writer.WriteTypedItemState(state);
+			writer.WriteBit(playEffect);
+		}
 		[NetInvokableGeneratedMethod(nameof(PlayerClothing.ReceiveSwapGlassesRequest), ENetInvokableGeneratedMethodPurpose.Read)]
 		public static void ReceiveSwapGlassesRequest_Read(in ServerInvocationContext context)
 		{
@@ -1400,6 +1946,29 @@ namespace SDG.Unturned
 			netObj.ReceiveClothingState(context);
 		}
 		// ReceiveClothingState write will be called directly.
+		[NetInvokableGeneratedMethod(nameof(PlayerClothing.ReceiveClothingStateV2), ENetInvokableGeneratedMethodPurpose.Read)]
+		public static void ReceiveClothingStateV2_Read(in ClientInvocationContext context)
+		{
+			NetPakReader reader = context.reader;
+			NetId netId;
+			if (!reader.ReadNetId(out netId))
+			{
+				context.LogWarning("unable to read target instance net id");
+				return;
+			}
+
+			object voidNetObj = NetIdRegistry.Get(netId);
+			if (voidNetObj == null)
+					return;
+			PlayerClothing netObj = voidNetObj as PlayerClothing;
+			if (netObj == null)
+			{
+				context.LogWarning($"expected target instance with net id {netId} to be type PlayerClothing, but was {voidNetObj.GetType().Name}");
+				return;
+			}
+			netObj.ReceiveClothingStateV2(context);
+		}
+		// ReceiveClothingStateV2 write will be called directly.
 		[NetInvokableGeneratedMethod(nameof(PlayerClothing.ReceiveFaceState), ENetInvokableGeneratedMethodPurpose.Read)]
 		public static void ReceiveFaceState_Read(in ClientInvocationContext context)
 		{

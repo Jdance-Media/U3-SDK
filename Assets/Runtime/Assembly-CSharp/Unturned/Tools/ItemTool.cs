@@ -339,7 +339,7 @@ namespace SDG.Unturned
 			return InstantiateItem(quality, state, viewmodel, itemAsset, skinAsset, /*shouldDestroyColliders*/ false, /*outTempMeshes*/ null, out tempMaterial, statTrackerCallback);
 		}
 
-		public static Transform GetItem(byte quality, byte[] state, bool viewmodel, ItemAsset itemAsset, SkinAsset skinAsset, GetStatTrackerValueHandler statTrackerCallback)
+		public static Transform GetItem(byte quality, IItemState state, bool viewmodel, ItemAsset itemAsset, SkinAsset skinAsset, GetStatTrackerValueHandler statTrackerCallback)
 		{
 			Material tempMaterial;
 			return InstantiateItem(quality, state, viewmodel, itemAsset, skinAsset, /*shouldDestroyColliders*/ false, /*outTempMeshes*/ null, out tempMaterial, statTrackerCallback);
@@ -351,17 +351,23 @@ namespace SDG.Unturned
 			return InstantiateItem(quality, state, viewmodel, itemAsset, skinAsset, /*shouldDestroyColliders*/ false, outTempMeshes, out tempMaterial, statTrackerCallback, prefabOverride: null);
 		}
 		
-		public static Transform GetItem(byte quality, byte[] state, bool viewmodel, ItemAsset itemAsset, SkinAsset skinAsset, List<Mesh> outTempMeshes, out Material tempMaterial, GetStatTrackerValueHandler statTrackerCallback)
+		public static Transform GetItem(byte quality, IItemState state, bool viewmodel, ItemAsset itemAsset, SkinAsset skinAsset, List<Mesh> outTempMeshes, out Material tempMaterial, GetStatTrackerValueHandler statTrackerCallback)
 		{
 			return InstantiateItem(quality, state, viewmodel, itemAsset, skinAsset, /*shouldDestroyColliders*/ false, outTempMeshes, out tempMaterial, statTrackerCallback, prefabOverride: null);
 		}
 
-		public static Transform GetItem(byte quality, byte[] state, bool viewmodel, ItemAsset itemAsset, SkinAsset skinAsset, bool shouldDestroyColliders, List<Mesh> outTempMeshes, out Material tempMaterial, GetStatTrackerValueHandler statTrackerCallback)
+		public static Transform GetItem(byte quality, IItemState state, bool viewmodel, ItemAsset itemAsset, SkinAsset skinAsset, bool shouldDestroyColliders, List<Mesh> outTempMeshes, out Material tempMaterial, GetStatTrackerValueHandler statTrackerCallback)
 		{
 			return InstantiateItem(quality, state, viewmodel, itemAsset, skinAsset, shouldDestroyColliders, outTempMeshes, out tempMaterial, statTrackerCallback, prefabOverride: null);
 		}
 
+		[Obsolete("Marked for removal. Use version that takes IItemState.")]
 		internal static Transform getItem(byte quality, byte[] state, bool viewmodel, ItemAsset itemAsset, SkinAsset skinAsset, List<Mesh> outTempMeshes, out Material tempMaterial, GetStatTrackerValueHandler statTrackerCallback, GameObject prefabOverride = null)
+		{
+			return InstantiateItem(quality, state, viewmodel, itemAsset, skinAsset, /*shouldDestroyColliders*/ false, outTempMeshes, out tempMaterial, statTrackerCallback, prefabOverride);
+		}
+
+		internal static Transform GetItem(byte quality, IItemState state, bool viewmodel, ItemAsset itemAsset, SkinAsset skinAsset, List<Mesh> outTempMeshes, out Material tempMaterial, GetStatTrackerValueHandler statTrackerCallback, GameObject prefabOverride = null)
 		{
 			return InstantiateItem(quality, state, viewmodel, itemAsset, skinAsset, /*shouldDestroyColliders*/ false, outTempMeshes, out tempMaterial, statTrackerCallback, prefabOverride);
 		}
@@ -372,10 +378,21 @@ namespace SDG.Unturned
 			return InstantiateItem(quality, state, viewmodel, itemAsset, skinAsset, shouldDestroyColliders, outTempMeshes, out tempMaterial, statTrackerCallback, prefabOverride);
 		}
 
+		[Obsolete("Marked for removal. Use version that takes IItemState.")]
+		internal static Transform InstantiateItem(byte quality, byte[] state, bool viewmodel, ItemAsset itemAsset, SkinAsset skinAsset, bool shouldDestroyColliders, List<Mesh> outTempMeshes, out Material tempMaterial, GetStatTrackerValueHandler statTrackerCallback, GameObject prefabOverride = null)
+		{
+			IItemState newState = itemAsset?.GetState();
+			if (newState != null && (state == null || !newState.FromLegacyState(state)))
+			{
+				newState = null;
+			}
+			return InstantiateItem(quality, newState, viewmodel, itemAsset, skinAsset, shouldDestroyColliders, outTempMeshes, out tempMaterial, statTrackerCallback, prefabOverride);
+		}
+
 		/// <summary>
 		/// Actual internal implementation.
 		/// </summary>
-		internal static Transform InstantiateItem(byte quality, byte[] state, bool viewmodel, ItemAsset itemAsset, SkinAsset skinAsset, bool shouldDestroyColliders, List<Mesh> outTempMeshes, out Material tempMaterial, GetStatTrackerValueHandler statTrackerCallback, GameObject prefabOverride = null)
+		internal static Transform InstantiateItem(byte quality, IItemState state, bool viewmodel, ItemAsset itemAsset, SkinAsset skinAsset, bool shouldDestroyColliders, List<Mesh> outTempMeshes, out Material tempMaterial, GetStatTrackerValueHandler statTrackerCallback, GameObject prefabOverride = null)
 		{
 			tempMaterial = null;
 
@@ -462,7 +479,8 @@ namespace SDG.Unturned
 				attachments.isSkinned = true;
 				attachments.shouldDestroyColliders = shouldDestroyColliders;
 				attachments.updateGun((ItemGunAsset) itemAsset, skinAsset);
-				attachments.updateAttachments(state, viewmodel);
+				if (state is GunState gunState)
+					attachments.UpdateAttachments(gunState, viewmodel);
 
 				int hookCount = GetAttachmentEventHookCount(prefab);
 				if (hookCount > 0)
@@ -596,7 +614,7 @@ namespace SDG.Unturned
 			return getIcon(id, quality, state, itemAsset, callback);
 		}
 
-		public static int GetIcon(ItemAsset itemAsset, byte quality, byte[] state, ItemIconReady callback)
+		public static int GetIcon(ItemAsset itemAsset, byte quality, IItemState state, ItemIconReady callback)
 		{
 			if (itemAsset == null)
 			{
@@ -607,7 +625,7 @@ namespace SDG.Unturned
 			return GetIcon(itemAsset, quality, state, itemAsset.size_x * 50, itemAsset.size_y * 50, callback);
 		}
 
-		public static int GetIcon(ItemAsset itemAsset, byte quality, byte[] state, int x, int y, ItemIconReady callback)
+		public static int GetIcon(ItemAsset itemAsset, byte quality, IItemState state, int x, int y, ItemIconReady callback)
 		{
 			if (itemAsset == null)
 			{
@@ -650,7 +668,17 @@ namespace SDG.Unturned
 		[Obsolete("Marked for removal. Do not use legacy IDs for resolving assets.")]
 		public static int getIcon(ushort id, byte quality, byte[] state, ItemAsset itemAsset, int x, int y, ItemIconReady callback)
 		{
-			return GetIcon(itemAsset, quality, state, x, y, callback);
+			if (itemAsset == null)
+			{
+				itemAsset = Assets.find(EAssetType.ITEM, id) as ItemAsset;
+			}
+
+			IItemState itemState = itemAsset?.GetState();
+			if (itemState != null && (state == null || !itemState.FromLegacyState(state)))
+			{
+				itemState = null;
+			}
+			return GetIcon(itemAsset, quality, itemState, x, y, callback);
 		}
 
 		private static Queue<ItemIconInfo> icons;
@@ -672,11 +700,15 @@ namespace SDG.Unturned
 					return -1;
 				}
 			}
-
-			return GetIcon(quality, state, itemAsset, skinAsset, tags, dynamic_props, x, y, scale, readableOnCPU, callback);
+			IItemState itemState = itemAsset.GetState();
+			if (itemState != null && (state == null || !itemState.FromLegacyState(state)))
+			{
+				itemState = null;
+			}
+			return GetIcon(quality, itemState, itemAsset, skinAsset, tags, dynamic_props, x, y, scale, readableOnCPU, callback);
 		}
 
-		public static int GetIcon(byte quality, byte[] state, ItemAsset itemAsset, SkinAsset skinAsset, string tags, string dynamic_props, int x, int y, bool scale, bool readableOnCPU, ItemIconReady callback)
+		public static int GetIcon(byte quality, IItemState state, ItemAsset itemAsset, SkinAsset skinAsset, string tags, string dynamic_props, int x, int y, bool scale, bool readableOnCPU, ItemIconReady callback)
 		{
 			if (itemAsset == null)
 			{
@@ -684,7 +716,7 @@ namespace SDG.Unturned
 				return -1;
 			}
 
-			bool isEligibleForCaching = state.Length == 0 && skinAsset == null && x == itemAsset.size_x * 50 && y == itemAsset.size_y * 50 && !readableOnCPU;
+			bool isEligibleForCaching = state == null && skinAsset == null && x == itemAsset.size_x * 50 && y == itemAsset.size_y * 50 && !readableOnCPU;
 			if (isEligibleForCaching)
 			{
 				Texture2D texture;
@@ -717,7 +749,8 @@ namespace SDG.Unturned
 			info.skin = skinAsset?.id ?? 0;
 #pragma warning restore
 			info.quality = quality;
-			info.state = state;
+			info.state = state?.ToLegacyState() ?? new byte[0];
+			info.itemState = state;
 			info.itemAsset = itemAsset;
 			info.skinAsset = skinAsset;
 			info.tags = tags;
@@ -1014,7 +1047,7 @@ namespace SDG.Unturned
 				currentIconTags = pendingInfo.tags;
 				currentIconDynamicProps = pendingInfo.dynamic_props;
 
-				pendingItem = GetItem(pendingInfo.quality, pendingInfo.state, false, pendingInfo.itemAsset, pendingInfo.skinAsset, getIconStatTrackerValue);
+				pendingItem = GetItem(pendingInfo.quality, pendingInfo.itemState, false, pendingInfo.itemAsset, pendingInfo.skinAsset, getIconStatTrackerValue);
 				pendingItem.position = new Vector3(-256, -256, 0);
 
 				// Wait until next frame to capture!

@@ -404,11 +404,13 @@ namespace SDG.Unturned
 			}
 		}
 
+		[System.Obsolete("Marked for removal. Use SendUpdateStateV2.")]
 		internal static readonly ClientInstanceMethod<byte[]> SendUpdateState =
 			ClientInstanceMethod<byte[]>.Get(typeof(BarricadeDrop), nameof(ReceiveUpdateState));
 		/// <summary>
 		/// Only used by plugins.
 		/// </summary>
+		[System.Obsolete("Marked for removal. Use ReceiveUpdateStateV2.")]
 		[SteamCall(ESteamCallValidation.ONLY_FROM_SERVER, deferMode = ENetInvocationDeferMode.Queue)]
 		public void ReceiveUpdateState(byte[] newState)
 		{
@@ -419,6 +421,21 @@ namespace SDG.Unturned
 			}
 
 			interactable.updateState(asset, newState);
+		}
+
+		internal static readonly ClientInstanceMethod<IItemState> SendUpdateStateV2 =
+			ClientInstanceMethod<IItemState>.Get(typeof(BarricadeDrop), nameof(ReceiveUpdateStateV2));
+
+		[SteamCall(ESteamCallValidation.ONLY_FROM_SERVER, deferMode = ENetInvocationDeferMode.Queue)]
+		public void ReceiveUpdateStateV2(IItemState newState)
+		{
+			if (asset == null || interactable == null)
+			{
+				UnturnedLog.warn("ReceiveUpdateStateV2 was missing asset/interactable");
+				return;
+			}
+
+			interactable.UpdateState(asset, newState);
 		}
 
 		internal static readonly ServerInstanceMethod SendSalvageRequest = ServerInstanceMethod.Get(typeof(BarricadeDrop), nameof(ReceiveSalvageRequest));
